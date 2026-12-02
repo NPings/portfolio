@@ -12,6 +12,7 @@
 - **Addendum 4 (2026-11-12):** sections 32 to 37 and requirements R66 to R79 add the research branch intro beat: the research prong wipes in from the left to an affinity-map board where 12 sticky notes drift in, sort themselves into three pinned clusters (Education, Philosophy, Practice) joined by a self-drawing copper thread, under "Research, sorted." The clusters are stub links reserved for one future shared page (`#research-*`). Card t_b6a0515b (PRD addendum), build card t_f25a55e9 (assignee `design`). It narrows R26, R30 and R33 to technology, extends the router (R78) and allows a fourth inline script. See section 32.4.
 - **Addendum 5 (2026-11-12):** sections 38 and 39 and requirements R80 to R87 reconcile the PRD with the act-three scramble Nick asked for on card t_2f379858 ("Nerd." decrypts into "Nick."). Card t_ac53ecdb. It supersedes the 24.4 scramble-text non-goal for that one word, amends R35, R39 and R46 (screen readers now hear "I'm Nick."), extends R45 with an area-based flash test (R85, which the build currently fails at desktop size), and raises the main-script budget to 375 lines. See section 38.3.
 - **Addendum 6 (2026-11-12):** sections 40 to 46 and requirements R88 to R102 add the technology branch intro beat: the technology (center) prong wipes in from the top to a dark terminal where a short fake boot script runs (`boot technology`, ten output lines, about 3 seconds, skippable), then clears and paints a TUI window, "Technology, loaded.", with three stub links: AI in Research, Remote Practices, Knowledge Management. The links are reserved for one future shared page (`#technology-*`), my recommendation pending Nick (Flag T1). Card t_ed5e09e4 (PRD addendum); build card not cut yet. It retires R26 (no prong is a stub any more), extends the router (R101), allows a fifth inline script, and supersedes the typewriter non-goal for the one typed command. See section 40.4.
+- **Addendum 7 (2026-12-02):** sections 47 to 52 and requirements R103 to R110 add the content for the three intro stub areas: the research deep-dives (`#findings`), the technology deep-dives (`#toolkit`) and boot-script lines, and the three passion panel paragraphs. The draft copy lives in a separate editable file, `docs/intro-stub-copy-handoff.md`, checked by `docs/tools/introcopycheck.py`, and nothing ships until Nick returns it. Card t_6001970d (copy and spec); build card not cut yet. It retires R73/R74 and R96/R97's stubs on the build, supersedes the 42.3 boot text, and replaces the C4 placeholder. See section 47.4.
 
 ---
 
@@ -3471,6 +3472,185 @@ Risks:
 - **Technology deep-dives:** build AI in Research, Remote Practices and Knowledge Management as **one page** (`#toolkit`, subsections `#technology-ai`, `#technology-remote`, `#technology-knowledge`), per 40.3, once Nick confirms T1 and says what goes in each. Only the router branch and the stub lines change in the TUI.
 - **Boot-script lines in Nick's own words** (Flag T3).
 - **Harness note:** re-read R67(a) and R70's easing checks with `getKeyframes()[0].easing` (40.4, F38) the next time the research beat is verified.
+
+---
+
+# Addendum 7: content for the three intro stub areas (research deep-dives, technology deep-dives and boot script, passion panels) (card t_6001970d)
+
+Added 2026-12-02 by product. Builds on `intro.html` at `main` 5e79ba3, which is the live intro (the Snake and Rift Tactics boxes shipped there). `feature/intro-experience` was a strict ancestor of `main` (05cdd15) and was fast-forwarded to 5e79ba3 on this card before the docs commit, so the branch and `main` share the same `intro.html`; nothing was merged into `main`. Same harness, tokens, fonts and conventions as sections 1 to 46. This addendum is sections 47 to 52 and requirements R103 to R110. **Copy and spec only.** No site file changes on this card. The copy lives in a separate, editable handoff file, `docs/intro-stub-copy-handoff.md`, checked by a new `docs/tools/introcopycheck.py`.
+
+## 47. Source, scope and what it changes
+
+### 47.1 Source
+
+**[Nick-H]** (Nick, verbatim, via card t_6001970d): "Content is the most important thing and we need to sort out the unfinished stubs in the intro path."
+
+Citation shorthand added: **[Card9]** = card t_6001970d's body (the three stub areas, the known facts, the tone rule, done-when). **[Facts]** = what is already on record about Nick, read for this addendum from `main` 5e79ba3: `resume.html` (roles, bullets, education, methods, tools), the case studies (`research-knowledge-base.html`, `research-pmo-agent.html`, `skill-kits.html`, `experian-eva.html`, `evaluating-my-agent.html`), the act-three word wall's 34 descriptor words (`intro.html`, `WORDS`, commit 05cdd15), `assets/passions/*/SOURCES.md` (his six games, his ten photos, the Snake demo's provenance), and Nick's locked narrative lines in `docs/portfolio-restructure-PRD.md` section 43 on `feature/portfolio-restructure` (`homepage.intro`, `resume.headline`, `resume.lede`, the three hero ledes). **[Handoff]** = `docs/intro-stub-copy-handoff.md`. **[Probe H]** = the checks I ran for this addendum, results in 51.3.
+
+The tone rule from [Card9]: present Nick as an established practitioner. "Pivoting", "reps" and "practice project" never appear in visible copy, and the copy names both his research roots (consumer research) and his current work (evaluating AI products for consumers and internal AI systems for reliability), without saying he stopped being a consumer researcher.
+
+### 47.2 Scope
+
+In scope: **draft copy** for every touchpoint the three stub areas need, delivered as the [Handoff] file, plus the requirements a build card needs to place that copy once Nick returns it:
+
+| Stub area | Touchpoints in the handoff | Replaces |
+|---|---|---|
+| Research deep-dives (`#findings`) | layer label; per subsection (`#research-education`, `#research-philosophy`, `#research-practice`): title, lede, four points (label + text), optional case-study links | the board's "coming soon" stub (R73), Flag D1's open content |
+| Research board notes | optional: 12 note fragments, 4 per theme | the placeholder fragments in 34.2 (Flag D3) |
+| Technology deep-dives (`#toolkit`) | layer label; per subsection (`#technology-ai`, `#technology-remote`, `#technology-knowledge`): title, lede, four points, optional links | the TUI's "coming soon" stub (R96), Flag T1's open content |
+| Boot script | the ten output lines | the placeholder lines in 42.3 (Flag T3) |
+| Passion panels | one paragraph each for techie, gamer, photographer | "More on this soon." (26.2, Flag C4) |
+
+Out of scope: the **visual treatment** of the two new layers (layout, type scale, motion, how a point list looks on paper versus ink). Section 49 fixes only the structure and content slots, so the copy has a defined home; the build card designs the rest inside the existing tokens (Flag H4). Also out of scope: the Snake and Rift Tactics captions (already drafts on their own cards), the gamer disclaimer, the board and TUI headings, and the stub-era status lines other than deleting them.
+
+### 47.3 The handoff file and the gate
+
+The copy is a separate file Nick edits directly, not PRD prose ([Card9]: "write it as a separate file Nick can edit directly and hand back"). It follows the project's narrative-block convention (one `key: text` per line inside fenced blocks, one `narrative` block per addendum in the restructure PRD) with two differences: the fence is ```` ```copy ````, and the file is grouped by stub area with a source table under each block and the open questions at the bottom.
+
+**The gate:** nothing in the handoff ships until Nick sends it back (edited or as is). The file Nick returns replaces `docs/intro-stub-copy-handoff.md` in one commit, and that file is the build card's only source of copy (R104). Every string I wrote is approved-pending-Nick. Lines he edits are his, and the build ships them byte for byte.
+
+### 47.4 What this changes in sections 1 to 46
+
+| Earlier decision | Change |
+|---|---|
+| R73, R74 (research clusters are honest stubs; one future page) | **Retired by the build card (R105).** The clusters open `#findings`; the stub status line, `#board-soon` and every `aria-describedby="board-soon"` go. The hrefs stay exactly as R74 set them. |
+| R96, R97 (technology options are honest stubs; one future page) | **Retired by the build card (R106).** Same move for `#toolkit`, `#tech-soon` and `aria-describedby="tech-soon"`. The hrefs stay exactly as R97 set them. |
+| 42.3 script text and R90's "exact 42.3 text" | **Superseded** by the handoff's `boot.l01` to `boot.l10` (R107). Column and length rules unchanged. |
+| R100's list of boot-line words that must not reach the AX tree | **Replaced** by the words of the new lines (R107). |
+| 34.2 note fragments and R69's exact-text check | **Superseded only if** Nick keeps the optional `research.notes.*` lines (R109). Otherwise unchanged. |
+| 26.2 `<p class="p-copy" data-placeholder-copy>More on this soon.</p>` (x3) | **Replaced** by the handoff's `passions.*.copy` (R108); the `data-placeholder-copy` attribute goes. |
+| 37.4 and 46.4 non-goals ("anything behind" the clusters or options) | **Narrowed:** the two deep-dive layers are in scope for the build card, within section 49. |
+| Flags D1 and T1 (one page each, product's recommendation) | **Still open.** The copy is written for one page per branch. If Nick picks three pages instead, the copy moves unchanged; only section 49's layer shape changes. |
+
+## 48. How the copy was written
+
+- **Grounded, not invented.** Every factual claim traces to [Facts]; the handoff carries a source table under each block. Where I lacked a fact (what each degree gave him, the survey program's name, whether "Remote Practices" means remote research or remote teamwork, his personal notes system, where the photos were taken), the copy stays general and the question is listed at the bottom of the handoff (10 open questions).
+- **Nick's voice.** First person, plain, earnest, no em dashes, his own words where they exist ("unearthing", "users don't read", "an impression, not a finding", "deliver clear and transparent insights"). Points are a short label plus one or two sentences, the register of the homepage Approach section.
+- **Three disciplines, one researcher.** The Practice section and the AI in Research topic both name consumer research and AI evaluation as concurrent work; nothing narrates a move from one to the other. The checker enforces it (rule 3).
+- **Passions stay light.** The panels sit beside the Snake and Rift Tactics boxes, so each paragraph is two or three sentences (60 words at most) and does not repeat the box's caption.
+- **Boot lines foreshadow the menu.** `llm-as-a-judge` (AI in Research), `remote-first` (Remote Practices) and `indexing knowledge base` (Knowledge Management), with `curiosity`, `mixed-methods`, `pii-scrubber`, one personal line (`brewing coffee`, from his own word "coffee snob") and the existing wink (`checking for hype ... none`).
+
+## 49. Where the copy goes (structure and slots only)
+
+Both deep-dive layers reuse act four's proven pattern (26.2, 26.3): one fixed layer, three stacked subsections in the board's and TUI's order, one router branch, Back returns to the screen the visitor came from.
+
+| Thing | `#findings` (research) | `#toolkit` (technology) |
+|---|---|---|
+| Layer | `<section id="findings" aria-label="{research.findings.label}" hidden>`, after `#technology` in the DOM, outside `main`, `position:fixed; inset:0; z-index:17; overflow-y:auto` | `<section id="toolkit" aria-label="{technology.toolkit.label}" hidden>`, after `#findings`, same layer rules |
+| Subsections | `section#research-education`, `#research-philosophy`, `#research-practice`, in that order | `section#technology-ai`, `#technology-remote`, `#technology-knowledge`, in that order |
+| Per subsection | `h2` (`tabindex="-1"`) = `.title`; `p` = `.lede`; one list of four items, each a label element + a text element (`.pN.label`, `.pN.text`); if the handoff keeps a `.links` line, a "Case study" list of links whose text is the target page's `<h1>` | same |
+| Ground | paper (`--paper`), the board's voice | ink (`--ink`), the terminal's voice |
+| Entry | a cluster click opens the layer scrolled to that subsection and focuses its `h2` (26.3's routine) | an option click does the same for its subsection |
+| Back | returns to `#research` with focus on the cluster used | returns to `#technology` with focus on the option used |
+
+The ids are the hrefs R74 and R97 already wired, so the board and the TUI need no markup change beyond removing the stub description. `{key}` means the string from the returned handoff.
+
+## 50. Requirements
+
+Harness as section 46 (`python3 docs/tools/serve.py 8000`, headless Chromium over CDP, 1440×900, 390×844 DPR 3, reduced-motion emulation). **"The copy"** means the ```` ```copy ```` blocks of `docs/intro-stub-copy-handoff.md` as committed after Nick returns it; **"copy(k)"** is the text for key `k`. Text comparisons use `textContent` with whitespace collapsed and `&middot;`/`&amp;` decoded.
+
+Build and deployment for every requirement: **not Docker**, by the same justified exception as sections 8, 18.1, 24.1, 31.1, 37.1, 39.1 and 46.1 (a static GitHub Pages site with nothing to containerize; production is a merge to `main` after Nick's explicit approval, which this addendum does not authorize).
+
+### R103. A standalone, editable handoff holds draft copy for every stub touchpoint, and the checker passes on it.
+- **Source:** [Nick-H]; [Card9] "write actual candidate copy for each of the 9 subsections/panels … plus the technology boot-script log lines", "one `key: text` block per touchpoint, grouped by stub area, open-flags listed at bottom"; section 47.3.
+- **Acceptance:** `docs/intro-stub-copy-handoff.md` exists on `feature/intro-experience`; `python3 docs/tools/introcopycheck.py` exits 0 and prints `OK: 82 strings (75 required, 7 optional) in 5 copy blocks`; `grep -c '^## ' docs/intro-stub-copy-handoff.md` = 4 (three stub areas plus "Open questions for Nick", the last `##` heading in the file); the 75 required keys cover all 9 subsections and panels (`grep -cE '^(research\.(education|philosophy|practice)|technology\.(ai|remote|knowledge))\.title: ' docs/intro-stub-copy-handoff.md` = 6, `grep -cE '^passions\.(techie|gamer|photographer)\.copy: '` = 3) and the ten boot lines (`grep -cE '^boot\.l(0[1-9]|10): '` = 10). `grep -ciE 'pivot|\breps\b|practice project' ` over the copy blocks prints 0.
+- **Edge cases:** the checker fails (exit 1) on each negative control in 51.3: an em dash, "pivoting", a boot status one column late, "Now, beyond" on a research line, "More on this soon." on a panel, a missing required key, a 26-character note. Nick deleting an optional line (`research.notes.*`, `*.links`) still passes; deleting a required line fails with `missing or empty`. The checker never edits the file.
+- **Resources:** `docs/intro-stub-copy-handoff.md`, `docs/tools/introcopycheck.py` (both new on this card).
+
+### R104. The copy Nick returns is the only source of shipped copy, and it passes the checker before any build.
+- **Source:** [Card9] ("Flags any area where you don't have enough known facts … as open questions for Nick"); section 47.3; user profile ("verify before saying done").
+- **Acceptance:** the build card's first commit replaces `docs/intro-stub-copy-handoff.md` with Nick's returned file (or records in its message that he returned it unchanged); `python3 docs/tools/introcopycheck.py` exits 0 on that commit; every visible string the build adds to `intro.html` for R105 to R109 equals copy(k) for its key (the build card lists the key-to-selector map in its summary and Crit diffs each); `grep -c 'data-placeholder-copy\|More on this soon\|is coming soon\|Still synthesizing\|Still compiling' intro.html` = 0 after the build.
+- **Edge cases:** if Nick's edits trip the checker (a dash, a boot line one column off), the build card asks Nick rather than silently rewording his text; a narrowly scoped, written-down waiver in `introcopycheck.py` (the narrativecheck pattern) is the only alternative. Open questions Nick leaves unanswered do not block the build: the drafted line ships as written.
+- **Resources:** `docs/intro-stub-copy-handoff.md`, `docs/tools/introcopycheck.py`, `intro.html`.
+
+### R105. The research clusters open one `#findings` page whose three subsections carry the research copy, and the stub is gone.
+- **Source:** [Nick-H]; Flag D1 (section 32.3, one page); [Card9] item 1; section 49.
+- **Acceptance:** at rest on `#research`, click the Philosophy cluster: within 600ms `location.hash === "#research-philosophy"`, `document.getElementById('findings').hidden === false`, `document.activeElement` is `#research-philosophy h2`, and that `h2`'s top is within 8px of the layer's top. `#findings` has exactly three child `section`s with ids `research-education`, `research-philosophy`, `research-practice` in DOM order; each holds one `h2` = copy(`.title`), one lede = copy(`.lede`), and exactly four items whose label and text equal copy(`.pN.label`) and copy(`.pN.text`) in order; links render only for kept `.links` lines, each `a[href]` equal to one listed page that exists in the repo. `#findings` `aria-label` = copy(`research.findings.label`). No cluster has `aria-describedby`; `document.getElementById('board-soon') === null`; `#board-status` exists and is empty after a cluster click. Direct load of `intro.html#research-practice` opens `#findings` at the Practice subsection with the board at rest underneath. `history.back()` from any `#research-…` returns to `#research` with focus on the cluster used and `#findings` hidden.
+- **Edge cases:** reduced motion: the layer appears with no animation (`#findings.getAnimations({subtree:true}).length === 0`); no horizontal overflow at the eight R76 viewports (`#findings.scrollWidth <= #findings.clientWidth`); the layer scrolls vertically and that is allowed; an unknown `#research-foo` keeps R73's "board at rest, no announcement" behaviour; `#findings` never opens on `#technology…`, `#nerd` or `#passions…`; AX tree: a region named copy(`research.findings.label`), three level-2 headings named Education, Philosophy, Practice; R72, R75 and R77's heading and group checks still pass on the board (R77's link descriptions are now empty instead of `Coming soon.`).
+- **Resources:** `intro.html` markup and CSS, `research-js` (router branch only), main script router (one alternation, if needed).
+
+### R106. The technology options open one `#toolkit` page whose three subsections carry the technology copy, and the stub is gone.
+- **Source:** [Nick-H]; Flag T1 (section 40.3, one page); [Card9] item 2; section 49.
+- **Acceptance:** R105's checks with `#technology`, `#toolkit`, the ids `technology-ai`, `technology-remote`, `technology-knowledge`, the `technology.*` keys and `#tech-soon` / `#tech-status` substituted; the number keys `1` to `3` (R95) open the matching subsection; `.is-picked` marks the option last used when Back returns to the TUI.
+- **Edge cases:** as R105, plus: the toolkit layer is ink with `--leaf`/`--card` text and keeps R92's palette list (no Fraunces or EB Garamond if it stays in the terminal's voice; the build card may choose otherwise only via Flag H4); R99's TUI fit checks still pass with an empty `#tech-status`.
+- **Resources:** `intro.html` markup and CSS, `tech-js` (router branch only), main script router (one alternation, if needed).
+
+### R107. The boot script prints the handoff's ten lines, with the same columns, colors and timing.
+- **Source:** Flag T3; [Card9] "boot-script log lines are also placeholder and need real 'habit/package' lines in Nick's voice"; section 42.3 rules.
+- **Acceptance:** `Lt.querySelectorAll('.b-ln')` has 10 elements whose `textContent`, in order, equals copy(`boot.l01`) … copy(`boot.l10`) exactly (leading spaces and dots included); every line except the first has its status at character index 28; the dot leaders sit in `.b-dim` and the `none` status in `.b-warn`, as today; `--ld` values unchanged (`1600ms + 110ms·k`). R90's colors, timing and Seek checks pass unchanged. R100's "no AX node" word list becomes: `resolving`, `curiosity`, `mixed-methods`, `llm-as-a-judge`, `remote-first`, `pii-scrubber`, `brewing`, `indexing`, `hype`, `starting interface`.
+- **Edge cases:** R90's cliché guard still returns 0; every line ≤ 32 characters so R99's "log inside the viewport at Seek 2700" still passes at 320×568; the typed command stays `boot technology` (`.b-cmd` and its `15ch` width untouched).
+- **Resources:** `intro.html` markup (`.boot` only).
+
+### R108. Each passion panel carries its handoff paragraph instead of the placeholder.
+- **Source:** Flag C4; [Card9] item 3.
+- **Acceptance:** `#passions-techie .p-copy`, `#passions-gamer .p-copy`, `#passions-photographer .p-copy` text equals copy(`passions.techie.copy`), copy(`passions.gamer.copy`), copy(`passions.photographer.copy`); no element has `data-placeholder-copy`. At 1440×900 and 390×844, each `.p-fore` stays inside the viewport width, and on techie and gamer the panel and its demo box do not overlap (bounding boxes disjoint).
+- **Edge cases:** reduced motion and "Pause motion" change nothing about the text; contrast is unchanged (26.4's scrim); the gamer disclaimer `#g-note` and the two captions are untouched (`git diff` shows no change inside `.t-cap`, `.g-cap`, `#g-note`).
+- **Resources:** `intro.html` markup (three `.p-copy` paragraphs).
+
+### R109. If Nick keeps them, the board's twelve sticky notes carry his fragments.
+- **Source:** Flag D3; [Handoff] `research.notes.*` (optional).
+- **Acceptance:** only when all three `research.notes.*` lines are present in the returned handoff: each cluster's four `.note-face` texts equal the comma-separated values of its line, in order. When any line is absent, the 34.2 fragments stay and R69 is unchanged. R69's overflow check (no `.note-face` overflows at the eight R76 viewports) passes either way.
+- **Edge cases:** EB Garamond blocked: Georgia fallback still fits (R69's edge case); the notes stay `aria-hidden` (R77).
+- **Resources:** `intro.html` markup (`.note-face` text only).
+
+### R110. Nothing else changes, nothing earlier regresses, and `main` is untouched until Nick approves.
+- **Source:** R102; standing rule (no push or merge to `main` without Nick's go-ahead).
+- **Acceptance:** `git diff --name-only 5e79ba3..HEAD` on the build lists only `intro.html`, `BACKLOG.md` and files under `docs/`; the R31 hex grep is unchanged from 5e79ba3; `grep -c "<script" intro.html` = 5 and none has `src=`; the main inline script and `passions-js` are no longer than at 5e79ba3; `research-js` < 200 lines and `tech-js` < 160 lines (`awk` as R102); no new files except a returned handoff. All acceptance checks of R1 to R102 pass again with the amendments in 47.4. `git rev-parse origin/main` is unchanged by the build card.
+- **Edge cases:** the Snake and Rift Tactics boxes behave exactly as on `main` (their own cards' checks); R85's open flash fix keeps its status.
+- **Resources:** `intro.html`, `BACKLOG.md`; `index.html` and the case pages read-only.
+
+## 51. Deployment, flags, feasibility, risks, non-goals
+
+### 51.1 Deployment and build
+
+Unchanged from 46.1: **not Docker** (static GitHub Pages site, nothing to containerize). Preview `python3 docs/tools/serve.py 8000` on `feature/intro-experience`. Because the intro is live on `main`, the build card works on `feature/intro-experience` (now level with `main`, 47 header), hosts a preview for Nick, and merges to `main` only on his explicit go-ahead. No ADR: copy and two layers inside one file, cheap to reverse.
+
+### 51.2 Flags for Nick (addendum 7)
+
+1. **H1, read and edit the handoff.** `docs/intro-stub-copy-handoff.md` has every line. Change anything, delete optional lines, answer what you can of the 10 open questions at the bottom, and send it back. Nothing ships until you do.
+2. **H2, one page each (D1 and T1 still open).** The copy assumes one page behind the research board and one behind the terminal, three sections each, like passions. Confirm, or say if you want them split.
+3. **H3, case-study links from the intro.** I added optional "read the case study" links (knowledge base, virtual assistant, your agent evaluation, skill kits, PMO agent). The intro only links to the homepage today. Keep or cut them; the PMO agent page still has "[Nick to add]" gaps.
+4. **H4, how the two pages look.** I've fixed only what goes where. My default: research reads like the board (paper, serif), technology like the terminal (ink, mono). The build card designs the rest.
+5. **H5, the branch was behind the live site.** `feature/intro-experience` was seven commits behind `main` (missing Snake, Rift Tactics and the resume update). I fast-forwarded it to `main` so this work sits on the current intro. No merge into `main`.
+6. **H6, the two demo captions are still drafts** (Snake, Rift Tactics) from their own cards. I wrote the panel paragraphs not to repeat them, and left the captions alone.
+
+No new cost, services, infrastructure or recurring manual steps.
+
+### 51.3 Feasibility (spike method) and risks
+
+| # | Given / When / Then | Verdict | Evidence [Probe H] |
+|---|---|---|---|
+| F40 | Given the known facts, when I write copy for all 9 sections and panels, then every factual claim traces to a source on record. | VALIDATED, with gaps flagged | Each block in the handoff has a source table; 10 gaps listed as open questions, none filled with invented detail. |
+| F41 | Given the restructure checkers' rules, when applied to the new copy, then it passes. | VALIDATED | `introcopycheck.py`: `OK: 82 strings (75 required, 7 optional) in 5 copy blocks`. It reuses `voicecheck.py`'s DASHES and tone guard and `narrativecheck.py`'s PIVOT and ORIGIN/CONTINUITY regexes verbatim (one scoped allowance: "judge" inside "LLM-as-a-judge"). Seven negative controls each exit 1 with the expected message (R103 edge cases). The originals, run unchanged on `feature/portfolio-restructure` 77936dd: `narrativecheck.py` OK (11 strings, 9 locked, 5 documented exceptions), `voicecheck.py assets/js/site.js` OK (2 voices, 68 strings). Neither reads intro copy, so they cannot regress from this card. |
+| F42 | Given the 42.3 column rule, when the new boot lines are laid out, then they fit as the old ones did. | VALIDATED | All ten lines ≤ 32 characters (the widest, `checking for hype ......... none`, is the same 32-character line as today); status at index 28 on lines 2 to 10, matching the current lines (measured). F32's 320px fit holds because the width is unchanged. |
+| F43 | Given ~45 to 60 word panel paragraphs, when placed beside the demo boxes, then they read without crowding. | PARTIAL | Not rendered on this card (copy only). 26.4's panel caps at 40rem at 19px, about 12 to 14 words a line, so 4 to 5 lines on desktop. R108's overlap check makes the build prove it on phones. |
+
+Risks:
+
+- **The copy is mine until Nick edits it.** It is grounded, but tone is personal. Mitigated by the gate (R104) and the open questions; if Nick rewrites heavily, the checker still holds the rules.
+- **The checker's PIVOT regex is strict** (it bans "now", "beyond", "rather than", "used to" on research and technology lines). Nick may write one of those naturally. The fix is a scoped, written-down waiver, never a silent reword (R104 edge case).
+- **Two new layers are real build work** (markup, CSS, two router branches) on a live page. Mitigated by reusing act four's pattern and by R110's diff and script-budget limits.
+- **Duplication with the discipline pages.** Some lines restate resume and case-study facts. That is deliberate (the intro is a self-contained tour), but if those pages change, this copy can drift. Follow-up logged.
+
+### 51.4 Non-goals for addendum 7 (do not build)
+
+- No copy edits beyond the handoff's keys: not the board or TUI headings, the stub-era status lines (they are deleted, not reworded), the Snake or Rift Tactics captions, the gamer disclaimer, act three, the word wall, or anything on `index.html`, the discipline pages, `resume.html` or the case studies.
+- No new facts about Nick in the build. A builder who wants a more specific line asks Nick through the card.
+- No third subsection layout per topic, tabs, accordions, carousels, per-point animation, or a TUI "screen per option" (40.3 option B) unless Nick asks under Flag H2/T1.
+- No new tokens, hex values, fonts, images, files (beyond the returned handoff), libraries or analytics.
+- No push to or merge into `main`, and no PR, without Nick's explicit go-ahead.
+
+**Authorized boundaries (this card):** append this addendum to `docs/intro-experience-PRD.md`; add `docs/intro-stub-copy-handoff.md` and `docs/tools/introcopycheck.py`; update the matching `BACKLOG.md` rows; fast-forward `feature/intro-experience` to `main` (no merge commit) and push it.
+
+**Authorized boundaries (the build card PMO cuts after Nick returns the handoff):** edit `intro.html` on `feature/intro-experience` per R104 to R110; commit the returned handoff; update `BACKLOG.md`; push the feature branch; run or reuse the preview server on port 8000.
+
+**Forbidden actions:** committing to, merging into or pushing `main`; editing any other site file; inventing copy not in the returned handoff; adding dependencies, services or files beyond those named above.
+
+## 52. Follow-ups (logged in BACKLOG.md, not requirements)
+
+- Build card for R104 to R110, **blocked on Nick returning the handoff** (Flag H1) and confirming D1/T1 (Flag H2).
+- One source for facts the intro shares with the discipline pages (resume bullets, case-study claims), so the deep-dive copy can't drift from them.
+- `research-pmo-agent.html` and `skill-kits.html` still carry "[Nick to add]" sections; the intro links to them only if Nick keeps the `links` lines.
 
 ---
 
