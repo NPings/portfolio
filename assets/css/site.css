@@ -100,7 +100,7 @@
   @media(max-width:760px){.facets{grid-template-columns:1fr;}}
   .facet.facet-head{background-color:var(--card);background-image:linear-gradient(var(--card),var(--card));}
   .facet-head .role-org{margin-bottom:8px;}
-  .facet-num{display:inline-block;color:var(--moss);font-size:.52em;letter-spacing:.08em;vertical-align:super;margin-right:.4em;}
+  .facet-num{display:block;color:var(--moss);font-size:11px;letter-spacing:.1em;margin-bottom:10px;}
 
   /* ================= case studies ================= */
   .cases{border-top:1px solid var(--rule);margin-bottom:clamp(30px,5vw,64px);}
