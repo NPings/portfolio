@@ -58,4 +58,4 @@ Open / In progress / Shipped. Never delete shipped rows; merge, never overwrite.
 - Technology branch intro beat (PRD card t_ed5e09e4, build card t_078e713e): the fork's **technology** prong wipes in from the top to a dark terminal; `boot technology` types itself, ten log lines print, the screen clears and the "Technology, loaded." TUI paints in (~3s, skippable). AI in Research, Remote Practices and Knowledge Management are stub links to `#technology-*` that announce "coming soon". Reduced motion: the TUI appears in one cut. Built in `intro.html` on `feature/intro-experience` per PRD sections 40-46 (R88-R102); awaiting Crit and Nick's review. Not merged to main. No fork prong is a stub any more.
 
 ## Shipped
-(none yet)
+- `/journey` Intro waypoint (card t_1e99d0b9): new stop 01 "Intro" between the Trailhead and User Research, a trail-map legend sheet with a short site rundown, one line per waypoint (each links to it), and Nick's thank-you note with his email and a resume pointer. Other stops renumbered 02-04, content untouched. Source in `portfolio-v2/topology`.
