@@ -1,0 +1,205 @@
+/* Shell: welcome, password threshold, topology map, sheet frame.
+   Tokens are the live-site tokens from /reference/intro.html. */
+:root{
+  --paper:#EAEEE4; --card:#F8FAF4; --ink:#16241C; --ink-soft:#3B5245; --muted:#6E8270;
+  --rule:#C8D3BE; --pine:#2F5B44; --moss:#7E9C60; --copper:#B87333; --leaf:#CFE2A6;
+  --display:"Fraunces",Georgia,serif; --body:"EB Garamond",Garamond,Georgia,serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --ease:cubic-bezier(.22,.7,.2,1);
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:19px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--pine);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.dot{color:var(--moss)}
+html.sheet-lock,html.sheet-lock body{overflow:hidden}
+
+/* ---------- 1. welcome ---------- */
+.welcome{position:fixed;inset:0;z-index:30;background:var(--paper);display:grid;place-items:center;text-align:left;
+  transition:opacity .55s ease}
+.welcome.is-leaving{opacity:0;pointer-events:none}
+.w-scene{grid-area:1/1;padding:0 6vw;transition:opacity .45s ease,transform .6s var(--ease)}
+.w-hello{margin:0;font-family:var(--display);font-weight:600;font-variation-settings:"opsz" 144;
+  font-size:clamp(56px,15vw,160px);line-height:1;letter-spacing:-.02em;animation:w-up .7s var(--ease) both}
+.w-glad{margin:.35em 0 0;font-style:italic;color:var(--ink-soft);font-size:clamp(24px,4.4vw,42px);line-height:1.2;
+  animation:w-up .7s .7s var(--ease) both}
+.w-2{opacity:0;transform:translateY(3svh);pointer-events:none}
+.w-meet{margin:0}
+.w-im{display:block;font-style:italic;color:var(--ink-soft);font-size:clamp(22px,4.4vw,40px);line-height:1.2;
+  opacity:0;transition:opacity .5s .25s ease}
+.logotype{display:block;white-space:nowrap;font-family:var(--display);font-weight:800;
+  font-variation-settings:"opsz" 144,"SOFT" 50,"WONK" 0;font-size:min(clamp(96px,30vw,280px),40svh);
+  letter-spacing:-.045em;line-height:.9;color:var(--ink);margin:.06em 0 0 -.04em}
+.logotype .dot{display:inline-block;margin-left:.012em;transform-origin:50% 80%}
+.welcome[data-scene="2"] .w-1{opacity:0;transform:translateY(-3svh)}
+.welcome[data-scene="2"] .w-2{opacity:1;transform:none}
+.welcome[data-scene="2"] .w-im{opacity:1}
+.welcome[data-scene="2"] .logotype{animation:w-up .7s .3s var(--ease) both}
+.welcome[data-scene="2"] .logotype .dot{animation:dot-pop .6s 1s var(--ease) both}
+.w-go{position:absolute;left:50%;bottom:calc(7svh + env(safe-area-inset-bottom));transform:translate(-50%,12px);opacity:0;pointer-events:none;
+  font-family:var(--mono);font-weight:500;font-size:14px;letter-spacing:.08em;text-transform:uppercase;
+  padding:13px 26px;border:1px solid var(--pine);border-radius:999px;background:var(--pine);color:var(--card);
+  transition:opacity .5s,transform .5s var(--ease)}
+.welcome.is-ready .w-go{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+@keyframes w-up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes dot-pop{0%{transform:scale(0)}60%{transform:scale(1.5)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){
+  .w-scene,.w-im,.w-go{transition:none}
+  .w-hello,.w-glad,.welcome[data-scene="2"] .logotype,.welcome[data-scene="2"] .logotype .dot{animation:none}
+}
+
+/* ---------- 2. gate ---------- */
+.gate{position:fixed;inset:0;z-index:29;display:grid;place-items:center;padding:24px;background:var(--paper);
+  opacity:0;transition:opacity .6s ease}
+.gate.is-in{opacity:1}
+.gate.is-out{opacity:0;transition-duration:.5s}
+.gate-card{width:min(420px,100%);text-align:center;padding:38px 32px 28px;background:var(--card);border:1px solid var(--rule);
+  border-radius:10px;box-shadow:0 30px 60px -36px rgba(22,36,28,.45)}
+.gate-card.is-shake{animation:shake .45s}
+@keyframes shake{20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.lock{color:var(--pine);display:block;margin:0 auto 14px}
+.lock-shackle{transform-origin:11px 20px;transition:transform .5s var(--ease)}
+.gate-card.is-open .lock-shackle{transform:translateY(-5px) rotate(-28deg)}
+.gate-title{margin:0;font-family:var(--display);font-weight:500;font-size:clamp(26px,4vw,32px);line-height:1.15;letter-spacing:-.01em}
+.gate-cap{margin:8px 0 22px;font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.gate-row{display:flex;gap:8px}
+.gate-row input{flex:1;min-width:0;padding:12px 14px;font:500 16px var(--mono);letter-spacing:.2em;color:var(--ink);
+  background:var(--paper);border:1px solid var(--rule);border-radius:6px}
+.gate-row input::placeholder{letter-spacing:.04em;color:var(--muted);font-weight:400}
+.gate-btn{padding:0 20px;font:500 13px var(--mono);letter-spacing:.1em;text-transform:uppercase;background:var(--pine);color:var(--card);border:0;border-radius:6px}
+.gate-btn:hover{background:var(--ink)}
+.gate-msg{min-height:1.5em;margin:14px 0 4px;font-style:italic;color:var(--ink-soft);font-size:18px}
+.gate-alt{background:none;border:0;padding:6px;font:400 12px var(--mono);letter-spacing:.04em;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.gate-alt:hover{color:var(--pine)}
+
+/* ---------- 3. map (desktop: one viewport, no scroll) ---------- */
+.map{position:fixed;inset:0;overflow:hidden;background:var(--paper);opacity:0;transition:opacity .7s ease}
+.map.is-live{opacity:1}
+.map[inert]{filter:saturate(.6) brightness(.85)}
+.terrain{position:absolute;inset:0;width:100%;height:100%;display:block}
+.terrain .grid line{stroke:var(--rule);stroke-width:.6;opacity:.55}
+.terrain .frame{fill:none;stroke:var(--ink-soft);stroke-width:1;opacity:.5}
+.terrain .ct{fill:none;stroke:var(--ink-soft);stroke-width:.8;opacity:0;stroke-linejoin:round}
+.terrain .ct.ix{stroke-width:1.5;stroke:var(--ink)}
+.map.is-live .terrain .ct{opacity:.42;transition:opacity .9s ease;transition-delay:calc(var(--k)*40ms)}
+.map.is-live .terrain .ct.ix{opacity:.6}
+.map.is-static .terrain .ct{transition:none}
+.terrain .elev{font:400 10px var(--mono);fill:var(--ink-soft);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round;letter-spacing:.04em}
+.terrain .journey{fill:none;stroke:var(--pine);stroke-width:2.6;stroke-dasharray:2 9;stroke-linecap:round}
+.terrain .spur{fill:none;stroke:var(--muted);stroke-width:1.3;stroke-dasharray:7 6;stroke-linecap:butt;opacity:.75}
+.terrain .j-mask{fill:none;stroke:#fff;stroke-width:12;stroke-dasharray:1;stroke-dashoffset:1}
+.map.is-live .terrain .j-mask{animation:j-draw 2.8s .5s cubic-bezier(.45,.1,.3,1) forwards}
+.map.is-static .terrain .j-mask{animation:none;stroke-dashoffset:0}
+@keyframes j-draw{to{stroke-dashoffset:0}}
+
+.cartouche{position:absolute;left:clamp(18px,2.2vw,32px);top:clamp(18px,2.6vh,30px);padding:12px 18px 11px;
+  background:rgba(248,250,244,.86);border:1px solid var(--ink-soft);outline:1px solid var(--rule);outline-offset:3px;z-index:3}
+.c-name{margin:0;font-family:var(--display);font-weight:800;font-variation-settings:"opsz" 144,"SOFT" 50;font-size:40px;line-height:.95;letter-spacing:-.04em}
+.c-sub{margin:6px 0 0;font-style:italic;color:var(--ink-soft);font-size:19px;line-height:1.1}
+.c-meta{margin:8px 0 0;font:400 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.compass{position:absolute;right:clamp(18px,2.2vw,32px);bottom:clamp(16px,2.6vh,28px);z-index:3}
+.hint{position:absolute;left:clamp(18px,2.2vw,32px);bottom:clamp(16px,2.6vh,28px);margin:0;z-index:3;
+  font:400 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);
+  background:rgba(234,238,228,.85);padding:2px 6px}
+.trailhead{position:absolute;z-index:4;display:flex;align-items:center;gap:10px;transform:translate(-9px,-9px);
+  font:400 10.5px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);opacity:0;transition:opacity .5s .3s}
+.map.is-live .trailhead{opacity:1}
+.trailhead i{width:18px;height:18px;border-radius:50%;border:2px solid var(--pine);background:var(--paper);position:relative;flex:none}
+.trailhead i::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--copper);animation:pulse 2s ease-in-out infinite}
+.trailhead em{font-style:normal;color:var(--copper)}
+@keyframes pulse{50%{transform:scale(.55);opacity:.6}}
+
+/* waypoints */
+.wp{position:absolute;width:max-content;z-index:5;display:flex;align-items:center;gap:12px;padding:0;margin:0;background:none;border:0;text-align:left;
+  transform:translate(-23px,-23px);opacity:0}
+.wp[data-side="l"]{flex-direction:row-reverse;text-align:right;transform:translate(calc(-100% + 23px),-23px)}
+.map.is-live .wp{animation:wp-in .55s var(--ease) both;animation-delay:calc(.6s + var(--i)*.75s)}
+.map.is-static .wp{animation:none;opacity:1}
+@keyframes wp-in{from{opacity:0;margin-top:10px}to{opacity:1;margin-top:0}}
+.wp-mark{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;position:relative;
+  background:var(--card);border:2px solid var(--pine);color:var(--pine);font:500 14px var(--mono);letter-spacing:.02em;
+  box-shadow:0 0 0 5px rgba(234,238,228,.8),0 8px 16px -8px rgba(22,36,28,.5);transition:transform .25s var(--ease),background .2s,color .2s}
+.wp-card{display:block;max-width:230px;padding:9px 13px 10px;background:rgba(248,250,244,.93);border:1px solid var(--rule);border-radius:6px;
+  box-shadow:0 10px 22px -16px rgba(22,36,28,.6);transition:border-color .2s,transform .25s var(--ease)}
+.wp-title{display:block;font-family:var(--display);font-weight:600;font-variation-settings:"opsz" 48;font-size:19px;line-height:1.1;letter-spacing:-.01em}
+.wp-blurb{display:block;margin-top:3px;font-size:15.5px;line-height:1.25;color:var(--ink-soft)}
+.wp-elev{display:block;margin-top:5px;font:400 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.wp:hover .wp-mark,.wp:focus-visible .wp-mark{background:var(--pine);color:var(--card);transform:scale(1.1)}
+.wp:hover .wp-card,.wp:focus-visible .wp-card{border-color:var(--pine);transform:translateY(-2px)}
+.wp:focus-visible{outline:none}
+.wp:focus-visible .wp-mark{outline:2px solid var(--copper);outline-offset:4px}
+.wp.is-visited .wp-mark{background:var(--pine);color:var(--card)}
+.wp.is-visited .wp-mark b{display:none}
+.wp-mark .chk{display:none}
+.wp.is-visited .wp-mark .chk{display:block}
+/* base camp: smaller, square tent marker */
+.wp.is-camp{transform:translate(-15px,-15px);gap:9px}
+.wp.is-camp[data-side="l"]{transform:translate(calc(-100% + 15px),-15px)}
+.wp.is-camp .wp-mark{width:30px;height:30px;border-radius:5px;border-width:1.5px;border-color:var(--ink-soft);color:var(--ink-soft);box-shadow:0 0 0 4px rgba(234,238,228,.8)}
+.wp.is-camp .wp-card{padding:6px 10px 7px;max-width:190px}
+.wp.is-camp .wp-title{font-size:16px}
+.wp.is-camp .wp-blurb{font-size:14px;margin-top:1px}
+.wp.is-camp .wp-elev{display:none}
+.wp.is-camp .wp-mark b{display:grid;place-items:center;line-height:0}
+.wp.is-camp .wp-mark::after{content:"base camp";position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:5px;font:400 8px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;display:none}
+.wp.is-camp.is-visited .wp-mark{background:var(--ink-soft);color:var(--card)}
+
+/* ---------- sheet frame ---------- */
+.sheet-root{position:fixed;inset:0;z-index:40}
+.scrim{position:absolute;inset:0;background:rgba(22,36,28,.55);opacity:0;transition:opacity .35s ease}
+.sheet{position:absolute;top:0;right:0;bottom:0;width:min(760px,62vw);display:flex;flex-direction:column;background:var(--paper);
+  box-shadow:-24px 0 60px -24px rgba(22,36,28,.55);transform:translateX(102%);transition:transform .4s var(--ease);outline:none}
+.sheet-root.is-open .scrim{opacity:1}
+.sheet-root.is-open .sheet{transform:none}
+.sheet-bar{flex:none;display:flex;align-items:center;gap:14px;padding:10px 18px;min-height:56px;background:var(--paper);border-bottom:1px solid var(--rule);position:relative;z-index:2}
+.sheet-back{flex:none;display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid var(--pine);border-radius:999px;background:var(--card);
+  font:500 12.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--pine);transition:background .2s,color .2s}
+.sheet-back:hover{background:var(--pine);color:var(--card)}
+.sheet-title{flex:1;margin:0;font-family:var(--display);font-weight:600;font-size:21px;letter-spacing:-.01em;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet-esc{font:400 10.5px var(--mono);letter-spacing:.1em;color:var(--muted);border:1px solid var(--rule);border-radius:4px;padding:2px 6px}
+.sheet-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;position:relative}
+.sheet-body>div{min-height:100%}
+.sheet-missing{padding:60px 28px;text-align:center;font-style:italic;color:var(--ink-soft);font-size:22px}
+@media (prefers-reduced-motion:reduce){
+  .sheet,.scrim,.map,.gate,.welcome{transition-duration:.01s}
+  .map .wp{animation:none;opacity:1}
+  .terrain .j-mask{animation:none!important;stroke-dashoffset:0}
+}
+
+/* ---------- mobile (<= 760px) ----------
+   Why this is an unrolled scroll and not the desktop map shrunk: at 390px wide the desktop layout
+   would leave ~100px between waypoints, label cards (title + blurb, ~220px) would overlap each other
+   and the journey line, and tap targets would fall under 44px. Nick's brief says to lean into a
+   vertical scroll on mobile. So the terrain is regenerated as a tall portrait sheet (same contour
+   style), the journey line winds down it from the trailhead, every journey waypoint gets a big
+   marker with its label card beside it (alternating sides, following the line), and Resume and
+   Contact sit at the foot as base camp. Sheets become full-height bottom sheets. */
+@media (max-width:760px){
+  body{font-size:18px}
+  .map{position:relative;inset:auto;width:100%;overflow:hidden}
+  .cartouche{left:14px;top:14px;padding:9px 13px 8px}
+  .c-name{font-size:32px}
+  .c-sub{font-size:16px}
+  .c-meta{font-size:9px}
+  .compass{right:12px;top:14px;bottom:auto}
+  .compass svg{width:96px;height:auto}
+  .hint{left:50%;transform:translateX(-50%);bottom:14px;white-space:nowrap;font-size:10px}
+  .wp-card{max-width:min(236px,calc(100vw - 150px));padding:9px 12px 10px}
+  .wp-mark{width:50px;height:50px}
+  .wp{transform:translate(-25px,-25px)}
+  .wp[data-side="l"]{transform:translate(calc(-100% + 25px),-25px)}
+  .wp.is-camp{transform:translate(-18px,-18px)}
+  .wp.is-camp[data-side="l"]{transform:translate(calc(-100% + 18px),-18px)}
+  .wp.is-camp{gap:16px}
+  .wp.is-camp .wp-mark{width:36px;height:36px}
+  .trail-end{position:absolute;left:0;right:0;text-align:center;font:400 10.5px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--muted);z-index:5}
+  .trail-end::before{content:'';display:block;width:7px;height:7px;margin:0 auto 8px;border:1.5px solid var(--muted);border-radius:50%}
+  .wp.is-camp .wp-card{min-height:44px}
+  .sheet{left:0;width:auto;height:100dvh;transform:translateY(102%);box-shadow:0 -20px 50px -20px rgba(22,36,28,.5)}
+  .sheet-esc{display:none}
+  .sheet-bar{padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top))}
+  .sheet-title{font-size:18px}
+  .scrim{background:rgba(22,36,28,.5)}
+}

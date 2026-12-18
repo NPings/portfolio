@@ -1,0 +1,19 @@
+/* Waypoints on the topology map. Owned by the planner (Archimedes). Do not edit in workers.
+   order: position on the journey line (1 = first). Waypoints with journey:false sit below the
+   map's main route ("base camp") and are not on the journey line.
+   gimmick: which module in window.TOPO.gimmicks renders the sheet.
+   ids are internal slugs used in URLs (#w/<id>). 'agentic-ops' keeps its old slug on purpose so
+   existing links keep working; only its label changed. */
+window.TOPO = window.TOPO || {};
+TOPO.waypoints = [
+  { id: 'user-research', label: 'User Research',      order: 1, journey: true,
+    blurb: 'Studies with real people, sorted on the board.', gimmick: 'board', elevation: '1,240 ft' },
+  { id: 'agentic-ops',   label: 'Research Ops and AI Enablement', order: 2, journey: true,
+    blurb: 'Research operations, rebuilt with agents.', gimmick: 'terminal', elevation: '1,610 ft' },
+  { id: 'standard-bear-games', label: 'Standard Bear Games', order: 3, journey: true,
+    blurb: 'My game studio, built with a team of AI agents.', gimmick: 'arcade', elevation: '2,030 ft' },
+  { id: 'resume',        label: 'Resume',             order: 4, journey: false,
+    blurb: 'The one-page version.', gimmick: 'resume' },
+  { id: 'contact',       label: 'Contact',            order: 5, journey: false,
+    blurb: 'Say hello.', gimmick: 'contact' }
+];

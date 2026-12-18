@@ -1,0 +1,26 @@
+.g-resume{padding:clamp(16px,3vw,32px);font-family:"EB Garamond",Georgia,serif;color:#16241C}
+.g-resume .r-sheet{background:#F8FAF4;border:1px solid #C8D3BE;border-radius:4px;padding:clamp(20px,4vw,40px);box-shadow:0 24px 40px -30px rgba(22,36,28,.4)}
+.g-resume .r-name{margin:0;font-family:"Fraunces",Georgia,serif;font-weight:700;font-variation-settings:"opsz" 144,"SOFT" 50;font-size:clamp(30px,5vw,44px);line-height:1;letter-spacing:-.03em}
+.g-resume .dot{color:#7E9C60}
+.g-resume .r-role{margin:10px 0 4px;font-style:italic;color:#3B5245;font-size:19px}
+.g-resume .r-contact{margin:0;font:400 12px "IBM Plex Mono",monospace;letter-spacing:.04em;color:#6E8270}
+.g-resume a{color:#2F5B44;text-underline-offset:3px}
+.g-resume .r-lede{margin:22px 0 0;padding-top:18px;border-top:1px solid #C8D3BE;font-size:18.5px;line-height:1.5;color:#3B5245}
+.g-resume mark{background:linear-gradient(transparent 58%,rgba(126,156,96,.45) 58%);color:inherit}
+.g-resume .r-label{margin:30px 0 8px;font:500 11.5px "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:#2F5B44;padding-bottom:6px;border-bottom:1px solid #C8D3BE}
+.g-resume h5{margin:0;font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:18.5px;line-height:1.2}
+.g-resume .r-job{margin-top:18px}
+.g-resume .r-head{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.g-resume .r-head span{font:400 12px "IBM Plex Mono",monospace;color:#6E8270;letter-spacing:.04em}
+.g-resume .r-org{margin:2px 0 8px;font-style:italic;color:#3B5245}
+.g-resume ul{margin:0;padding-left:1.1em}
+.g-resume li{margin:0 0 6px;font-size:17px;line-height:1.4;color:#3B5245}
+.g-resume li::marker{color:#7E9C60}
+.g-resume li b{color:#16241C;font-weight:600}
+.g-resume .r-edu{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.g-resume .r-edu p{margin:4px 0 0;font-size:16.5px;color:#3B5245;line-height:1.35}
+.g-resume .r-skills{margin:0;display:grid;gap:10px}
+.g-resume .r-skills dt{font:500 11px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#6E8270}
+.g-resume .r-skills dd{margin:2px 0 0;font-size:16.5px;line-height:1.4;color:#3B5245}
+.g-resume .r-full{margin:28px 0 0;font:500 13px "IBM Plex Mono",monospace;letter-spacing:.05em}
+@media (max-width:760px){.g-resume .r-edu{grid-template-columns:1fr}}
