@@ -70,3 +70,6 @@
 .g-arcade .a-ach li span{min-width:0;}
 @media (max-width:520px){.g-arcade{font-size:16.5px;}}
 @media (prefers-reduced-motion:reduce){.g-arcade .a-cell,.g-arcade .a-blink,.g-arcade .a-next{animation:none!important;}.g-arcade .a-card{transition:none;}}
+
+.g-arcade .a-intro{margin:10px 0 0;max-width:62ch;font-size:15px;line-height:1.55;color:var(--muted);}
+.g-arcade .a-st-discipline{background:var(--pine);}

@@ -3,15 +3,16 @@
    map's main route ("base camp") and are not on the journey line.
    gimmick: which module in window.TOPO.gimmicks renders the sheet.
    ids are internal slugs used in URLs (#w/<id>). 'agentic-ops' keeps its old slug on purpose so
-   existing links keep working; only its label changed. */
+   existing links keep working; only its label changed. Same for 'standard-bear-games' (label: Game Design). */
 window.TOPO = window.TOPO || {};
 TOPO.waypoints = [
   { id: 'user-research', label: 'User Research',      order: 1, journey: true,
     blurb: 'Studies with real people, sorted on the board.', gimmick: 'board', elevation: '1,240 ft' },
   { id: 'agentic-ops',   label: 'Research Ops and AI Enablement', order: 2, journey: true,
     blurb: 'Research operations, rebuilt with agents.', gimmick: 'terminal', elevation: '1,610 ft' },
-  { id: 'standard-bear-games', label: 'Standard Bear Games', order: 3, journey: true,
-    blurb: 'My game studio, built with a team of AI agents.', gimmick: 'arcade', elevation: '2,030 ft' },
+  { id: 'standard-bear-games', label: 'Game Design', order: 3, journey: true,
+    blurb: 'Interface and systems design across my studio\'s games.',
+    intro: 'All of this comes from Standard Bear Games, my own studio. I direct a team of AI agents across four games: Rift Tactics, Coin Flick, Shuffle Shelf and Easel. I set the direction and answer the design questions, and the agents build. The bear in the logo is my own drawing.', gimmick: 'arcade', elevation: '2,030 ft' },
   { id: 'resume',        label: 'Resume',             order: 4, journey: false,
     blurb: 'The one-page version.', gimmick: 'resume' },
   { id: 'contact',       label: 'Contact',            order: 5, journey: false,

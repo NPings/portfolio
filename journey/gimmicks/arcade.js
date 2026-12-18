@@ -1,4 +1,4 @@
-/* ARCADE gimmick: Standard Bear Games. "Level select" list + per-game "devlog" view. */
+/* ARCADE gimmick: Game Design (slug standard-bear-games). "Level select" list of design disciplines + per-entry "devlog" view. */
 window.TOPO = window.TOPO || {}; TOPO.gimmicks = TOPO.gimmicks || {};
 TOPO.gimmicks.arcade = {
   mount: function (el, ctx) {
@@ -17,9 +17,11 @@ TOPO.gimmicks.arcade = {
     caseWrap = document.createElement('div'); caseWrap.className = 'a-case'; caseWrap.hidden = true;
     el.appendChild(listWrap); el.appendChild(caseWrap);
 
-    var html = '<div class="a-head"><span class="a-eyebrow">Standard Bear Games</span>' +
-      '<h2 class="a-title" tabindex="-1">Pick a game<span class="dot">.</span></h2></div>' +
-      '<div class="a-grid" role="list" aria-label="Games">';
+    var wp = ctx.waypoint || {};
+    var html = '<div class="a-head"><span class="a-eyebrow">' + esc(wp.label || 'Game Design') + '</span>' +
+      '<h2 class="a-title" tabindex="-1">Pick a discipline<span class="dot">.</span></h2>' +
+      (wp.intro ? '<p class="a-intro">' + esc(wp.intro) + '</p>' : '') + '</div>' +
+      '<div class="a-grid" role="list" aria-label="Design disciplines">';
     cases.forEach(function (c, i) {
       var a = ar(c), meta = [];
       if (a.genre) meta.push('<span class="a-genre">' + esc(a.genre) + '</span>');
@@ -70,8 +72,8 @@ TOPO.gimmicks.arcade = {
 
     function renderCase(c) {
       var a = ar(c), h = '<button type="button" class="a-back"><span aria-hidden="true">&larr;</span> Back to level select</button>';
-      if (a.image) h += '<figure class="a-shot"><img src="' + esc(a.image) + '" alt="' + esc(c.title) + ' screenshot" loading="eager"></figure>';
-      h += '<header class="a-ttl"><span class="a-eyebrow">' + esc(a.genre || 'Standard Bear Games') + (a.status ? ' · ' + esc(a.status) : '') + '</span>' +
+      if (a.image) h += '<figure class="a-shot"><img src="' + esc(a.image) + '" alt="' + esc(a.imageAlt || (c.title + ' screenshot')) + '" loading="eager"></figure>';
+      h += '<header class="a-ttl"><span class="a-eyebrow">' + esc(a.genre || 'Game Design') + (a.status ? ' · ' + esc(a.status) : '') + '</span>' +
         '<h2 class="a-big" tabindex="-1">' + esc(c.title) + '</h2>';
       if (c.short) h += '<p class="a-sub">' + esc(c.short) + '</p>';
       var m = [['Role', c.role], ['Studio', c.org], ['Timeframe', c.timeframe]].filter(function (x) { return x[1]; });
