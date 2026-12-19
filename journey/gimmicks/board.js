@@ -19,9 +19,9 @@ TOPO.gimmicks.board = {
     cases.forEach(function (c, i) {
       var label = c.title, th = (c.theme && c.theme.board && c.theme.board.cluster) || '';
       html += '<button type="button" class="cluster" data-id="' + esc(c.id) + '"><span class="c-head"><span class="c-theme" aria-hidden="true">Study ' + String(i + 1).padStart(2, '0') + (th ? ' · ' + esc(th) : '') + '</span>' +
-        '<span class="c-label"><span>' + esc(label) + '</span><span class="c-arrow" aria-hidden="true">&rarr;</span></span></span><span class="c-notes" aria-hidden="true">';
+        '<span class="c-label"><span>' + esc(label) + '</span><span class="c-arrow" aria-hidden="true">&rarr;</span></span>' + (c.subtitle ? '<span class="c-subtitle">' + esc(c.subtitle) + '</span>' : '') + '</span><span class="c-notes" aria-hidden="true">';
       (c.tags || []).forEach(function (t) { html += '<span class="note"><span class="note-face">' + esc(t) + '</span></span>'; });
-      html += '</span><span class="c-cap">' + esc(c.org) + ' · ' + esc(c.timeframe) + '</span><span class="c-one">' + esc(c.oneLiner) + '</span></button>';
+      html += '</span><span class="c-cap">' + esc(c.org) + ' · ' + esc(c.timeframe) + '</span>' + (c.subtitle ? '' : '<span class="c-one">' + esc(c.oneLiner) + '</span>') + '</button>';
     });
     html += '</div><p class="board-status">Pick a study to read the session notes.</p>' +
       '<svg class="threads" aria-hidden="true" focusable="false">' + cases.slice(1).map(function () { return '<path pathLength="1"/>'; }).join('') + '</svg></div>';

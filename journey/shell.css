@@ -86,7 +86,6 @@ html.sheet-lock,html.sheet-lock body{overflow:hidden}
 .map.is-live .terrain .ct{opacity:.42;transition:opacity .9s ease;transition-delay:calc(var(--k)*40ms)}
 .map.is-live .terrain .ct.ix{opacity:.6}
 .map.is-static .terrain .ct{transition:none}
-.terrain .elev{font:400 10px var(--mono);fill:var(--ink-soft);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round;letter-spacing:.04em}
 .terrain .journey{fill:none;stroke:var(--pine);stroke-width:2.6;stroke-dasharray:2 9;stroke-linecap:round}
 .terrain .spur{fill:none;stroke:var(--muted);stroke-width:1.3;stroke-dasharray:7 6;stroke-linecap:butt;opacity:.75}
 .terrain .j-mask{fill:none;stroke:#fff;stroke-width:12;stroke-dasharray:1;stroke-dashoffset:1}
@@ -98,7 +97,6 @@ html.sheet-lock,html.sheet-lock body{overflow:hidden}
   background:rgba(248,250,244,.86);border:1px solid var(--ink-soft);outline:1px solid var(--rule);outline-offset:3px;z-index:3}
 .c-name{margin:0;font-family:var(--display);font-weight:800;font-variation-settings:"opsz" 144,"SOFT" 50;font-size:40px;line-height:.95;letter-spacing:-.04em}
 .c-sub{margin:6px 0 0;font-style:italic;color:var(--ink-soft);font-size:19px;line-height:1.1}
-.c-meta{margin:8px 0 0;font:400 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .compass{position:absolute;right:clamp(18px,2.2vw,32px);bottom:clamp(16px,2.6vh,28px);z-index:3}
 .hint{position:absolute;left:clamp(18px,2.2vw,32px);bottom:clamp(16px,2.6vh,28px);margin:0;z-index:3;
   font:400 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);
@@ -124,8 +122,6 @@ html.sheet-lock,html.sheet-lock body{overflow:hidden}
 .wp-card{display:block;max-width:230px;padding:9px 13px 10px;background:rgba(248,250,244,.93);border:1px solid var(--rule);border-radius:6px;
   box-shadow:0 10px 22px -16px rgba(22,36,28,.6);transition:border-color .2s,transform .25s var(--ease)}
 .wp-title{display:block;font-family:var(--display);font-weight:600;font-variation-settings:"opsz" 48;font-size:19px;line-height:1.1;letter-spacing:-.01em}
-.wp-blurb{display:block;margin-top:3px;font-size:15.5px;line-height:1.25;color:var(--ink-soft)}
-.wp-elev{display:block;margin-top:5px;font:400 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .wp:hover .wp-mark,.wp:focus-visible .wp-mark{background:var(--pine);color:var(--card);transform:scale(1.1)}
 .wp:hover .wp-card,.wp:focus-visible .wp-card{border-color:var(--pine);transform:translateY(-2px)}
 .wp:focus-visible{outline:none}
@@ -140,8 +136,6 @@ html.sheet-lock,html.sheet-lock body{overflow:hidden}
 .wp.is-camp .wp-mark{width:30px;height:30px;border-radius:5px;border-width:1.5px;border-color:var(--ink-soft);color:var(--ink-soft);box-shadow:0 0 0 4px rgba(234,238,228,.8)}
 .wp.is-camp .wp-card{padding:6px 10px 7px;max-width:190px}
 .wp.is-camp .wp-title{font-size:16px}
-.wp.is-camp .wp-blurb{font-size:14px;margin-top:1px}
-.wp.is-camp .wp-elev{display:none}
 .wp.is-camp .wp-mark b{display:grid;place-items:center;line-height:0}
 .wp.is-camp .wp-mark::after{content:"base camp";position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:5px;font:400 8px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;display:none}
 .wp.is-camp.is-visited .wp-mark{background:var(--ink-soft);color:var(--card)}
@@ -170,7 +164,7 @@ html.sheet-lock,html.sheet-lock body{overflow:hidden}
 
 /* ---------- mobile (<= 760px) ----------
    Why this is an unrolled scroll and not the desktop map shrunk: at 390px wide the desktop layout
-   would leave ~100px between waypoints, label cards (title + blurb, ~220px) would overlap each other
+   would leave ~100px between waypoints, label cards would overlap each other
    and the journey line, and tap targets would fall under 44px. Nick's brief says to lean into a
    vertical scroll on mobile. So the terrain is regenerated as a tall portrait sheet (same contour
    style), the journey line winds down it from the trailhead, every journey waypoint gets a big
@@ -182,9 +176,8 @@ html.sheet-lock,html.sheet-lock body{overflow:hidden}
   .cartouche{left:14px;top:14px;padding:9px 13px 8px}
   .c-name{font-size:32px}
   .c-sub{font-size:16px}
-  .c-meta{font-size:9px}
   .compass{right:12px;top:14px;bottom:auto}
-  .compass svg{width:96px;height:auto}
+  .compass svg{width:30px;height:auto}
   .hint{left:50%;transform:translateX(-50%);bottom:14px;white-space:nowrap;font-size:10px}
   .wp-card{max-width:min(236px,calc(100vw - 150px));padding:9px 12px 10px}
   .wp-mark{width:50px;height:50px}
@@ -194,8 +187,6 @@ html.sheet-lock,html.sheet-lock body{overflow:hidden}
   .wp.is-camp[data-side="l"]{transform:translate(calc(-100% + 18px),-18px)}
   .wp.is-camp{gap:16px}
   .wp.is-camp .wp-mark{width:36px;height:36px}
-  .trail-end{position:absolute;left:0;right:0;text-align:center;font:400 10.5px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--muted);z-index:5}
-  .trail-end::before{content:'';display:block;width:7px;height:7px;margin:0 auto 8px;border:1.5px solid var(--muted);border-radius:50%}
   .wp.is-camp .wp-card{min-height:44px}
   .sheet{left:0;width:auto;height:100dvh;transform:translateY(102%);box-shadow:0 -20px 50px -20px rgba(22,36,28,.5)}
   .sheet-esc{display:none}

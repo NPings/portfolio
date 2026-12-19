@@ -2,8 +2,8 @@
 window.TOPO = window.TOPO || {}; TOPO.gimmicks = TOPO.gimmicks || {};
 var BOOT = [
   'resolving dependencies...',
-  '  + research-ops <span class="b-dim">...........</span> ok',
-  '  + agent-evals <span class="b-dim">............</span> ok',
+  '  + research-workflow <span class="b-dim">......</span> ok',
+  '  + agentic-workflows <span class="b-dim">......</span> ok',
   '  + prompt-library <span class="b-dim">.........</span> ok',
   '  + human-in-the-loop <span class="b-dim">......</span> ok',
   'mounting ~/case-studies <span class="b-dim">....</span> ok',
@@ -26,7 +26,7 @@ TOPO.gimmicks.terminal = {
     // ---- list view ----
     function menuHTML(){
       return cases.map(function(c,i){
-        return '<a class="tui-opt" href="#" data-id="'+esc(c.id)+'"><span class="t-mark" aria-hidden="true"></span><span class="t-key" aria-hidden="true">['+(i+1)+']</span><span class="t-label">'+esc(c.title)+'</span><span class="t-arrow" aria-hidden="true">&rarr;</span><span class="t-desc">'+esc(c.oneLiner)+'</span></a>';
+        return '<a class="tui-opt" href="#" data-id="'+esc(c.id)+'"><span class="t-mark" aria-hidden="true"></span><span class="t-key" aria-hidden="true">['+(i+1)+']</span><span class="t-label">'+esc(c.title)+'</span><span class="t-arrow" aria-hidden="true">&rarr;</span><span class="t-desc">'+esc(c.subtitle||c.oneLiner)+'</span></a>';
       }).join('');
     }
     function renderList(opts){
@@ -122,7 +122,7 @@ TOPO.gimmicks.terminal = {
       h += '<h2 class="c-title" tabindex="-1">'+esc(c.title)+'</h2>';
       h += '<p class="c-meta">'+esc([c.role,c.org,c.timeframe].filter(Boolean).join(' \u00b7 '))+'</p>';
       if(c.methods && c.methods.length) h += '<p class="c-flags">'+c.methods.map(function(m){return '--'+esc(String(m).toLowerCase().replace(/\s+/g,'-'));}).join(' ')+'</p>';
-      if(c.oneLiner) h += '<p class="c-one">'+esc(c.oneLiner)+'</p>';
+      if(c.subtitle||c.oneLiner) h += '<p class="c-one">'+esc(c.subtitle||c.oneLiner)+'</p>';
       (c.sections||[]).forEach(function(s){ h += sectionHTML(s); });
       if(c.outcomes && c.outcomes.length){
         h += '<div class="c-sec"><h3>## Outcomes</h3><ul class="c-list c-out">'+c.outcomes.map(function(o){return '<li>'+esc(o)+'</li>';}).join('')+'</ul></div>';

@@ -64,13 +64,13 @@ TOPO.methods = [
   { id: 'rubric-scoring', group: 'ai', name: 'Rubric scoring and LLM-as-judge',
     what: 'Scoring AI output against a written rubric, mixing deterministic checks with model-graded criteria. It turns "the agent seems off" into a pass rate.',
     proof: 'A regression suite of the agent\'s own operating rules: 11 of 14 passed on the first full run.',
-    best: 'evaluating-my-agent', also: ['skill-kits', 'research-knowledge-base'] },
+    best: 'skill-kits', also: ['research-automation-coordinator'] },
   { id: 'trace-inspection', group: 'ai', name: 'Tool-call trace inspection',
     what: 'Reading what an agent actually called, not just what it said. Grading the final answer only tells you whether it sounds right.',
     proof: '2 of 2 routing scenarios confirmed fixed with extracted tool-call evidence.',
-    best: 'evaluating-my-agent', also: ['skill-kits'] },
+    best: 'skill-kits', also: [] },
   { id: 'red-teaming', group: 'ai', name: 'Red-teaming',
     what: 'Writing the attacks on purpose, such as hidden instructions, swapped approvers and edits after sign-off, so a system is tested against the ways it could be misused, not just the happy path.',
     proof: 'A 14-scenario red-team plan for the knowledge base\'s approval gates.',
-    best: 'research-knowledge-base', also: ['skill-kits', 'evaluating-my-agent'] }
+    best: 'research-automation-coordinator', also: ['skill-kits'] }
 ];

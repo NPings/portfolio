@@ -91,7 +91,7 @@
     var P = {};
     if (!mobile) {
       P.trail = [.075 * W, .77 * H];
-      var d = { 'intro': [.165, .585, 'r'], 'user-research': [.26, .37, 'r'], 'agentic-ops': [.50, .60, 'r'], 'methods': [.76, .32, 'r'], 'standard-bear-games': [.90, .58, 'l'],
+      var d = { 'intro': [.165, .585, 'r'], 'user-research': [.26, .37, 'r'], 'agentic-ops': [.50, .60, 'r'], 'methods': [.76, .32, 'r'], 'passions': [.90, .58, 'l'],
                 'resume': [.37, .87, 'r'], 'contact': [.62, .86, 'r'] };
       for (var k in d) P[k] = [d[k][0] * W, d[k][1] * H, d[k][2]];
     } else {
@@ -101,7 +101,7 @@
       P['user-research'] = [.74 * W, 620, 'l'];
       P['agentic-ops'] = [.26 * W, 860, 'r'];
       P['methods'] = [.74 * W, 1100, 'l'];
-      P['standard-bear-games'] = [.26 * W, 1340, 'r'];
+      P['passions'] = [.26 * W, 1340, 'r'];
       P['resume'] = [.74 * W, 1580, 'l'];
       P['contact'] = [.3 * W, 1820, 'r'];
     }
@@ -237,28 +237,15 @@
     for (x = gs; x < W; x += gs) el('line', { x1: x, y1: 0, x2: x, y2: H }, grid);
     for (y = gs; y < H; y += gs) el('line', { x1: 0, y1: y, x2: W, y2: y }, grid);
 
-    var g = el('g', { 'class': 'contours' }, terrain), labels = [], STEP = 50 / 1430;
+    // contour lines only; elevation numbers are deliberately not printed (t_89472d41)
+    var g = el('g', { 'class': 'contours' }, terrain), STEP = 50 / 1430;
     for (var k = 1; k < 40; k++) {
       var T = k * STEP, ft = 600 + k * 50, ix = ft % 250 === 0;
       var ch = contour(F, T); if (!ch.length) continue;
       ch.forEach(function (c) {
         el('path', { d: smooth(c.p, c.closed), 'class': 'ct' + (ix ? ' ix' : ''), style: '--k:' + k }, g);
-        if (ix && c.p.length > 60) labels.push({ x: c.p[Math.floor(c.p.length * .3)][0], y: c.p[Math.floor(c.p.length * .3)][1], ft: ft });
       });
     }
-    // elevation numbers: greedy spaced pick, away from waypoints and cartouche
-    var chosen = [];
-    labels.sort(function () { return 0; });
-    labels.forEach(function (l) {
-      if (chosen.length >= (mobile ? 6 : 9)) return;
-      if (l.x < 40 || l.x > W - 60 || l.y < 40 || l.y > H - 40) return;
-      if (!mobile && l.x < 300 && l.y < 140) return;
-      if (mobile && l.y < 150) return;
-      for (var id in P) if (Math.hypot(P[id][0] - l.x, P[id][1] - l.y) < 110) return;
-      for (var c = 0; c < chosen.length; c++) if (Math.hypot(chosen[c].x - l.x, chosen[c].y - l.y) < (mobile ? 170 : 210)) return;
-      chosen.push(l);
-    });
-    chosen.forEach(function (l) { var t = el('text', { x: l.x.toFixed(0), y: l.y.toFixed(0), 'class': 'elev', 'text-anchor': 'middle' }, terrain); t.textContent = l.ft; });
     el('rect', { 'class': 'frame', x: 8, y: 8, width: W - 16, height: H - 16 }, terrain);
 
     // journey line
@@ -271,9 +258,9 @@
     el('path', { d: d, 'class': 'journey' }, jg);
 
     // spur trail: secondary dotted path to the base camps
-    var ur = P['agentic-ops'], ps = P['standard-bear-games'], rs = P['resume'], ct = P['contact'];
+    var ur = P['agentic-ops'], ps = P['passions'], rs = P['resume'], ct = P['contact'];
     if (rs && ct) {
-      var sd = journeyPath([mobile ? P['standard-bear-games'] : ur, rs, ct], W, mobile);
+      var sd = journeyPath([mobile ? P['passions'] : ur, rs, ct], W, mobile);
       el('path', { d: sd, 'class': 'spur' }, terrain);
     }
 
@@ -285,10 +272,9 @@
         b.className = 'wp' + (w.journey ? '' : ' is-camp'); b.dataset.wp = w.id; b.style.setProperty('--i', i);
         b.innerHTML = '<span class="wp-mark" aria-hidden="true"><b>' + (w.journey ? ('0' + w.order).slice(-2) : campIcon(w.id)) + '</b>' +
           '<svg class="chk" width="18" height="18" viewBox="0 0 18 18"><path d="M4 9.5l3.3 3.3L14 5.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
-          '<span class="wp-card"><span class="wp-title"></span><span class="wp-blurb"></span>' + (w.elevation ? '<span class="wp-elev"></span>' : '') + '</span>';
-        $('.wp-title', b).textContent = w.label; $('.wp-blurb', b).textContent = w.blurb || '';
-        if (w.elevation) $('.wp-elev', b).textContent = 'Elev. ' + w.elevation + (w.journey ? ' \u00B7 Stop ' + w.order : '');
-        b.setAttribute('aria-label', w.label + (w.journey ? ', stop ' + w.order : ', base camp') + '. ' + (w.blurb || ''));
+          '<span class="wp-card"><span class="wp-title"></span></span>';
+        $('.wp-title', b).textContent = w.label;
+        b.setAttribute('aria-label', w.label);
         if (visited[w.id]) b.classList.add('is-visited');
         b.addEventListener('click', function () { location.hash = '#w/' + w.id; });
         layer.appendChild(b);
@@ -299,11 +285,6 @@
       b.style.left = p[0].toFixed(1) + 'px'; b.style.top = p[1].toFixed(1) + 'px';
       b.dataset.side = (!mobile && p[0] > W * .68 && w.journey === false) ? 'l' : p[2];
     });
-    var endEl = $('.trail-end', mapEl);
-    if (mobile) {
-      if (!endEl) { endEl = document.createElement('div'); endEl.className = 'trail-end'; endEl.textContent = 'End of trail'; mapEl.appendChild(endEl); }
-      endEl.style.top = (P.contact[1] + 70) + 'px';
-    } else if (endEl) endEl.remove();
     trailhead.style.left = P.trail[0] + 'px'; trailhead.style.top = P.trail[1] + 'px';
     if (built) mapEl.classList.add('is-static');
     built = true;
@@ -361,8 +342,22 @@
     cur = null; body.innerHTML = '';
   }
 
+  /* Old URLs keep working: rewrite via TOPO.redirects with replaceState (no extra history entry). */
+  function applyRedirects() {
+    var R = TOPO.redirects; if (!R) return;
+    var r = parse(); if (!r) return;
+    var w = r.w, c = r.c, wr = R.waypoint || {}, cr = R.cases || {};
+    if (wr[w]) w = wr[w];
+    if (c && cr[c]) {
+      c = cr[c];
+      var tc = CASES.filter(function (x) { return x.id === c; })[0];
+      if (tc && tc.waypoint) w = tc.waypoint;
+    }
+    if (w !== r.w || c !== r.c) history.replaceState(null, '', '#w/' + encodeURIComponent(w) + (c ? '/' + encodeURIComponent(c) : ''));
+  }
   function route() {
     if (mapEl.hidden) return;
+    applyRedirects();
     var r = parse();
     if (!r || !wpById(r.w)) { if (cur || !root.hidden) hideSheet(); return; }
     var w = wpById(r.w);

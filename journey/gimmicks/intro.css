@@ -1,38 +1,31 @@
 .g-intro{padding:clamp(24px,5vw,56px);font-family:"EB Garamond",Georgia,serif;color:#16241C}
 .g-intro *,.g-intro *::before,.g-intro *::after{box-sizing:border-box}
+.g-intro [hidden]{display:none!important}
 .g-intro .i-wrap{max-width:640px;min-width:0}
 .g-intro .i-kick{margin:0;font:500 11.5px "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:#6E8270}
 .g-intro .i-lead{margin:6px 0 0;font-family:"Fraunces",Georgia,serif;font-weight:700;font-variation-settings:"opsz" 144,"SOFT" 50;font-size:clamp(40px,7vw,64px);line-height:1;letter-spacing:-.04em}
 .g-intro .dot{color:#7E9C60}
 .g-intro .i-p{margin:16px 0 0;font-size:20px;line-height:1.45;color:#3B5245}
 .g-intro .i-lead+.i-p{margin-top:20px}
-.g-intro .i-legend{margin-top:32px;padding:18px 20px 8px;background:#F8FAF4;border:1px solid #C8D3BE;border-radius:6px}
-.g-intro .i-label{margin:0 0 6px;display:flex;align-items:center;gap:12px;font:500 11px "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:#6E8270}
-.g-intro .i-label::after{content:"";flex:1;height:1px;background:#C8D3BE}
-.g-intro .i-rows{list-style:none;margin:0;padding:0}
-.g-intro .i-rows li+li{border-top:1px dashed #C8D3BE}
-.g-intro .i-row{display:flex;align-items:center;gap:14px;min-height:56px;padding:10px 8px;margin:0 -8px;border-radius:6px;color:inherit;text-decoration:none;transition:background .2s}
-.g-intro .i-row:hover{background:#EAEEE4}
-.g-intro .i-row:focus-visible{outline:2px solid #2F5B44;outline-offset:2px;background:#EAEEE4}
-.g-intro .i-mark{flex:none;display:grid;place-items:center;background:#F8FAF4;color:#2F5B44;border:2px solid #2F5B44;transition:background .2s,color .2s}
-.g-intro .i-mark.is-stop{width:40px;height:40px;border-radius:50%;font:500 13px "IBM Plex Mono",monospace;letter-spacing:.02em}
-.g-intro .i-mark.is-camp{width:30px;height:30px;margin:0 5px;border-radius:5px;border-width:1.5px;border-color:#3B5245;color:#3B5245}
-.g-intro .i-mark svg{display:block}
-.g-intro .i-row:hover .i-mark,.g-intro .i-row:focus-visible .i-mark{background:#2F5B44;color:#F8FAF4;border-color:#2F5B44}
-.g-intro .i-txt{min-width:0;display:block}
-.g-intro .i-t{display:block;font-family:"Fraunces",Georgia,serif;font-weight:600;font-variation-settings:"opsz" 48;font-size:18px;line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
-.g-intro .i-l{display:block;margin-top:2px;font-size:16.5px;line-height:1.3;color:#3B5245}
+.g-intro .i-main{color:#16241C;font-size:22px}
+.g-intro .i-inline{color:#2F5B44;text-decoration:underline;text-decoration-color:#7E9C60;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.g-intro .i-inline:hover{text-decoration-color:#2F5B44}
+.g-intro .i-res{margin:20px 0 10px}
+.g-intro .i-resume{display:inline-flex;align-items:center;gap:.5em;min-height:48px;padding:13px 24px;background:#2F5B44;color:#F8FAF4;border:2px solid #2F5B44;border-radius:999px;text-decoration:none;font:600 15px "IBM Plex Mono",monospace;letter-spacing:.04em;box-shadow:0 2px 0 #16241C;transition:background .2s,border-color .2s,transform .2s}
+.g-intro .i-resume:hover{background:#16241C;border-color:#16241C;transform:translateY(-2px)}
 .g-intro .i-note{margin:30px 0 0;padding:14px 18px;background:#F8FAF4;border-left:3px solid #7E9C60;border-radius:0 6px 6px 0}
 .g-intro .i-note p{margin:0;font-style:italic;font-size:22px;line-height:1.4;color:#16241C}
 .g-intro .i-cta{margin-top:24px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
-.g-intro .i-mail{display:inline-flex;align-items:center;gap:.4em;min-height:48px;padding:14px 22px;background:#2F5B44;color:#F8FAF4;text-decoration:none;border-radius:999px;font:500 clamp(13px,3.4vw,17px) "IBM Plex Mono",monospace;letter-spacing:.02em;max-width:100%;overflow-wrap:anywhere;transition:background .2s,transform .2s}
-.g-intro .i-mail:hover{background:#16241C;transform:translateY(-2px)}
-.g-intro .i-more{display:inline-flex;align-items:center;min-height:44px;color:#2F5B44;font-size:19px;text-underline-offset:3px}
-.g-intro .i-mail:focus-visible,.g-intro .i-more:focus-visible{outline:2px solid #2F5B44;outline-offset:3px}
+.g-intro .i-mail{display:inline-flex;align-items:center;gap:.4em;min-height:48px;padding:14px 22px;background:#F8FAF4;color:#2F5B44;border:2px solid #2F5B44;text-decoration:none;border-radius:999px;font:500 clamp(13px,3.4vw,17px) "IBM Plex Mono",monospace;letter-spacing:.02em;max-width:100%;overflow-wrap:anywhere;transition:background .2s,color .2s,transform .2s}
+.g-intro .i-mail:hover{background:#2F5B44;color:#F8FAF4;transform:translateY(-2px)}
+.g-intro .i-mail:focus-visible,.g-intro .i-resume:focus-visible,.g-intro .i-inline:focus-visible{outline:2px solid #2F5B44;outline-offset:3px}
 .g-intro .i-sign{margin:26px 0 0;font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:600;font-size:30px;letter-spacing:-.02em}
 @media (max-width:760px){
   .g-intro .i-p{font-size:19px}
-  .g-intro .i-legend{padding:16px 14px 6px}
-  .g-intro .i-row{min-height:60px}
+  .g-intro .i-main{font-size:20px}
   .g-intro .i-note p{font-size:20px}
+}
+@media (prefers-reduced-motion:reduce){
+  .g-intro .i-resume,.g-intro .i-mail{transition:none}
+  .g-intro .i-resume:hover,.g-intro .i-mail:hover{transform:none}
 }

@@ -71,7 +71,7 @@ TOPO.gimmicks.arcade = {
     }
 
     function renderCase(c) {
-      var a = ar(c), h = '<button type="button" class="a-back"><span aria-hidden="true">&larr;</span> Back to level select</button>';
+      var a = ar(c), h = '<button type="button" class="a-back"><span aria-hidden="true">&larr;</span> ' + esc(ctx.backLabel || 'Back to level select') + '</button>';
       if (a.image) h += '<figure class="a-shot"><img src="' + esc(a.image) + '" alt="' + esc(a.imageAlt || (c.title + ' screenshot')) + '" loading="eager"></figure>';
       h += '<header class="a-ttl"><span class="a-eyebrow">' + esc(a.genre || 'Game Design') + (a.status ? ' · ' + esc(a.status) : '') + '</span>' +
         '<h2 class="a-big" tabindex="-1">' + esc(c.title) + '</h2>';

@@ -47,8 +47,8 @@ TOPO.gimmicks.notes = {
     var hasDeb = !!((c.outcomes || []).length || c.source);
     var back = '<button type="button" class="n-back">&larr; Back to the board</button>';
     el.innerHTML = '<div class="n-top">' + back + '</div><article class="n-panel"><div class="n-bar"><span class="rec-dot" aria-hidden="true"></span><span class="n-title">' + esc(part) + ' · Session Notes</span><span class="n-count">0 notes</span></div>' +
-      '<header class="n-intro"><h2 class="n-h" tabindex="-1">' + esc(c.title) + '</h2><p class="n-meta">' + esc([c.role, c.org, c.timeframe].filter(Boolean).join(' · ')) + '</p>' +
-      '<p class="n-one">' + esc(c.oneLiner) + '</p>' +
+      '<header class="n-intro"><h2 class="n-h" tabindex="-1">' + esc(c.title) + '</h2>' + (c.subtitle ? '<p class="n-sub">' + esc(c.subtitle) + '</p>' : '') + '<p class="n-meta">' + esc([c.role, c.org, c.timeframe].filter(Boolean).join(' · ')) + '</p>' +
+      (c.subtitle ? '' : '<p class="n-one">' + esc(c.oneLiner) + '</p>') +
       ((c.methods || []).length ? '<ul class="n-methods">' + c.methods.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>' : '') + '</header>' +
       '<ul class="n-log" aria-live="off"></ul>' +
       appxHTML +

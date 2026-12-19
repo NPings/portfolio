@@ -1,58 +1,135 @@
-/* Research Methods gimmick: a field-guide key to the work, sorted by method. */
+/* Research Methods gimmick: a toolbox. One tray per method group, one tool per method.
+   Pick a tool to pull it out (detail card + links to the cases); Esc or "Put it back" returns it. */
 window.TOPO = window.TOPO || {}; TOPO.gimmicks = TOPO.gimmicks || {};
 TOPO.gimmicks.methods = {
   mount: function (el, ctx) {
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
     el.classList.add('g-methods');
     if (ctx && ctx.reducedMotion) el.classList.add('is-rm');
-    var groups = TOPO.methodGroups || [], cases = TOPO.cases || [], active = 'all';
-    function byId(id) { for (var i = 0; i < cases.length; i++) if (cases[i].id === id) return cases[i]; return null; }
+    var groups = TOPO.methodGroups || [], cases = TOPO.cases || [], redir = (TOPO.redirects && TOPO.redirects.cases) || {};
+    var out = null; // id of the method currently pulled out
+    function byId(id) {
+      if (redir[id]) id = redir[id];
+      for (var i = 0; i < cases.length; i++) if (cases[i].id === id) return cases[i];
+      return null;
+    }
     function link(c) { return '#w/' + esc(c.waypoint) + '/' + esc(c.id); }
     var methods = (TOPO.methods || []).filter(function (m) {
       if (byId(m.best)) return true;
       console.warn('[methods] skipped "' + m.id + '": unknown case id "' + m.best + '"'); return false;
     });
-    function entry(m) {
+    function find(id) { for (var i = 0; i < methods.length; i++) if (methods[i].id === id) return methods[i]; return null; }
+
+    // One small line icon per tray, drawn as a tool shape. Decorative only.
+    var ICONS = {
+      people:  '<circle cx="10" cy="10" r="6"/><path d="M14.5 14.5 21 21"/>',
+      talk:    '<path d="M4 5h16v10H10l-4 4v-4H4z"/>',
+      numbers: '<rect x="2" y="8" width="20" height="8" rx="1"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
+      across:  '<path d="M12 3 21 8 12 13 3 8z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/>',
+      ai:      '<path d="M14.5 4.5a4 4 0 0 0 4.9 4.9L10 18.8a2.1 2.1 0 1 1-3-3l9.4-9.4a4 4 0 0 1-1.9-1.9z"/>'
+    };
+    function icon(g) {
+      return '<svg class="m-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (ICONS[g] || '<circle cx="12" cy="12" r="7"/>') + '</svg>';
+    }
+
+    function card(m) {
       var b = byId(m.best);
-      var also = (m.also || []).map(byId).filter(Boolean);
-      return '<article class="m-entry" id="m-' + esc(m.id) + '"><h5 class="m-name">' + esc(m.name) + '</h5>' +
+      var seen = {}; seen[b.id] = 1;
+      var also = (m.also || []).map(byId).filter(function (c) { if (!c || seen[c.id]) return false; seen[c.id] = 1; return true; });
+      return '<div class="m-card" id="m-card-' + esc(m.id) + '" role="region" aria-label="' + esc(m.name) + '">' +
+        '<h5 class="m-name">' + esc(m.name) + '</h5>' +
         '<p class="m-what">' + esc(m.what) + '</p>' +
         '<p class="m-proof"><b>From the study:</b>' + esc(m.proof) + '</p>' +
         '<a class="m-see" href="' + link(b) + '">See it in: ' + esc(b.title) + ' \u2192</a>' +
         (also.length ? '<p class="m-also"><span>Also in:</span>' + also.map(function (c) { return '<a href="' + link(c) + '">' + esc(c.title) + '</a>'; }).join(', ') + '</p>' : '') +
-        '</article>';
+        '<button type="button" class="m-back">Put it back</button>' +
+        '</div>';
     }
-    function list() {
+    function tool(m) {
+      return '<li><button type="button" class="m-tool" data-m="' + esc(m.id) + '" aria-expanded="false" aria-controls="m-slot-' + esc(m.group) + '">' +
+        icon(m.group) + '<span class="m-tname">' + esc(m.name) + '</span></button></li>';
+    }
+    function trays() {
+      var n = 0;
       return groups.map(function (g) {
-        if (active !== 'all' && active !== g.id) return '';
         var ms = methods.filter(function (m) { return m.group === g.id; });
         if (!ms.length) return '';
-        return '<section class="m-group" aria-label="' + esc(g.label) + '"><h4 class="m-gh">' + esc(g.label) + '</h4>' + ms.map(entry).join('') + '</section>';
+        n++;
+        return '<section class="m-tray" data-g="' + esc(g.id) + '" aria-labelledby="m-plate-' + esc(g.id) + '">' +
+          '<h4 class="m-plate" id="m-plate-' + esc(g.id) + '"><span class="m-no" aria-hidden="true">' + n + '</span>' + esc(g.label) + '</h4>' +
+          '<ul class="m-tools">' + ms.map(tool).join('') + '</ul>' +
+          '<div class="m-slot" id="m-slot-' + esc(g.id) + '" hidden></div>' +
+          '</section>';
       }).join('');
     }
-    function chips() {
-      var all = [{ id: 'all', label: 'All' }].concat(groups);
-      return all.map(function (g) {
-        return '<button type="button" class="m-chip" data-g="' + esc(g.id) + '" aria-pressed="' + (g.id === active) + '">' + esc(g.label) + '</button>';
-      }).join('');
-    }
+    // Open toolbox, drawn as inline SVG: raised lid, handle, latch. Decorative.
+    var BOX = '<svg class="m-box" viewBox="0 0 320 150" aria-hidden="true" focusable="false">' +
+      '<path class="m-lid" d="M36 70 58 8h204l22 62z"/>' +
+      '<path class="m-lid-in" d="M56 64 72 20h176l16 44z"/>' +
+      '<path class="m-handle" d="M136 8V2h48v6"/>' +
+      // tools sticking out of the open box: pencil, magnifier, ruler, wrench
+      '<path class="m-t1" d="M70 82 88 36l9 3-18 46z"/><path class="m-t1tip" d="M88 36l3-9 6 12z"/>' +
+      '<circle class="m-t2" cx="138" cy="44" r="14"/><path class="m-t2h" d="M144 57l10 26"/>' +
+      '<rect class="m-t3" x="184" y="28" width="16" height="58" rx="1" transform="rotate(10 192 57)"/>' +
+      '<path class="m-tick" d="M190 38h7M189 46h5M188 54h7M187 62h5M186 70h7" transform="rotate(10 192 57)"/>' +
+      '<path class="m-t4" d="M246 86 232 44a10 10 0 1 1 10-4l14 42z"/>' +
+      '<rect class="m-body" x="20" y="76" width="280" height="70" rx="4"/>' +
+      '<path class="m-seam" d="M20 98h280"/>' +
+      '<rect class="m-latch" x="148" y="88" width="24" height="18" rx="2"/>' +
+      '<path class="m-seam" d="M60 120h70M190 120h70"/>' +
+      '</svg>';
+
     el.innerHTML = '<div class="m-wrap is-in"><p class="m-kick">Stop 04 \u00B7 Field guide</p>' +
       '<h3 class="m-lead">Browse by method<span class="dot">.</span></h3>' +
-      '<p class="m-p">Each method links to the study that shows it best.</p>' +
-      '<div class="m-chips" role="group" aria-label="Filter by group">' + chips() + '</div>' +
-      '<div class="m-list">' + list() + '</div></div>';
-    var chipBox = el.querySelector('.m-chips'), listBox = el.querySelector('.m-list');
+      '<figure class="m-chest">' + BOX +
+      '<figcaption class="m-p">Each method links to the study that shows it best.</figcaption></figure>' +
+      '<div class="m-trays">' + trays() + '</div></div>';
+    var traysEl = el.querySelector('.m-trays');
+
+    function putBack(focusTool) {
+      if (!out) return;
+      var id = out; out = null;
+      var b = el.querySelector('.m-tool[data-m="' + id + '"]');
+      if (b) { b.setAttribute('aria-expanded', 'false'); b.classList.remove('is-out'); }
+      var slots = el.querySelectorAll('.m-slot');
+      for (var i = 0; i < slots.length; i++) { slots[i].innerHTML = ''; slots[i].hidden = true; }
+      traysEl.classList.remove('has-out');
+      if (focusTool && b) b.focus();
+    }
+    function pull(id) {
+      var m = find(id); if (!m) return;
+      if (out === id) { putBack(true); return; }
+      putBack(false);
+      out = id;
+      var b = el.querySelector('.m-tool[data-m="' + id + '"]');
+      b.setAttribute('aria-expanded', 'true'); b.classList.add('is-out');
+      traysEl.classList.add('has-out');
+      var slot = el.querySelector('#m-slot-' + m.group);
+      slot.innerHTML = card(m); slot.hidden = false;
+      var c = slot.querySelector('.m-card');
+      if (c && c.scrollIntoView) {
+        try { c.scrollIntoView({ block: 'nearest', behavior: ctx && ctx.reducedMotion ? 'auto' : 'smooth' }); } catch (e) { c.scrollIntoView(false); }
+      }
+    }
     function onClick(e) {
-      var b = e.target.closest && e.target.closest('.m-chip'); if (!b) return;
-      active = b.getAttribute('data-g');
-      chipBox.innerHTML = chips(); listBox.innerHTML = list();
-      var nb = chipBox.querySelector('[data-g="' + active + '"]'); if (nb) nb.focus();
+      var t = e.target.closest && e.target.closest('.m-tool, .m-back');
+      if (!t || !el.contains(t)) return;
+      if (t.classList.contains('m-back')) putBack(true);
+      else pull(t.getAttribute('data-m'));
+    }
+    function onKey(e) {
+      if (e.key === 'Escape' && out) { e.stopPropagation(); e.preventDefault(); putBack(true); }
     }
     el.addEventListener('click', onClick);
+    document.addEventListener('keydown', onKey, true);
     return {
-      unmount: function () { el.removeEventListener('click', onClick); el.classList.remove('g-methods', 'is-rm'); el.innerHTML = ''; },
+      unmount: function () {
+        el.removeEventListener('click', onClick);
+        document.removeEventListener('keydown', onKey, true);
+        el.classList.remove('g-methods', 'is-rm'); el.innerHTML = '';
+      },
       showCase: function () {},
-      showList: function () {}
+      showList: function () { putBack(false); }
     };
   }
 };
