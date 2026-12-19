@@ -54,6 +54,13 @@
 .g-terminal .c-flags{margin:0 0 22px;font-size:14px;color:var(--t-leaf);word-spacing:.5ch}
 .g-terminal .c-one{margin:0 0 22px;font-size:15px;color:rgba(248,250,244,.85)}
 .g-terminal .c-sec h3{margin:26px 0 8px;font-size:15px;font-weight:500;color:var(--t-leaf)}
+.g-terminal .c-sec h4{margin:18px 0 6px;font-size:14px;font-weight:500;color:var(--t-leaf)}
+.g-terminal .c-appx summary{margin:26px 0 8px;font-size:15px;font-weight:500;color:var(--t-leaf);cursor:pointer;list-style:none}
+.g-terminal .c-appx summary::-webkit-details-marker{display:none}
+.g-terminal .c-appx summary::after{content:" [+]";color:var(--t-moss)}
+.g-terminal .c-appx[open] summary::after{content:" [-]"}
+.g-terminal .c-appx summary:focus-visible{outline:2px solid var(--t-card);outline-offset:2px}
+.g-terminal .c-sec .c-quote{margin:12px 0 10px}
 .g-terminal .c-sec p,.g-terminal .c-sec li,.g-terminal .c-out li,.g-terminal .c-quote{font-size:15px;line-height:1.65;color:rgba(248,250,244,.82)}
 .g-terminal .c-sec p{margin:0 0 10px}
 .g-terminal ul.c-list{list-style:none;margin:0 0 10px;padding:0}

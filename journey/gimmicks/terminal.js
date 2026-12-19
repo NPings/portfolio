@@ -83,6 +83,36 @@ TOPO.gimmicks.terminal = {
     }
     var skipCleanup = null;
 
+    // ---- section helpers (supports the 7-part shape) ----
+    function lst(a){ return Array.isArray(a) ? a.filter(function(x){return x!=null && String(x).trim()!=='';}) : []; }
+    function st(x){ return typeof x==='string' && x.trim()!=='' ? x : ''; }
+    function ps(a){ return lst(a).map(function(p){return '<p>'+esc(p)+'</p>';}).join(''); }
+    function ul(a,cls){ a = lst(a); return a.length ? '<ul class="c-list'+(cls||'')+'">'+a.map(function(b){return '<li>'+esc(b)+'</li>';}).join('')+'</ul>' : ''; }
+    function sub(t){ return '<h4>### '+esc(t)+'</h4>'; }
+    function quote(q){ return (q && q.text) ? '<blockquote class="c-quote">&gt; '+esc(q.text)+(q.who?'<cite>&mdash; '+esc(q.who)+'</cite>':'')+'</blockquote>' : ''; }
+    function sectionHTML(s){
+      if(s.appendix===true){
+        var body = (Array.isArray(s.parts)?s.parts:[]).map(function(p){
+          return p ? (st(p.heading)?sub(p.heading):'')+ps(p.paragraphs)+ul(p.bullets) : '';
+        }).join('');
+        if(!body) return '';
+        return '<div class="c-sec"><details class="c-appx"><summary>## '+esc(s.heading)+'</summary>'+body+'</details></div>';
+      }
+      var h = '<div class="c-sec">'+(st(s.heading)?'<h3>## '+esc(s.heading)+'</h3>':'');
+      h += ps(s.paragraphs)+ul(s.bullets);
+      (Array.isArray(s.findings)?s.findings:[]).forEach(function(f,n){
+        if(!f) return;
+        if(st(f.claim)) h += sub((n+1)+'. '+f.claim);
+        h += ps(f.evidence)+ul(f.bullets)+quote(f.quote);
+      });
+      if(lst(s.delivered).length) h += sub('What I delivered')+ul(s.delivered);
+      if(lst(s.changed).length) h += sub('What changed')+ul(s.changed);
+      if(st(s.learned)) h += sub('What I learned')+'<p>'+esc(s.learned)+'</p>';
+      if(st(s.differently)) h += sub('What I\'d do differently')+'<p>'+esc(s.differently)+'</p>';
+      if(st(s.note)) h += '<p>'+esc(s.note)+'</p>';
+      return h+'</div>';
+    }
+
     // ---- case view ----
     function renderCase(id){
       var c = cases.filter(function(x){return x.id===id;})[0];
@@ -93,12 +123,7 @@ TOPO.gimmicks.terminal = {
       h += '<p class="c-meta">'+esc([c.role,c.org,c.timeframe].filter(Boolean).join(' \u00b7 '))+'</p>';
       if(c.methods && c.methods.length) h += '<p class="c-flags">'+c.methods.map(function(m){return '--'+esc(String(m).toLowerCase().replace(/\s+/g,'-'));}).join(' ')+'</p>';
       if(c.oneLiner) h += '<p class="c-one">'+esc(c.oneLiner)+'</p>';
-      (c.sections||[]).forEach(function(s){
-        h += '<div class="c-sec"><h3>## '+esc(s.heading)+'</h3>';
-        (s.paragraphs||[]).forEach(function(p){ h += '<p>'+esc(p)+'</p>'; });
-        if(s.bullets && s.bullets.length) h += '<ul class="c-list">'+s.bullets.map(function(b){return '<li>'+esc(b)+'</li>';}).join('')+'</ul>';
-        h += '</div>';
-      });
+      (c.sections||[]).forEach(function(s){ h += sectionHTML(s); });
       if(c.outcomes && c.outcomes.length){
         h += '<div class="c-sec"><h3>## Outcomes</h3><ul class="c-list c-out">'+c.outcomes.map(function(o){return '<li>'+esc(o)+'</li>';}).join('')+'</ul></div>';
       }
