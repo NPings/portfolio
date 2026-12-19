@@ -91,7 +91,7 @@
     var P = {};
     if (!mobile) {
       P.trail = [.075 * W, .77 * H];
-      var d = { 'intro': [.165, .585, 'r'], 'user-research': [.26, .37, 'r'], 'agentic-ops': [.50, .60, 'r'], 'standard-bear-games': [.76, .32, 'r'],
+      var d = { 'intro': [.165, .585, 'r'], 'user-research': [.26, .37, 'r'], 'agentic-ops': [.50, .60, 'r'], 'standard-bear-games': [.76, .32, 'r'], 'methods': [.90, .58, 'l'],
                 'resume': [.37, .87, 'r'], 'contact': [.62, .86, 'r'] };
       for (var k in d) P[k] = [d[k][0] * W, d[k][1] * H, d[k][2]];
     } else {
@@ -101,8 +101,9 @@
       P['user-research'] = [.74 * W, 620, 'l'];
       P['agentic-ops'] = [.26 * W, 860, 'r'];
       P['standard-bear-games'] = [.74 * W, 1100, 'l'];
-      P['resume'] = [.3 * W, 1340, 'r'];
-      P['contact'] = [.7 * W, 1580, 'l'];
+      P['methods'] = [.26 * W, 1340, 'r'];
+      P['resume'] = [.74 * W, 1580, 'l'];
+      P['contact'] = [.3 * W, 1820, 'r'];
     }
     return P;
   }
@@ -118,7 +119,7 @@
     });
     // background hills
     var extra = mobile
-      ? [[.85, 190, 90, 80, .42], [.1, 560, 80, 100, .5], [.92, 880, 70, 90, .38], [.5, 1150, 120, 70, .4], [.08, 1500, 90, 90, .45], [.9, 1600, 90, 70, .35], [.35, 1690, 110, 60, .38], [.88, 1480, 80, 80, .33], [.55, 40, 80, 50, .3]]
+      ? [[.85, 190, 90, 80, .42], [.1, 560, 80, 100, .5], [.92, 880, 70, 90, .38], [.5, 1150, 120, 70, .4], [.08, 1500, 90, 90, .45], [.9, 1600, 90, 70, .35], [.35, 1690, 110, 60, .38], [.8, 1840, 100, 80, .36], [.12, 1930, 90, 60, .34], [.6, 1920, 110, 60, .33], [.88, 1480, 80, 80, .33], [.55, 40, 80, 50, .3]]
       : [[.08, .22, 130, 110, .5], [.9, .72, 170, 120, .52], [.36, .62, 120, 80, .38], [.66, .08, 130, 80, .42],
          [.95, .12, 110, 90, .3], [.14, .55, 100, 120, .35], [.82, .93, 150, 70, .3], [.5, .26, 110, 70, .33]];
     extra.forEach(function (e) {
@@ -225,7 +226,7 @@
   var built = false, lastKey = '';
   function buildMap() {
     var mobile = mqMobile.matches, W = Math.round(mapEl.clientWidth || window.innerWidth);
-    var H = mobile ? 1720 : Math.round(window.innerHeight);
+    var H = mobile ? 1960 : Math.round(window.innerHeight);
     var key = [W, H, mobile].join('x'); if (key === lastKey) return; lastKey = key;
     if (mobile) mapEl.style.height = H + 'px'; else mapEl.style.height = '';
     terrain.setAttribute('viewBox', '0 0 ' + W + ' ' + H); terrain.setAttribute('width', W); terrain.setAttribute('height', H);
@@ -272,7 +273,7 @@
     // spur trail: secondary dotted path to the base camps
     var ur = P['agentic-ops'], ps = P['standard-bear-games'], rs = P['resume'], ct = P['contact'];
     if (rs && ct) {
-      var sd = journeyPath([mobile ? ps : ur, rs, ct], W, mobile);
+      var sd = journeyPath([mobile ? P['methods'] : ur, rs, ct], W, mobile);
       el('path', { d: sd, 'class': 'spur' }, terrain);
     }
 

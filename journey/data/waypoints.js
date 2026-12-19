@@ -14,8 +14,9 @@ TOPO.waypoints = [
   { id: 'standard-bear-games', label: 'Game Design', order: 4, journey: true,
     blurb: 'Interface and systems design across my studio\'s games.',
     intro: 'All of this comes from Standard Bear Games, my own studio. I direct a team of AI agents across four games: Rift Tactics, Coin Flick, Shuffle Shelf and Easel. I set the direction and answer the design questions, and the agents build. The bear in the logo is my own drawing.', gimmick: 'arcade', elevation: '2,030 ft' },
-  { id: 'resume',        label: 'Resume',             order: 5, journey: false,
+  { id: 'methods', label: 'Research Methods', order: 5, journey: true, blurb: 'Browse the work by how it was done.', gimmick: 'methods', elevation: '2,280 ft' },
+  { id: 'resume',        label: 'Resume',             order: 6, journey: false,
     blurb: 'The one-page version.', gimmick: 'resume' },
-  { id: 'contact',       label: 'Contact',            order: 6, journey: false,
+  { id: 'contact',       label: 'Contact',            order: 7, journey: false,
     blurb: 'Say hello.', gimmick: 'contact' }
 ];
