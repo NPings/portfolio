@@ -36,7 +36,7 @@ TOPO.gimmicks.methods = {
         return '<button type="button" class="m-chip" data-g="' + esc(g.id) + '" aria-pressed="' + (g.id === active) + '">' + esc(g.label) + '</button>';
       }).join('');
     }
-    el.innerHTML = '<div class="m-wrap is-in"><p class="m-kick">Stop 05 \u00B7 Field guide</p>' +
+    el.innerHTML = '<div class="m-wrap is-in"><p class="m-kick">Stop 04 \u00B7 Field guide</p>' +
       '<h3 class="m-lead">Browse by method<span class="dot">.</span></h3>' +
       '<p class="m-p">Each method links to the study that shows it best.</p>' +
       '<div class="m-chips" role="group" aria-label="Filter by group">' + chips() + '</div>' +

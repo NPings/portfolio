@@ -91,7 +91,7 @@
     var P = {};
     if (!mobile) {
       P.trail = [.075 * W, .77 * H];
-      var d = { 'intro': [.165, .585, 'r'], 'user-research': [.26, .37, 'r'], 'agentic-ops': [.50, .60, 'r'], 'standard-bear-games': [.76, .32, 'r'], 'methods': [.90, .58, 'l'],
+      var d = { 'intro': [.165, .585, 'r'], 'user-research': [.26, .37, 'r'], 'agentic-ops': [.50, .60, 'r'], 'methods': [.76, .32, 'r'], 'standard-bear-games': [.90, .58, 'l'],
                 'resume': [.37, .87, 'r'], 'contact': [.62, .86, 'r'] };
       for (var k in d) P[k] = [d[k][0] * W, d[k][1] * H, d[k][2]];
     } else {
@@ -100,8 +100,8 @@
       P['intro'] = [.26 * W, 380, 'r'];
       P['user-research'] = [.74 * W, 620, 'l'];
       P['agentic-ops'] = [.26 * W, 860, 'r'];
-      P['standard-bear-games'] = [.74 * W, 1100, 'l'];
-      P['methods'] = [.26 * W, 1340, 'r'];
+      P['methods'] = [.74 * W, 1100, 'l'];
+      P['standard-bear-games'] = [.26 * W, 1340, 'r'];
       P['resume'] = [.74 * W, 1580, 'l'];
       P['contact'] = [.3 * W, 1820, 'r'];
     }
@@ -273,7 +273,7 @@
     // spur trail: secondary dotted path to the base camps
     var ur = P['agentic-ops'], ps = P['standard-bear-games'], rs = P['resume'], ct = P['contact'];
     if (rs && ct) {
-      var sd = journeyPath([mobile ? P['methods'] : ur, rs, ct], W, mobile);
+      var sd = journeyPath([mobile ? P['standard-bear-games'] : ur, rs, ct], W, mobile);
       el('path', { d: sd, 'class': 'spur' }, terrain);
     }
 

@@ -18,8 +18,8 @@ TOPO.gimmicks.intro = {
 '<section class="i-legend" aria-labelledby="iLegend"><h4 class="i-label" id="iLegend"><span>Legend</span></h4><ul class="i-rows">' +
 row('#w/user-research', '02', 'is-stop', 'User Research', 'Studies I\'ve run with real people, and what came out of them.') +
 row('#w/agentic-ops', '03', 'is-stop', 'Research Ops and AI Enablement', 'How I\'ve rebuilt research operations with AI agents.') +
-row('#w/standard-bear-games', '04', 'is-stop', 'Game Design', 'Interface and systems design from my own game studio.') +
-row('#w/methods', '05', 'is-stop', 'Research Methods', 'The same work, sorted by how it was done.') +
+row('#w/methods', '04', 'is-stop', 'Research Methods', 'The same work, sorted by how it was done.') +
+row('#w/standard-bear-games', '05', 'is-stop', 'Game Design', 'Interface and systems design from my own game studio.') +
 row('#w/resume', doc, 'is-camp', 'Resume', 'The one-page version of my background.') +
 row('#w/contact', env, 'is-camp', 'Contact', 'Email, phone, and where I\'m based.') +
 '</ul></section>' +
