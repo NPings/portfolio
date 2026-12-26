@@ -17,7 +17,7 @@ var PROMPT='<span class="b-dim">nick@mac ~ % </span>';
 TOPO.gimmicks.terminal = {
   mount: function(el, ctx){
     el.classList.add('g-terminal');
-    var cases = ctx.cases || [], timers = [], view = 'list', sel = -1, booted = false, fullLink = null;
+    var cases = ctx.cases || [], timers = [], view = 'list', sel = -1, booted = false;
     var coarse = window.matchMedia && matchMedia('(hover:none) and (pointer:coarse)').matches;
     var tc = function(f,ms){ var t=setTimeout(f,ms); timers.push(t); return t; };
     var clear = function(){ timers.forEach(clearTimeout); timers = []; };
@@ -98,19 +98,24 @@ TOPO.gimmicks.terminal = {
         if(!body) return '';
         return '<div class="c-sec"><details class="c-appx"><summary>## '+esc(s.heading)+'</summary>'+body+'</details></div>';
       }
-      var h = '<div class="c-sec">'+(st(s.heading)?'<h3>## '+esc(s.heading)+'</h3>':'');
-      h += ps(s.paragraphs)+ul(s.bullets);
+      var figs = (Array.isArray(s.figures)?s.figures:[]).filter(function(f){return f && st(f.src);});
+      var body = ps(s.paragraphs)+ul(s.bullets);
       (Array.isArray(s.findings)?s.findings:[]).forEach(function(f,n){
         if(!f) return;
-        if(st(f.claim)) h += sub((n+1)+'. '+f.claim);
-        h += ps(f.evidence)+ul(f.bullets)+quote(f.quote);
+        if(st(f.claim)) body += sub((n+1)+'. '+f.claim);
+        body += ps(f.evidence)+ul(f.bullets)+quote(f.quote);
       });
-      if(lst(s.delivered).length) h += sub('What I delivered')+ul(s.delivered);
-      if(lst(s.changed).length) h += sub('What changed')+ul(s.changed);
-      if(st(s.learned)) h += sub('What I learned')+'<p>'+esc(s.learned)+'</p>';
-      if(st(s.differently)) h += sub('What I\'d do differently')+'<p>'+esc(s.differently)+'</p>';
-      if(st(s.note)) h += '<p>'+esc(s.note)+'</p>';
-      return h+'</div>';
+      if(lst(s.delivered).length) body += sub('What I delivered')+ul(s.delivered);
+      if(lst(s.changed).length) body += sub('What changed')+ul(s.changed);
+      if(st(s.learned)) body += sub('What I learned')+'<p>'+esc(s.learned)+'</p>';
+      if(st(s.differently)) body += sub('What I\'d do differently')+'<p>'+esc(s.differently)+'</p>';
+      if(st(s.note)) body += '<p>'+esc(s.note)+'</p>';
+      body += figs.map(function(f){
+        var dim = (+f.width>0?' width="'+(+f.width)+'"':'')+(+f.height>0?' height="'+(+f.height)+'"':'');
+        return '<figure class="c-fig"><img src="'+esc(f.src)+'" alt="'+esc(f.alt||'')+'"'+dim+' loading="lazy" decoding="async">'+(st(f.caption)?'<figcaption>'+esc(f.caption)+'</figcaption>':'')+'</figure>';
+      }).join('');
+      if(!body) return '';
+      return '<div class="c-sec">'+(st(s.heading)?'<h3>## '+esc(s.heading)+'</h3>':'')+body+'</div>';
     }
 
     // ---- case view ----
@@ -129,12 +134,8 @@ TOPO.gimmicks.terminal = {
       }
       if(c.quote && c.quote.text) h += '<blockquote class="c-quote">&gt; '+esc(c.quote.text)+(c.quote.who?'<cite>&mdash; '+esc(c.quote.who)+'</cite>':'')+'</blockquote>';
       h += '<div class="c-end"><button type="button" data-back><span class="t-key">[b]</span> back to menu</button>';
-      h += '<a data-full hidden target="_blank" rel="noopener" href="../'+esc(c.source||'')+'"><span class="t-key">[o]</span> full write-up</a></div></div>';
+      h += '</div></div>';
       el.innerHTML = h;
-      fullLink = el.querySelector('[data-full]');
-      if(c.source){
-        fetch('../'+c.source,{method:'HEAD'}).then(function(r){ if(r.ok && fullLink) fullLink.hidden=false; }).catch(function(){});
-      }
       var host = el.closest('.sheet-body,[data-sheet-body]') || el.parentNode;
       if(host && host.scrollTo) host.scrollTo(0,0);
       var t = el.querySelector('.c-title'); try{t.focus({preventScroll:true});}catch(e){}
@@ -154,7 +155,6 @@ TOPO.gimmicks.terminal = {
       if(tag==='INPUT'||tag==='TEXTAREA') return;
       if(view==='case'){
         if(e.key==='Escape'||e.key==='b'||e.key==='B'){ e.stopPropagation(); e.preventDefault(); ctx.listCases(); }
-        else if((e.key==='o'||e.key==='O') && fullLink && !fullLink.hidden){ window.open(fullLink.href,'_blank','noopener'); }
         return;
       }
       if(!booted) return;

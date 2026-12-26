@@ -83,7 +83,7 @@ TOPO.gimmicks.arcade = {
       (c.sections || []).forEach(function (s, i) {
         h += '<section class="a-log"><div class="a-logno" aria-hidden="true">LOG ' + pad(i + 1) + '</div><h3 class="a-logh">' + esc(s.heading) + '</h3>';
         (s.paragraphs || []).forEach(function (p) { h += '<p>' + esc(p) + '</p>'; });
-        if (s.bullets && s.bullets.length) h += '<ul class="a-bul">' + s.bullets.map(function (b) { return '<li><span class="a-plus" aria-hidden="true">+ </span>' + esc(b) + '</li>'; }).join('') + '</ul>';
+        if (s.bullets && s.bullets.length) h += '<ul class="a-bul">' + s.bullets.map(function (b) { return '<li><span class="a-plus" aria-hidden="true"></span>' + esc(b) + '</li>'; }).join('') + '</ul>';
         h += '</section>';
       });
       if (c.quote && c.quote.text) {

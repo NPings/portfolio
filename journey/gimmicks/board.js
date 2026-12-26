@@ -4,7 +4,7 @@ TOPO.gimmicks.board = {
   mount: function (el, ctx) {
     el.classList.add('g-board');
     var cases = ctx.cases || [];
-    var R = [-2, 1.5, -1, 2.5, 1, -2.5, 2, -1.5, -1, 2, -2, 1];
+    var R = [-1.2, .8, -.6, 1.2, .6, -1, 1, -.8, -.5, 1.1, -1.1, .5], ro = null;
     var reduce = ctx.reducedMotion;
     var board, threads, clusters, noteEls = [], heads = [], endT = null, st = 'list', cur = null, rzT = null, notesHandle = null, listWrap;
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -17,14 +17,14 @@ TOPO.gimmicks.board = {
     var html = '<div class="board"><div class="board-head"><span class="board-meta" aria-hidden="true">Synthesis · ' + total + ' notes · ' + cases.length + ' themes</span>' +
       '<h2 class="board-title" tabindex="-1">User Research, sorted<span class="dot">.</span></h2></div><div class="clusters" role="group">';
     cases.forEach(function (c, i) {
-      var label = c.title, th = (c.theme && c.theme.board && c.theme.board.cluster) || '';
+      var label = c.title, sub = c.subtitle || c.oneLiner, th = (c.theme && c.theme.board && c.theme.board.cluster) || '';
       html += '<button type="button" class="cluster" data-id="' + esc(c.id) + '"><span class="c-head"><span class="c-theme" aria-hidden="true">Study ' + String(i + 1).padStart(2, '0') + (th ? ' · ' + esc(th) : '') + '</span>' +
-        '<span class="c-label"><span>' + esc(label) + '</span><span class="c-arrow" aria-hidden="true">&rarr;</span></span>' + (c.subtitle ? '<span class="c-subtitle">' + esc(c.subtitle) + '</span>' : '') + '</span><span class="c-notes" aria-hidden="true">';
+        '<span class="c-label"><span>' + esc(label) + '</span><span class="c-arrow" aria-hidden="true">&rarr;</span></span>' + (sub ? '<span class="c-subtitle">' + esc(sub) + '</span>' : '') + '</span><span class="c-notes" aria-hidden="true">';
       (c.tags || []).forEach(function (t) { html += '<span class="note"><span class="note-face">' + esc(t) + '</span></span>'; });
-      html += '</span><span class="c-cap">' + esc(c.org) + ' · ' + esc(c.timeframe) + '</span>' + (c.subtitle ? '' : '<span class="c-one">' + esc(c.oneLiner) + '</span>') + '</button>';
+      html += '</span><span class="c-cap">' + esc(c.org) + ' · ' + esc(c.timeframe) + '</span>' + '</button>';
     });
     html += '</div><p class="board-status">Pick a study to read the session notes.</p>' +
-      '<svg class="threads" aria-hidden="true" focusable="false">' + cases.slice(1).map(function () { return '<path pathLength="1"/>'; }).join('') + '</svg></div>';
+      '<svg class="threads" aria-hidden="true" focusable="false">' +  + '</svg></div>';
     listWrap.innerHTML = html;
     board = listWrap.querySelector('.board'); threads = listWrap.querySelector('.threads'); clusters = listWrap.querySelector('.clusters');
     Array.prototype.forEach.call(clusters.querySelectorAll('.cluster'), function (b) { b.addEventListener('click', function () { cur = b; ctx.openCase(b.getAttribute('data-id')); }); });
@@ -39,24 +39,37 @@ TOPO.gimmicks.board = {
         var p = pos(n), cx = p.x + n.offsetWidth / 2, cy = p.y + n.offsetHeight / 2, cell = cells[i % cells.length], c = cell % cols, rw = Math.floor(cell / cols);
         var tx = padX + cw * (c + .5) + (r() - .5) * .8 * cw, ty = H * .12 + ch * (rw + .5) + (r() - .5) * .8 * ch;
         var dx = tx - W / 2, dy = ty - H / 2, d = Math.max(1, Math.hypot(dx, dy)), kk = .8 * Math.max(W, H), s = n.style, f = n.firstElementChild.style;
-        s.setProperty('--r', R[i % R.length] + 'deg'); s.setProperty('--ox', (((i * 7) % 5) - 2) * 3 + 'px'); s.setProperty('--oy', (((i * 3) % 4) - 1.5) * 3 + 'px');
+        s.setProperty('--r', R[i % R.length] + 'deg'); s.setProperty('--ox', (((i * 7) % 5) - 2) + 'px'); s.setProperty('--oy', (((i * 3) % 4) - 1.5) * 1.3 + 'px');
         s.setProperty('--sx', (tx - cx).toFixed(1) + 'px'); s.setProperty('--sy', (ty - cy).toFixed(1) + 'px');
         s.setProperty('--sr', (r() * 16 - 8).toFixed(1) + 'deg'); s.setProperty('--sd', (1100 + i * 40) + 'ms');
         f.setProperty('--dx', (dx / d * kk).toFixed(1) + 'px'); f.setProperty('--dy', (dy / d * kk).toFixed(1) + 'px');
         f.setProperty('--dr', (r() * 24 - 12).toFixed(1) + 'deg'); f.setProperty('--dd', (150 + i * 45) + 'ms');
       });
-      var hs = board.querySelectorAll('.c-head');
-      var stk = hs.length > 1 && Math.abs(pos(hs[0]).x - pos(hs[1]).x) < 10; board.classList.toggle('is-stacked', stk);
-      var P = Array.prototype.map.call(hs, function (h, c) {
-        var cl = h.parentNode; cl.style.setProperty('--hd', (1600 + c * 110) + 'ms');
-        var p = pos(h); return stk ? { x: p.x + 6, y: p.y + 6 } : { x: p.x + h.offsetWidth / 2, y: p.y + 1 };
-      });
+      var hs = board.querySelectorAll('.c-head'), cl = board.querySelectorAll('.cluster'), n = hs.length, ds = [], NS = 'http://www.w3.org/2000/svg';
+      var stk = n > 1 && Math.abs(pos(hs[0]).x - pos(hs[1]).x) < 10; board.classList.toggle('is-stacked', stk);
+      Array.prototype.forEach.call(cl, function (b, c) { b.style.setProperty('--hd', (1600 + c * 110) + 'ms'); });
+      if (n > 1) {
+        if (stk) {
+          for (k = 0; k < n - 1; k++) {
+            var cp = pos(cl[k]), cap = cl[k].querySelector('.c-cap'), cq = pos(cap), np = pos(hs[k + 1]);
+            var y1 = cq.y + cap.offsetHeight + 8, y2 = np.y - 8, x = np.x + hs[k + 1].offsetWidth / 2;
+            if (y2 > y1) ds.push('M' + x + ',' + y1 + ' L' + x + ',' + y2);
+          }
+        } else {
+          var p0 = pos(hs[0]), p1 = pos(hs[1]), gx = (p0.x + hs[0].offsetWidth + p1.x) / 2, top = null, bot = null;
+          Array.prototype.forEach.call(hs, function (h) {
+            var p = pos(h), my = p.y + h.offsetHeight / 2, left = p.x < gx, ex = left ? p.x + h.offsetWidth : p.x;
+            if (top === null || my < top) top = my; if (bot === null || my > bot) bot = my;
+            ds.push('M' + gx + ',' + my + ' L' + ex + ',' + my);
+          });
+          if (bot > top) ds.unshift('M' + gx + ',' + top + ' L' + gx + ',' + bot);
+        }
+      }
       threads.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-      Array.prototype.forEach.call(threads.querySelectorAll('path'), function (path, i) {
-        var a = P[i], b = P[i + 1], d;
-        if (Math.abs(a.y - b.y) < 30) { var S = Math.min(28, .07 * Math.hypot(b.x - a.x, b.y - a.y)); d = 'M' + a.x + ',' + a.y + ' Q' + (a.x + b.x) / 2 + ',' + (a.y + S) + ' ' + b.x + ',' + b.y; }
-        else { var t = (b.y - a.y) / 3; d = 'M' + a.x + ',' + a.y + ' C' + (a.x - 30) + ',' + (a.y + t) + ' ' + (b.x - 30) + ',' + (b.y - t) + ' ' + b.x + ',' + b.y; }
-        path.setAttribute('d', d); path.style.setProperty('--td', (1800 + i * 150) + 'ms');
+      while (threads.firstChild) threads.removeChild(threads.firstChild);
+      ds.forEach(function (d, i) {
+        var path = document.createElementNS(NS, 'path'); path.setAttribute('pathLength', '1'); path.setAttribute('d', d);
+        path.style.setProperty('--td', (1800 + i * 120) + 'ms'); threads.appendChild(path);
       });
     }
     function end() {
@@ -75,7 +88,7 @@ TOPO.gimmicks.board = {
     }
     document.addEventListener('keydown', onKey, true);
     function onResize() { clearTimeout(rzT); rzT = setTimeout(layout, 150); }
-    window.addEventListener('resize', onResize);
+    if (window.ResizeObserver) { ro = new ResizeObserver(onResize); ro.observe(board); } else window.addEventListener('resize', onResize);
 
     function clearNotes() { if (notesHandle) { notesHandle.unmount && notesHandle.unmount(); notesHandle = null; } var n = el.querySelector('.notes-host'); if (n) n.remove(); }
     var handle = {
@@ -92,11 +105,11 @@ TOPO.gimmicks.board = {
       },
       unmount: function () {
         clearTimeout(endT); clearTimeout(rzT); clearNotes();
-        document.removeEventListener('keydown', onKey, true); window.removeEventListener('resize', onResize);
+        document.removeEventListener('keydown', onKey, true); window.removeEventListener('resize', onResize); if (ro) { ro.disconnect(); ro = null; }
         el.innerHTML = ''; el.classList.remove('g-board');
       }
     };
-    if (ctx.initialCase) { handle.showCase(ctx.initialCase); } else { play(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (st !== 'entering') layout(); else layout(); }); }
+    if (ctx.initialCase) { handle.showCase(ctx.initialCase); } else { play(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { layout(); }); }
     return handle;
   }
 };

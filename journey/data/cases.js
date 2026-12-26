@@ -52,7 +52,8 @@ TOPO.cases = [
           {
             "claim": "Help works only when placed next to the confusion",
             "evidence": [
-              "Users expect education in proximity to the component that confused them in the first place. That follows from the Gestalt law of proximity: help placed away from the point of confusion reads as unrelated to it, however good the content is."
+              "Users expect education in proximity to the component that confused them in the first place. People don’t go looking for help. It has to find them.",
+              "That conclusion isn’t just a session-by-session pattern. It follows from the Gestalt law of proximity: people perceive elements placed near each other as related. Help placed away from the point of confusion reads as unrelated to it, however good the content is."
             ],
             "bullets": [],
             "quote": null
@@ -93,17 +94,26 @@ TOPO.cases = [
         "heading": "Influence and outcomes",
         "delivered": [],
         "changed": [
-          "EVA moved from something users had to go find to something placed at the moment of confusion. Getting help stopped requiring people to first figure out where to ask.",
-          "Contextual CTA: EVA responds inside the credit-factor breakdown, at the point of confusion",
-          "Evergreen CTA: \"Ask EVA\" persists on the dashboard, available wherever the user is",
+          "EVA moved from something users had to go find to something placed directly at the moment of confusion. Getting help stopped requiring people to first figure out where to ask.",
+          "Now there’s an evergreen floating CTA available throughout the product, plus contextual CTAs seeded next to known points of friction.",
           "Help now finds the user, instead of the user finding help"
+        ],
+        "figures": [
+          {
+            "src": "assets/eva/contextual-cta.jpg",
+            "width": 744,
+            "height": 674,
+            "alt": "Two credit factors, Amount of new credit and Credit mix, with an EVA chat bubble underneath offering a tip and an Explain why link",
+            "caption": "Contextual CTA: EVA responds right inside the credit-factor breakdown, at the exact point of confusion."
+          },
+          {
+            "src": "assets/eva/evergreen-cta.jpg",
+            "width": 1000,
+            "height": 474,
+            "alt": "The bottom of the app dashboard, with a floating Ask EVA button above the navigation bar",
+            "caption": "Evergreen CTA: \"Ask EVA\" persists on the dashboard, available regardless of what the user is looking at."
+          }
         ]
-      },
-      {
-        "heading": "Reflection",
-        "learned": "",
-        "differently": "",
-        "note": "I haven't written a reflection for this one yet."
       },
       {
         "heading": "Appendix: methods and supporting detail",
@@ -132,7 +142,6 @@ TOPO.cases = [
         "participant": "Multi-round · Usability"
       }
     },
-    "source": "experian-eva.html",
     "shape": 7
   },
   {
@@ -236,12 +245,6 @@ TOPO.cases = [
         ]
       },
       {
-        "heading": "Reflection",
-        "learned": "",
-        "differently": "",
-        "note": "I haven't written a reflection for this one yet."
-      },
-      {
         "heading": "Appendix: methods and supporting detail",
         "appendix": true,
         "parts": [
@@ -268,7 +271,6 @@ TOPO.cases = [
         "participant": "AI-moderated · 15 consumers"
       }
     },
-    "source": null,
     "shape": 7
   },
   {
@@ -419,7 +421,6 @@ TOPO.cases = [
         "participant": "Mixed methods · n. 870 + 14 + 8"
       }
     },
-    "source": null,
     "shape": 7
   },
   {
@@ -534,12 +535,6 @@ TOPO.cases = [
         ]
       },
       {
-        "heading": "Reflection",
-        "learned": "",
-        "differently": "",
-        "note": "I haven't written a reflection for this one yet."
-      },
-      {
         "heading": "Appendix: methods and supporting detail",
         "appendix": true,
         "parts": [
@@ -568,7 +563,6 @@ TOPO.cases = [
         "participant": "Cross-study · 26 participants"
       }
     },
-    "source": null,
     "shape": 7
   },
   {
@@ -700,7 +694,6 @@ TOPO.cases = [
         "participant": "Two rounds · Prototype + comparative"
       }
     },
-    "source": null,
     "shape": 7
   },
   {
@@ -810,8 +803,7 @@ TOPO.cases = [
       "notes": {
         "participant": "Moderated · Prototype"
       }
-    },
-    "source": null
+    }
   },
   {
     "id": "credit-events",
@@ -927,8 +919,7 @@ TOPO.cases = [
       "notes": {
         "participant": "Two rounds · Prototype"
       }
-    },
-    "source": null
+    }
   },
   {
     "id": "hp-wolf-security",
@@ -1024,7 +1015,6 @@ TOPO.cases = [
         "participant": "Diary study · Week by week"
       }
     },
-    "source": "hp-wolf-security.html",
     "shape": 7
   },
   {
@@ -1060,7 +1050,7 @@ TOPO.cases = [
           "A qualitative study has many steps where AI could help: kickoff notes, a brief, a guide, transcript analysis, highlight reels, a report, a Slack update. It also has many places where AI can quietly do damage, such as inventing a finding or touching raw data with personal information in it.",
           "The question: how do I let AI do the manual work while the researcher stays the author of every finding?",
           "We have a saying on the team: users don’t read. We usually mean the people we study, but stakeholders turned out to be users too, and the findings we delivered kept going unreferenced past the readout.",
-          "The question: how do we make our research go further, and let stakeholders work with it directly? Could a stakeholder ask in their own words, the way they’d ask a colleague, and get a thorough, representative answer back?",
+          "The question: how do we make our research go further, and let stakeholders work with it directly? Could a stakeholder ask in their own words, the way they’d ask a colleague, and get a thorough, representative answer back, without waiting on a readout that might never get referenced again?",
           "The catch: LLM wikis aren’t really designed for multiple contributors, or for individual managers signing off on the addition of information. A research knowledge base needs both."
         ],
         "bullets": []
@@ -1070,9 +1060,9 @@ TOPO.cases = [
         "paragraphs": [
           "I started from rules, not features. The toolkit has five shared guardrails that every skill must obey: applied, not invented; the researcher runs the study; someone signs it; label the guesses; clean data in.",
           "Each rule is then turned into a gate that stops the work. Anything that would break a rule is a red action and has no override.",
-          "The finished, approved work then feeds the knowledge base.",
+          "The finished, approved work then feeds the knowledge base. It’s a pilot project I’m using to help build Experian’s Applied AI process for future teams, working closely with the Applied AI team.",
           "It took three systems to get here, each solving what the last one couldn’t. A lot of the work was defining the data pipeline: where we stop to get researcher sign-off, when a human operator steps in, and when a manager approves new information for release.",
-          "Researcher sign-off and manager approval are fixed checkpoints. A human operator steps in only when the LLM-as-a-judge can’t make a safe determination on its own or needs additional input."
+          "Researcher sign-off and manager approval are fixed checkpoints. A human operator steps in only when the LLM-as-a-judge can’t make a safe determination on its own or needs additional input. Then the item rejoins the flow."
         ],
         "bullets": [
           "ChatGPT agents: pre-MCP era, fast to stand up, too slow and manual to keep up with demand",
@@ -1110,7 +1100,8 @@ TOPO.cases = [
           {
             "claim": "One knowledge base covers the pipeline end to end",
             "evidence": [
-              "A retrieval-augmented generation (RAG) knowledge base. It covers the full pipeline from the data lake to the warehouse, plus a front end that generates outputs from approved research artifacts."
+              "A retrieval-augmented generation (RAG) knowledge base. It covers the full pipeline from the data lake to the warehouse, plus a front end that generates outputs from approved research artifacts.",
+              "Retrieval pulls from approved research, and the front end tailors what it generates to the person asking."
             ],
             "bullets": [],
             "quote": null
@@ -1161,9 +1152,10 @@ TOPO.cases = [
           "The repo behind it holds the approved knowledge, 9 skills (an orchestrator plus bounded workers), 25 written data contracts with 22 JSON schemas, and 281 regression tests that run on synthetic fixtures only."
         ],
         "changed": [
-          "Time to review all work on a topic across teams went from weeks to hours",
-          "Stakeholders get a chatbot to ask questions of approved research",
-          "Meta-analyses and user journeys can include work from every research division automatically",
+          "Research now sits closer to the center of the room when business decisions get made. Not simply available somewhere, but present in the tools and moments where those decisions actually happen.",
+          "The time it takes to review all the work done on a topic across teams went from weeks to hours",
+          "Stakeholders get a chatbot they can use to ask questions of approved research",
+          "For the research team, a collective knowledge base means comprehensive meta-analyses and extensive user journeys, with work from all of our research divisions automatically included",
           "New findings reach Gold only through a researcher approval, an operator check and a manager sign-off"
         ]
       },
@@ -1219,7 +1211,6 @@ TOPO.cases = [
         "participant": "Experian · Ongoing"
       }
     },
-    "source": "research-knowledge-base.html",
     "shape": 7
   },
   {
@@ -1254,7 +1245,7 @@ TOPO.cases = [
           "I wanted non-technical teammates to build new AI capabilities themselves, instead of me building each one for them. The question: how do you help them do that on their own, and safely?",
           "A skill is a set of written instructions an AI agent follows. Teammates can write them, but a skill that nobody reviewed or tested is an impression, not a tool.",
           "I run my day-to-day work through a small team of specialist AI agents, one that plans, one that builds, one that reviews, orchestrated by an agent that routes the work between them. It had recurring failure modes: work went out that should have gone to a specialist, a request once landed with the wrong team, a whole capability got treated as if it didn’t exist.",
-          "None of that was measured. It was an impression, not a finding. I wanted the same standard of evidence I’d demand in any research readout."
+          "None of that was measured. It was an impression, not a finding. I wanted the same standard of evidence I’d demand in any research readout: a reproducible method, a real dataset, and a result I could show my work on."
         ],
         "bullets": []
       },
@@ -1264,11 +1255,11 @@ TOPO.cases = [
           "This is a pilot project I am using to help build Experian’s Applied AI process for future teams, working closely with the Applied AI team.",
           "I split the builder role into separate skills so that the one that writes a skill is never the one that approves it. Each has a narrow job, and the human keeps the decisions.",
           "Evaluation is how these workflows are made reliable.",
-          "I layer three methods, each matched to what it is good at, grounded in published method rather than invented from scratch.",
+          "I layer three methods, each matched to what it is good at, grounded in published method (MT-Bench, OpenAI’s evals framework, and Promptfoo’s and LangSmith’s own documentation) rather than invented from scratch.",
           "The other trap was cost. Full tracing on every exchange quietly becomes a recurring bill, so I wanted evaluation I could reach for on demand."
         ],
         "bullets": [
-          "Black-box text grading with Promptfoo, wired to the actual CLI, mixing deterministic checks with model-graded rubrics",
+          "Black-box text grading with Promptfoo, wired to the actual CLI instead of a simulation, mixing deterministic checks with model-graded rubrics",
           "Tool-call trace inspection: parse the agent’s session logs for the specific call it made, so the assertion is \"did it call the right tool,\" not \"did it sound right\"",
           "Full trace review in LangSmith, built as an on-demand script so it only spends anything when I point it at a session"
         ]
@@ -1325,7 +1316,7 @@ TOPO.cases = [
           {
             "claim": "Stale routing rules were missing two live specialist teams",
             "evidence": [
-              "A real bug fix: the routing rules had gone stale and were missing two live specialist teams. I confirmed it with extracted tool-call evidence, had it fixed, then reran the same suite"
+              "A real bug fix: the routing rules had gone stale and were missing two live specialist teams. I turned the complaint into concrete, testable scenarios, confirmed the defect with extracted tool-call evidence, had it fixed, then reran the exact same suite as a before and after check."
             ],
             "bullets": [],
             "quote": null
@@ -1341,7 +1332,7 @@ TOPO.cases = [
           {
             "claim": "No raw secrets reached the trace",
             "evidence": [
-              "An on-demand tracing tool with a secret-scanning gate in front of anything sent out",
+              "I built an on-demand tracing tool that pulls one specific session on request and loads it into LangSmith for deep inspection, with a secret-scanning gate in front of anything sent out. It went through its own scope, build and verify steps, with an independent red-team pass.",
               "0 raw secrets reached the trace, checked against a probe built to slip past redaction"
             ],
             "bullets": [],
@@ -1350,9 +1341,30 @@ TOPO.cases = [
           {
             "claim": "Five other specialist roles cleared on real evidence",
             "evidence": [
-              "20/20 scenarios across five other specialist roles cleared on real evidence"
+              "I extended the same Promptfoo and LangSmith harness across the other five specialist roles on the team, not just the one that routes work: 20 scenarios grounded in each role’s actual operating rules and real incident history, run against fresh sessions and graded on extracted tool-call evidence.",
+              "The result: zero genuine rule violations across all 20. The one real finding was a formatting tic, not a behavior problem, and it tracked model tier exactly. The faster model missed a house-style rule on every run. The stronger model missed it on at most one.",
+              "The run also surfaced a flaw in my own test harness, where a legitimate action got auto-flagged by an overly blunt assertion, and it caused two real side effects on live systems. Both were independently confirmed cleaned up before I called it done. It was a reminder that evaluation work on a system with real tool access needs the same containment discipline as the system itself."
             ],
             "bullets": [],
+            "quote": null
+          },
+          {
+            "claim": "A false alarm showed when a model-graded rubric earns its keep",
+            "evidence": [
+              "A deterministic check once flagged the agent for “recommending” a platform it had actually correctly warned against. That became a concrete lesson about when a model-graded rubric earns its keep over a keyword match."
+            ],
+            "bullets": [],
+            "quote": null
+          },
+          {
+            "claim": "The same evidence standard runs through the whole team",
+            "evidence": [
+              "It applies to how every specialist operates day to day, not only the agent I evaluated directly. Two examples:"
+            ],
+            "bullets": [
+              "A visual spec went through two real revision rounds on a design task. An independent review caught a delivered palette that didn’t match the approved two-tone spec, by checking the actual hex values in the delivered files rather than trusting the write-up, and sent it back. The second pass was verified the same way, plus a live click-through in a browser, before sign-off.",
+              "A 19-requirement product spec for a site restructure was checked against the live site’s actual code, not just the written document. Real HTTP probes confirmed the proposed URL scheme behaved as described before the spec ever reached me for a decision."
+            ],
             "quote": null
           },
           {
@@ -1384,7 +1396,7 @@ TOPO.cases = [
       },
       {
         "heading": "Reflection",
-        "learned": "Making AI easy to use and making it safe are the same design problem. The controls that mattered most were separation of duties and evaluation before trust, not more instructions. I also learned to say what a check cannot show. A passing static test supports only the behavior it tested. The tools changed. The standard of proof didn’t.",
+        "learned": "Making AI easy to use and making it safe are the same design problem. The controls that mattered most were separation of duties and evaluation before trust, not more instructions. I also learned to say what a check cannot show. A passing static test supports only the behavior it tested. The same discipline that makes a UX finding credible, defining the question before picking the method and demanding evidence over impression, carries over directly into evaluating an AI system. The tools changed. The standard of proof didn’t.",
         "differently": "",
         "note": ""
       },
@@ -1433,7 +1445,6 @@ TOPO.cases = [
         "participant": "Pilot · Research team"
       }
     },
-    "source": "skill-kits.html",
     "shape": 7
   },
   {
@@ -1546,8 +1557,7 @@ TOPO.cases = [
         "image": "assets/sbg/rift-tactics.jpg",
         "imageAlt": "Rift Tactics battle screen: the unified objectives bar on top and the dock with Threat and End Turn under the hex board"
       }
-    },
-    "source": null
+    }
   },
   {
     "id": "gameplay-systems-design",
@@ -1671,7 +1681,6 @@ TOPO.cases = [
         "image": "assets/sbg/shuffle-shelf.jpg",
         "imageAlt": "Shuffle Shelf level 62: shelves with their own rules, like Spell Cocoa and Tall to short"
       }
-    },
-    "source": null
+    }
   }
 ];

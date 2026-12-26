@@ -11,9 +11,18 @@ TOPO.gimmicks.notes = {
     function list(a) { return Array.isArray(a) ? a.filter(function (x) { return x != null && String(x).trim() !== ''; }) : []; }
     function str(x) { return typeof x === 'string' && x.trim() !== '' ? x : ''; }
     function quoteHTML(q) { return '\u201c' + esc(q.text) + '\u201d' + (q.who ? '<span class="who">\u2014 ' + esc(q.who) + '</span>' : ''); }
+    function figList(a) { return Array.isArray(a) ? a.filter(function (f) { return f && str(f.src); }) : []; }
+    function figHTML(f) {
+      var dim = (+f.width > 0 ? ' width="' + (+f.width) + '"' : '') + (+f.height > 0 ? ' height="' + (+f.height) + '"' : '');
+      return '<figure class="n-fig"><img src="' + esc(f.src) + '" alt="' + esc(f.alt || '') + '"' + dim + ' loading="lazy" decoding="async">' + (str(f.caption) ? '<figcaption>' + esc(f.caption) + '</figcaption>' : '') + '</figure>';
+    }
     var appx = [];
     (c.sections || []).forEach(function (s) {
       if (s.appendix === true) { appx.push(s); return; }
+      var figs = figList(s.figures);
+      var has = list(s.paragraphs).length || list(s.bullets).length || figs.length || list(s.delivered).length || list(s.changed).length || str(s.learned) || str(s.differently) || str(s.note) ||
+        (Array.isArray(s.findings) ? s.findings : []).some(function (f) { return f && (str(f.claim) || list(f.evidence).length || list(f.bullets).length || (f.quote && f.quote.text)); });
+      if (!has) return;
       if (str(s.heading)) row('note-head', s.heading);
       list(s.paragraphs).forEach(function (p) { row('', p); });
       list(s.bullets).forEach(function (b) { row('note-key', b); });
@@ -29,6 +38,7 @@ TOPO.gimmicks.notes = {
       if (str(s.learned)) { row('note-sub', 'What I learned'); row('', s.learned); }
       if (str(s.differently)) { row('note-sub', 'What I\'d do differently'); row('', s.differently); }
       if (str(s.note)) row('', s.note);
+      figs.forEach(function (f) { row('note-fig', '', figHTML(f)); });
     });
     var appxHTML = appx.map(function (s) {
       var parts = (Array.isArray(s.parts) ? s.parts : []).map(function (p) {
@@ -43,8 +53,7 @@ TOPO.gimmicks.notes = {
     if (c.quote && c.quote.text) row('note-quote', '', quoteHTML(c.quote));
     rows.push({ t: stamp(), cls: 'note-head', text: 'Session ends' });
     var part = (c.theme && c.theme.notes && c.theme.notes.participant) || 'Study';
-    var full = c.source ? '<a class="n-full" href="../' + esc(c.source) + '" target="_blank" rel="noopener">Full write-up &rarr;</a>' : '';
-    var hasDeb = !!((c.outcomes || []).length || c.source);
+    var hasDeb = !!(c.outcomes || []).length;
     var back = '<button type="button" class="n-back">&larr; Back to the board</button>';
     el.innerHTML = '<div class="n-top">' + back + '</div><article class="n-panel"><div class="n-bar"><span class="rec-dot" aria-hidden="true"></span><span class="n-title">' + esc(part) + ' · Session Notes</span><span class="n-count">0 notes</span></div>' +
       '<header class="n-intro"><h2 class="n-h" tabindex="-1">' + esc(c.title) + '</h2>' + (c.subtitle ? '<p class="n-sub">' + esc(c.subtitle) + '</p>' : '') + '<p class="n-meta">' + esc([c.role, c.org, c.timeframe].filter(Boolean).join(' · ')) + '</p>' +
@@ -52,7 +61,7 @@ TOPO.gimmicks.notes = {
       ((c.methods || []).length ? '<ul class="n-methods">' + c.methods.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>' : '') + '</header>' +
       '<ul class="n-log" aria-live="off"></ul>' +
       appxHTML +
-      (hasDeb ? '<section class="n-debrief"><h3>Debrief</h3>' + ((c.outcomes || []).length ? '<ul>' + c.outcomes.map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ul>' : '') + full + '</section>' : '') + '</article>' +
+      (hasDeb ? '<section class="n-debrief"><h3>Debrief</h3>' + ((c.outcomes || []).length ? '<ul>' + c.outcomes.map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ul>' : '') + '</section>' : '') + '</article>' +
       '<div class="n-bottom">' + back + '</div>';
     var log = el.querySelector('.n-log'), count = el.querySelector('.n-count'), deb = el.querySelector('.n-debrief'), tail = Array.prototype.slice.call(el.querySelectorAll('.n-appx')).concat(deb ? [deb] : []);
     function reveal(v) { tail.forEach(function (n) { n.hidden = !v; }); }

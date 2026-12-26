@@ -4,7 +4,7 @@
 .g-notes .n-back{display:inline-flex;align-items:center;gap:8px;padding:8px 0;border:0;background:none;cursor:pointer;color:var(--pine);
   font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;border-bottom:1px solid transparent;}
 .g-notes .n-back:hover{border-bottom-color:var(--moss);}
-.g-notes .n-back:focus-visible,.g-notes .n-full:focus-visible{outline:2px solid var(--pine);outline-offset:3px;}
+.g-notes .n-back:focus-visible{outline:2px solid var(--pine);outline-offset:3px;}
 .g-notes .n-panel{margin:12px 0 22px;background:var(--card);border:1px solid var(--rule);box-shadow:0 18px 44px rgba(22,36,28,.12);}
 .g-notes .n-bar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--rule);}
 .g-notes .rec-dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--rec);animation:gn-blink 1.8s ease-in-out infinite;}
@@ -30,7 +30,7 @@
 .g-notes .note-sub{padding-left:14px;}
 .g-notes .note-sub span:last-child{font-family:"IBM Plex Mono",monospace;font-weight:500;color:var(--muted);letter-spacing:.08em;font-size:11px;text-transform:uppercase;}
 .g-notes .note-key span:last-child{color:var(--ink);}
-.g-notes .note-key span:last-child::before{content:"▸ ";color:var(--moss);}
+.g-notes .note-key span:last-child::before{content:"\2022";display:inline-block;width:1em;margin-right:.1em;color:var(--moss);font-size:.9em;}
 .g-notes .note-quote{background:var(--leaf);margin:8px -8px;padding:12px 8px!important;border-bottom:0!important;}
 .g-notes .note-quote span:last-child{color:var(--ink);font-style:italic;font-size:1.08em;}
 .g-notes .note-quote .who{display:block;font-style:normal;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--pine);margin-top:4px;letter-spacing:.04em;}
@@ -49,8 +49,10 @@
 .g-notes .n-debrief h3{margin:0 0 8px;font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:22px;}
 .g-notes .n-debrief ul{margin:0;padding-left:20px;color:var(--ink);}
 .g-notes .n-debrief li{margin:6px 0;}
-.g-notes .n-full{display:inline-block;margin-top:14px;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--pine);text-decoration:none;border-bottom:1px solid var(--moss);}
 .g-notes .n-skip{margin:0 0 8px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted);}
+.g-notes .n-fig{margin:6px 0 2px;max-width:420px;}
+.g-notes .n-fig img{display:block;max-width:100%;height:auto;border:1px solid var(--rule);background:var(--card);box-sizing:border-box;}
+.g-notes .n-fig figcaption{margin-top:6px;font-size:14.5px;line-height:1.4;color:var(--ink-soft);}
 @keyframes gn-in{from{opacity:0;transform:translateX(8px);}to{opacity:1;transform:none;}}
 @keyframes gn-blink{0%,100%{opacity:1;}50%{opacity:.25;}}
 @media (max-width:520px){.g-notes{font-size:16.5px;}.g-notes .n-log li{gap:10px;}.g-notes .note-t{width:2.8em;}}

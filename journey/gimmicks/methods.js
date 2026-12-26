@@ -14,40 +14,47 @@ TOPO.gimmicks.methods = {
       return null;
     }
     function link(c) { return '#w/' + esc(c.waypoint) + '/' + esc(c.id); }
-    var methods = (TOPO.methods || []).filter(function (m) {
-      if (byId(m.best)) return true;
-      console.warn('[methods] skipped "' + m.id + '": unknown case id "' + m.best + '"'); return false;
+    var methods = (TOPO.methods || []).map(function (m) {
+      if (m.best && !byId(m.best)) {
+        console.warn('[methods] "' + m.id + '": unknown case id "' + m.best + '", listing without a link');
+        var c = {}; for (var k in m) c[k] = m[k]; c.best = null; return c;
+      }
+      return m;
     });
     function find(id) { for (var i = 0; i < methods.length; i++) if (methods[i].id === id) return methods[i]; return null; }
 
     // One small line icon per tray, drawn as a tool shape. Decorative only.
     var ICONS = {
-      people:  '<circle cx="10" cy="10" r="6"/><path d="M14.5 14.5 21 21"/>',
-      talk:    '<path d="M4 5h16v10H10l-4 4v-4H4z"/>',
-      numbers: '<rect x="2" y="8" width="20" height="8" rx="1"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
-      across:  '<path d="M12 3 21 8 12 13 3 8z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/>',
-      ai:      '<path d="M14.5 4.5a4 4 0 0 0 4.9 4.9L10 18.8a2.1 2.1 0 1 1-3-3l9.4-9.4a4 4 0 0 1-1.9-1.9z"/>'
+      generative:      '<path d="M4 5h16v10H10l-4 4v-4H4z"/>',
+      evaluative:      '<circle cx="10" cy="10" r="6"/><path d="M14.5 14.5 21 21"/>',
+      quantitative:    '<rect x="2" y="8" width="20" height="8" rx="1"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
+      'ai-evaluation': '<path d="M14.5 4.5a4 4 0 0 0 4.9 4.9L10 18.8a2.1 2.1 0 1 1-3-3l9.4-9.4a4 4 0 0 1-1.9-1.9z"/>',
+      operations:      '<path d="M12 3 21 8 12 13 3 8z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/>'
     };
     function icon(g) {
       return '<svg class="m-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (ICONS[g] || '<circle cx="12" cy="12" r="7"/>') + '</svg>';
     }
 
     function card(m) {
-      var b = byId(m.best);
-      var seen = {}; seen[b.id] = 1;
-      var also = (m.also || []).map(byId).filter(function (c) { if (!c || seen[c.id]) return false; seen[c.id] = 1; return true; });
+      var b = m.best ? byId(m.best) : null;
+      var also = [];
+      if (b) {
+        var seen = {}; seen[b.id] = 1;
+        also = (m.also || []).map(byId).filter(function (c) { if (!c || seen[c.id]) return false; seen[c.id] = 1; return true; });
+      }
       return '<div class="m-card" id="m-card-' + esc(m.id) + '" role="region" aria-label="' + esc(m.name) + '">' +
         '<h5 class="m-name">' + esc(m.name) + '</h5>' +
         '<p class="m-what">' + esc(m.what) + '</p>' +
-        '<p class="m-proof"><b>From the study:</b>' + esc(m.proof) + '</p>' +
-        '<a class="m-see" href="' + link(b) + '">See it in: ' + esc(b.title) + ' \u2192</a>' +
-        (also.length ? '<p class="m-also"><span>Also in:</span>' + also.map(function (c) { return '<a href="' + link(c) + '">' + esc(c.title) + '</a>'; }).join(', ') + '</p>' : '') +
+        (b && m.proof ? '<p class="m-proof"><b>From the study:</b>' + esc(m.proof) + '</p>' : '') +
+        (b ? '<a class="m-see" href="' + link(b) + '">See it in: ' + esc(b.title) + ' \u2192</a>' : '') +
+        (also.length ? '<div class="m-also"><span>Also in:</span>' + also.map(function (c) { return '<a href="' + link(c) + '">' + esc(c.title) + '</a>'; }).join('') + '</div>' : '') +
         '<button type="button" class="m-back">Put it back</button>' +
         '</div>';
     }
     function tool(m) {
       return '<li><button type="button" class="m-tool" data-m="' + esc(m.id) + '" aria-expanded="false" aria-controls="m-slot-' + esc(m.group) + '">' +
-        icon(m.group) + '<span class="m-tname">' + esc(m.name) + '</span></button></li>';
+        icon(m.group) + '<span class="m-tname">' + esc(m.name) + '</span>' +
+        (m.best ? '<span class="m-dot" aria-hidden="true"></span><span class="m-sr">, has a case study</span>' : '') + '</button></li>';
     }
     function trays() {
       var n = 0;
@@ -82,7 +89,7 @@ TOPO.gimmicks.methods = {
     el.innerHTML = '<div class="m-wrap is-in"><p class="m-kick">Stop 04 \u00B7 Field guide</p>' +
       '<h3 class="m-lead">Browse by method<span class="dot">.</span></h3>' +
       '<figure class="m-chest">' + BOX +
-      '<figcaption class="m-p">Each method links to the study that shows it best.</figcaption></figure>' +
+      '<figcaption class="m-p">The methods I use. A dot means there\'s a case study to go with it.</figcaption></figure>' +
       '<div class="m-trays">' + trays() + '</div></div>';
     var traysEl = el.querySelector('.m-trays');
 
