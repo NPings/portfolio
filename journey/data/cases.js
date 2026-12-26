@@ -661,12 +661,6 @@ TOPO.cases = [
         ]
       },
       {
-        "heading": "Reflection",
-        "learned": "",
-        "differently": "",
-        "note": "This was a small test, and I don't have a real \"what I'd do differently\" for it. I'd rather say that than make one up."
-      },
-      {
         "heading": "Appendix: methods and supporting detail",
         "appendix": true,
         "parts": [
