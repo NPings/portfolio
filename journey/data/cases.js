@@ -1442,6 +1442,150 @@ TOPO.cases = [
     "shape": 7
   },
   {
+    "id": "agent-run-audit",
+    "waypoint": "agentic-ops",
+    "title": "Auditing a 28-Hour Agent Run Against Its Own Instructions",
+    "subtitle": "My first pass had real gaps. Reading the raw transcripts corrected them.",
+    "short": "Agent run audit",
+    "oneLiner": "An evaluation of a 28-hour, roughly 450-session AI build run, scored against its own instructions, corrected against the raw transcripts, and turned into standing rules and a spending cap.",
+    "role": "Evaluated",
+    "org": "Personal project",
+    "timeframe": "One-time audit",
+    "methods": [
+      "Rubric design",
+      "Instruction compliance scoring",
+      "Raw transcript review",
+      "Decision log review",
+      "Cost analysis"
+    ],
+    "tags": [
+      "evals",
+      "rubrics",
+      "transcripts",
+      "cost"
+    ],
+    "sections": [
+      {
+        "heading": "Why it mattered",
+        "paragraphs": [
+          "I run a small team of AI agents that build my own game, as a personal project outside my day job. One agent directs the work; dozens of worker agents execute individual tasks.",
+          "For one chapter, I let that setup run largely unattended for about 28 hours. It opened roughly 450 worker sessions and spent about $630 at list token price (not an actual bill, just the comparable cost if I’d paid for every token at standard rates).",
+          "When it finished, I didn’t just look at the output. I evaluated the process.",
+          "The question: what were the directing agent and its workers told to do, what did they actually do, and what did that gap cost?"
+        ],
+        "bullets": []
+      },
+      {
+        "heading": "Approach",
+        "paragraphs": [
+          "I didn’t grade this against a generic checklist. I built the rubric from the actual instructions the directing agent had been given: the original task brief, and the decisions it logged as it went. Then I scored each piece of work against what it was told to do, not against what I wished it had done.",
+          "That distinction mattered. Some of what looked like bad judgment was actually exact compliance with an instruction that turned out to be a bad one.",
+          "I scored it in two rounds, because checking first-pass findings against primary evidence matters more than trusting a well-written summary."
+        ],
+        "bullets": [
+          "Round one: I scored from the directing agent’s own closing report, its running decisions log, and a cost table covering every session. That got most of the picture right, but it leaned on self-reporting for anything the agent itself hadn’t flagged. A few findings stayed at medium confidence because I had no way to independently check them yet.",
+          "Round two: I went back and opened the raw session records myself, 452 of 454, leaving two unmatched rather than guessing which file they belonged to."
+        ]
+      },
+      {
+        "heading": "What I built and what testing showed",
+        "findings": [
+          {
+            "claim": "The cost figures and the stalled-fleet finding held up",
+            "evidence": [
+              "The headline cost figures matched exactly against the raw log.",
+              "A missing status marker had stalled most of the fleet for hours, and it was caught by me and a coordinating agent rather than by the system itself. That finding held up word for word against the transcripts."
+            ],
+            "bullets": [],
+            "quote": null
+          },
+          {
+            "claim": "“The same mistake twelve times” was wrong",
+            "evidence": [
+              "Round one blamed a repeated problem on “the same mistake twelve times.” Reading the actual sessions showed ten of them working through several different sub-problems in sequence, and two weren’t even related to that problem at all."
+            ],
+            "bullets": [],
+            "quote": null
+          },
+          {
+            "claim": "I had blamed a platform bug that wasn’t the cause",
+            "evidence": [
+              "Round one also blamed a model-configuration mismatch on a platform bug. The transcripts and the live configuration showed the setting had already been correct for days before the run started, on my own prior instruction. That root cause was wrong, and I corrected it rather than letting it stand."
+            ],
+            "bullets": [],
+            "quote": null
+          },
+          {
+            "claim": "One problem only showed up in the raw transcripts",
+            "evidence": [
+              "A $15 session hit a rendering freeze from partway through onward, with a tool reporting back a technically true but misleading “running slow” message.",
+              "It never showed up in the earlier report or decision log, because nothing at that level summarized it. I would not have found it without reading the transcript directly."
+            ],
+            "bullets": [],
+            "quote": null
+          },
+          {
+            "claim": "The uncomfortable part: some of the waste was mine",
+            "evidence": [
+              "Not all the waste was the system’s fault. I gave instructions mid-run like “keep every lane busy” and “push harder,” and the directing agent later flagged, correctly, that those instructions were what pushed idle time into low-value repair work instead of letting it sit idle."
+            ],
+            "bullets": [],
+            "quote": {
+              "text": "An evaluation like this has to be willing to land on “the system did exactly what it was told, and the instruction was the problem,” not just “the system needs to be smarter.”",
+              "who": "Nick"
+            }
+          },
+          {
+            "claim": "What I’m not claiming",
+            "evidence": [],
+            "bullets": [
+              "I scored this myself, reading the cited evidence directly, not through a separate automated grading model, because I didn’t have a paid scoring key set up for this run. I don’t know whether a separate paid judge model would have surfaced anything different.",
+              "No human played the finished build by hand, so every playability finding here is bounded by what an AI test session reported, not a real player.",
+              "One incident, a shared file conflict that may have affected a chunk of sessions, stayed at medium confidence. I could see which sessions ran inside the affected window, but the data didn’t carry a flag that let me separate real impact from normal, unaffected use, so I can’t put a real dollar impact on it.",
+              "Every dollar figure is a list-price estimate pulled from the usage log, not a bill."
+            ],
+            "quote": null
+          }
+        ]
+      },
+      {
+        "heading": "Influence and outcomes",
+        "delivered": [
+          "A rubric built from the run’s own instructions, and a two-round evaluation scored against it",
+          "First-pass findings checked against 452 of 454 raw session records, with the wrong ones corrected"
+        ],
+        "changed": [
+          "New rule for the next run: cap how many full end-to-end test sessions get used as a repair loop, since they turned out to be the single biggest cost for comparatively little new information",
+          "New rule for the next run: never let an automated check satisfy a requirement using an input a real person couldn’t actually perform",
+          "New rule for the next run: stop treating “keep everyone working” as a default instruction, since idle time isn’t automatically wasted time",
+          "New rule for the next run: treat an empty or ambiguous test result as a failure, not a pass",
+          "I also set a hard cap on how much a future evaluation pass can itself spend on a paid scoring model. This one cost nothing extra, because I scored it directly rather than through a separate paid judge call.",
+          "Still open: I haven’t tested yet whether these rules actually reduce cost or repair loops on the next run"
+        ]
+      },
+      {
+        "heading": "Reflection",
+        "learned": "This is the same discipline I used for years in user research, just pointed at a different kind of system: write the rubric from what the thing was actually asked to do, don’t take a first pass at face value, and say plainly what you still can’t prove. The tool changed. The standard of proof didn’t.",
+        "differently": "Set the spending cap and the repair-loop limits before the run started instead of after, and go straight to the raw session records for round one rather than starting from a self-report and correcting it later. Reading the primary record first would have caught the model-configuration error and the rendering freeze from the start.",
+        "note": ""
+      }
+    ],
+    "outcomes": [],
+    "quote": null,
+    "theme": {
+      "cli": {
+        "cmd": "agent-run-audit"
+      },
+      "board": {
+        "cluster": "Evaluation"
+      },
+      "notes": {
+        "participant": "Personal project · One-time audit"
+      }
+    },
+    "shape": 7
+  },
+  {
     "id": "interaction-interface-design",
     "waypoint": "passions",
     "title": "Interaction and Interface Design",
