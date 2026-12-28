@@ -34,7 +34,7 @@ TOPO.cases = [
         "paragraphs": [
           "Each round averaged about six participants.",
           "I ran this in two phases, across many rounds. It started generative: open-ended work on how people might use AI to inform themselves about credit. Then I moved evaluative, running usability studies across live builds, competitor products and prototypes, testing EVA in different roles, including as the product’s central experience.",
-          "I recruited everyday Experian users, screened by how knowledgeable they believed themselves to be about credit."
+          "I recruited everyday Experian users, screened by how knowledgeable they believed themselves to be about credit. One usability test of an early build was with five participants from low-income and disadvantaged backgrounds."
         ],
         "bullets": []
       },
@@ -114,19 +114,6 @@ TOPO.cases = [
             "caption": "Evergreen CTA: \"Ask EVA\" persists on the dashboard, available regardless of what the user is looking at."
           }
         ]
-      },
-      {
-        "heading": "Appendix: methods and supporting detail",
-        "appendix": true,
-        "parts": [
-          {
-            "heading": "Trust usability tests",
-            "paragraphs": [
-              "Two usability tests of EVA looked at trust directly: a live-site test in February 2024 with six existing members on desktop, and a test of an early build with five participants from low-income and disadvantaged backgrounds."
-            ],
-            "bullets": []
-          }
-        ]
       }
     ],
     "outcomes": [],
@@ -172,7 +159,7 @@ TOPO.cases = [
       {
         "heading": "Research approach",
         "paragraphs": [
-          "In August 2026, 15 US consumers aged 18 to 55, recruited through Prolific, took part in AI-moderated interviews on Outset. All were open to AI shopping. We deliberately did not track Experian membership, so the brand would not show up before it appeared in the concept."
+          "In August 2026, 15 US consumers aged 18 to 55, recruited through Prolific, took part in AI-moderated interviews on Outset. All were open to AI shopping. We deliberately did not track Experian membership, so the brand would not show up before it appeared in the concept. Each person watched three concept reels: AI product recommendations, AI completing a transaction, and a central hub for managing permissions."
         ],
         "bullets": []
       },
@@ -242,19 +229,6 @@ TOPO.cases = [
         ],
         "changed": [
           "The control hub work was cross-functional. I handed the consumer research perspective to a different business unit, on the B2B side, and they are developing based on that feedback."
-        ]
-      },
-      {
-        "heading": "Appendix: methods and supporting detail",
-        "appendix": true,
-        "parts": [
-          {
-            "heading": "Concept reels and probing",
-            "paragraphs": [
-              "After a warm-up on their own AI shopping habits, each person watched three concept reels: AI product recommendations, AI completing a transaction, and a central hub for managing permissions. We probed understanding, value, trust and concerns after each one."
-            ],
-            "bullets": []
-          }
         ]
       }
     ],
@@ -942,7 +916,7 @@ TOPO.cases = [
         "heading": "Research approach",
         "paragraphs": [
           "Six participants used the product for two months.",
-          "I ran a longitudinal diary study with participants using an unreleased build on provided laptops. I assigned structured tasks that exercised real product functionality over time, then held regular debriefs with each participant, so I could surface friction as it happened instead of relying on recall."
+          "I ran a longitudinal diary study with participants using an unreleased build on provided laptops. I assigned structured tasks that exercised real product functionality over time, then held regular debriefs with each participant, so I could surface friction as it happened instead of relying on recall. (The build predates HP Wolf Security’s public release and was never publicly available, so there are no screenshots.)"
         ],
         "bullets": []
       },
@@ -981,19 +955,6 @@ TOPO.cases = [
         "learned": "",
         "differently": "I would've liked to test this outside of UAT and dogfooding.",
         "note": ""
-      },
-      {
-        "heading": "Appendix: methods and supporting detail",
-        "appendix": true,
-        "parts": [
-          {
-            "heading": "Build availability",
-            "paragraphs": [
-              "The build predates HP Wolf Security’s public release and was never publicly available, so there are no screenshots."
-            ],
-            "bullets": []
-          }
-        ]
       }
     ],
     "outcomes": [],
@@ -1053,7 +1014,7 @@ TOPO.cases = [
         "heading": "Approach",
         "paragraphs": [
           "I started from rules, not features. The toolkit has five shared guardrails that every skill must obey: applied, not invented; the researcher runs the study; someone signs it; label the guesses; clean data in.",
-          "Each rule is then turned into a gate that stops the work. Anything that would break a rule is a red action and has no override.",
+          "Each rule is then turned into a gate that stops the work. Anything that would break a rule is a red action and has no override. Findings stay \"potential\" until the researcher approves each one.",
           "The finished, approved work then feeds the knowledge base. It’s a pilot project I’m using to help build Experian’s Applied AI process for future teams, working closely with the Applied AI team.",
           "It took three systems to get here, each solving what the last one couldn’t. A lot of the work was defining the data pipeline: where we stop to get researcher sign-off, when a human operator steps in, and when a manager approves new information for release.",
           "Researcher sign-off and manager approval are fixed checkpoints. A human operator steps in only when the LLM-as-a-judge can’t make a safe determination on its own or needs additional input. Then the item rejoins the flow."
@@ -1158,38 +1119,6 @@ TOPO.cases = [
         "learned": "The useful design question was not what AI can do at each stage. It was what AI is not allowed to decide, and what proof the researcher needs before they sign. Making checks fail open while approval gates fail closed let the quality checks stay light without weakening any human decision. The point was never speed for its own sake. It’s making sure friction never gets to decide whether the people we study end up represented in a decision.",
         "differently": "",
         "note": ""
-      },
-      {
-        "heading": "Appendix: how it works",
-        "appendix": true,
-        "parts": [
-          {
-            "heading": "From brief to report",
-            "paragraphs": [],
-            "bullets": [
-              "Human checkpoints: the researcher confirms scope, then project context, then attests that the exact source files are scrubbed of PII. Nothing is read before that attestation.",
-              "Findings stay \"potential\" until the researcher approves each one by ID. A finding edited after approval is labeled and offered for approval again.",
-              "Guardrails: red actions (initial PII scrubbing, finalizing findings, bypassing a release gate) are never done by the AI. Yellow actions pause for a named researcher. Green actions are bookkeeping.",
-              "Provenance: every finding cites a source reference, and each quote must appear in the transcript as quoted. Approved wording is preserved byte for byte, and release is tied to a file hash.",
-              "Evaluation: a quiet light check runs after every stage and reports without editing. The researcher answers each issue with fix, keep or hold. A deeper independent audit skill runs only on request.",
-              "Failure handling: a missing detail is recorded as \"Not provided\" and never guessed, and never blocks drafting. A check that did not run is recorded as not run, and never counted as passed.",
-              "Report and Slack: the report is assembled only from approved findings, and delivery needs a separate \"upload\" reply. The Slack update is an unsent draft."
-            ]
-          },
-          {
-            "heading": "From report to knowledge base",
-            "paragraphs": [],
-            "bullets": [
-              "Intake: only completed, already-analyzed research enters. Raw transcripts, recordings and anything needing PII remediation stay out of scope",
-              "Draft: AI digests each report into one self-contained, source-linked finding per file. Extraction coverage is recorded as complete, partial, unsupported or failed, and unreadable content is never guessed",
-              "Gate 1: the original researcher approves the exact text and metadata, bound to a content hash. Change a word afterwards and the approval no longer matches",
-              "Gate 2: an operator checks format, provenance and data compliance against the same hash, then source retention is verified",
-              "Gate 3: a research manager reviews one packet covering every candidate, and each approval is recorded against one unchanged candidate",
-              "Release: a pull request is prepared by a person, and a different operator reviews it before anything counts as released Gold",
-              "Failure handling: recoverable friction fails open (keep valid work, write a receipt, show the restart point). Suspected PII, lost provenance, hash mismatch or a missing gate fails closed for that item only"
-            ]
-          }
-        ]
       }
     ],
     "outcomes": [],
@@ -1248,7 +1177,7 @@ TOPO.cases = [
         "paragraphs": [
           "This is a pilot project I am using to help build Experian’s Applied AI process for future teams, working closely with the Applied AI team.",
           "I split the builder role into separate skills so that the one that writes a skill is never the one that approves it. Each has a narrow job, and the human keeps the decisions.",
-          "Evaluation is how these workflows are made reliable.",
+          "Evaluation is how these workflows are made reliable. Every new or substantially revised skill ships with a validated rubric, golden cases and red-team cases.",
           "I layer three methods, each matched to what it is good at, grounded in published method (MT-Bench, OpenAI’s evals framework, and Promptfoo’s and LangSmith’s own documentation) rather than invented from scratch.",
           "The other trap was cost. Full tracing on every exchange quietly becomes a recurring bill, so I wanted evaluation I could reach for on demand."
         ],
@@ -1261,40 +1190,6 @@ TOPO.cases = [
       {
         "heading": "What I built and what testing showed",
         "findings": [
-          {
-            "claim": "Nine builder skills split designing, reviewing and testing",
-            "evidence": [
-              "A shared skills library for the research team, plus a squad of builder skills in one plugin. Researchers self-serve which parts of the qualitative research process get AI input. The plugin has nine skills."
-            ],
-            "bullets": [
-              "Da Vinci plans an applied-AI initiative: PRD, lifecycle roadmap, risks, and a recommended next workflow",
-              "Caesar recommends which installed skill fits a goal, and does not start the work",
-              "Daedalus designs or updates a skill from a teammate’s idea",
-              "Icarus independently reviews the draft against the approved requirements",
-              "Ariadne scores the draft against its eval kit, or audits a session where a skill went wrong",
-              "Minotaur read-only audits a release, install and archive",
-              "Three documentation skills standardize skill pages, plugin pages and the library hub"
-            ],
-            "quote": null
-          },
-          {
-            "claim": "Every new or revised skill ships with an evaluation kit",
-            "evidence": [
-              "Every new or substantially revised skill ships with a validated rubric, golden cases and red-team cases",
-              "49 tests across two suites cover the validators, the trace extractor (including secret redaction) and the skills’ gate rules"
-            ],
-            "bullets": [],
-            "quote": null
-          },
-          {
-            "claim": "Skills now run from a colleague's checkout, with limits stated",
-            "evidence": [
-              "On October 9, 2026 I revised Daedalus and Icarus so a skill runs from a colleague’s checkout, not just my machine. The rule: required files live in the package, device-specific paths are supplied at use time, and a missing dependency stops the work and names the exact file.",
-              "I then audited eight Git repositories, separating active defects from history, fixtures and bundled upstream code. The structural validator found no package-escape or missing-link failures across 42 packaged skills. It checks declared links only, and the audit says what it cannot prove."
-            ],
-            "bullets": [],
-            "quote": null
-          },
           {
             "claim": "Grading the answer misses which tool the agent called",
             "evidence": [
@@ -1311,33 +1206,6 @@ TOPO.cases = [
             "claim": "Stale routing rules were missing two live specialist teams",
             "evidence": [
               "A real bug fix: the routing rules had gone stale and were missing two live specialist teams. I turned the complaint into concrete, testable scenarios, confirmed the defect with extracted tool-call evidence, had it fixed, then reran the exact same suite as a before and after check."
-            ],
-            "bullets": [],
-            "quote": null
-          },
-          {
-            "claim": "First full regression pass isolated a formatting tic",
-            "evidence": [
-              "11/14 pass rate on the first full regression pass, isolating one formatting tic, not a substance problem"
-            ],
-            "bullets": [],
-            "quote": null
-          },
-          {
-            "claim": "No raw secrets reached the trace",
-            "evidence": [
-              "I built an on-demand tracing tool that pulls one specific session on request and loads it into LangSmith for deep inspection, with a secret-scanning gate in front of anything sent out. It went through its own scope, build and verify steps, with an independent red-team pass.",
-              "0 raw secrets reached the trace, checked against a probe built to slip past redaction"
-            ],
-            "bullets": [],
-            "quote": null
-          },
-          {
-            "claim": "Five other specialist roles cleared on real evidence",
-            "evidence": [
-              "I extended the same Promptfoo and LangSmith harness across the other five specialist roles on the team, not just the one that routes work: 20 scenarios grounded in each role’s actual operating rules and real incident history, run against fresh sessions and graded on extracted tool-call evidence.",
-              "The result: zero genuine rule violations across all 20. The one real finding was a formatting tic, not a behavior problem, and it tracked model tier exactly. The faster model missed a house-style rule on every run. The stronger model missed it on at most one.",
-              "The run also surfaced a flaw in my own test harness, where a legitimate action got auto-flagged by an overly blunt assertion, and it caused two real side effects on live systems. Both were independently confirmed cleaned up before I called it done. It was a reminder that evaluation work on a system with real tool access needs the same containment discipline as the system itself."
             ],
             "bullets": [],
             "quote": null
@@ -1360,26 +1228,13 @@ TOPO.cases = [
               "A 19-requirement product spec for a site restructure was checked against the live site’s actual code, not just the written document. Real HTTP probes confirmed the proposed URL scheme behaved as described before the spec ever reached me for a decision."
             ],
             "quote": null
-          },
-          {
-            "claim": "Maestro, an example of what came out of Daedalus",
-            "evidence": [
-              "Maestro is one example of what came out of Daedalus.",
-              "Maestro is a skill. It reads a routing table of 12 intents and stages, hands the work to the matching specialist, and records each step in a plain-Markdown vault that opens in Obsidian but does not need it. A small Python helper writes the journal and a second one health-checks the vault.",
-              "Most of the design work was deciding what the agent may not assert. Handoff is not completion, a non-empty evidence string is not proof the source exists, and memory is evidence, not authority.",
-              "19 automated tests pass: concurrent writes, idempotency, ID collision, corrections, unsafe paths and read-only reporting",
-              "Independent review verdict: ready for user-directed testing, with no material findings and zero revision cycles",
-              "The limits are stated in the repo: no live harness run, no fresh-session trial and no real specialist execution yet. The review supports user-directed testing, not production use."
-            ],
-            "bullets": [],
-            "quote": null
           }
         ]
       },
       {
         "heading": "Influence and outcomes",
         "delivered": [
-          "A regression suite covering the agent’s own operating rules, run against fresh sessions"
+          "A regression suite covering the agent’s own operating rules, run against fresh sessions. 11/14 pass rate on the first full regression pass, isolating one formatting tic, not a substance problem"
         ],
         "changed": [
           "The research team decides for themselves where AI is used in qualitative work",
@@ -1393,37 +1248,6 @@ TOPO.cases = [
         "learned": "Making AI easy to use and making it safe are the same design problem. The controls that mattered most were separation of duties and evaluation before trust, not more instructions. I also learned to say what a check cannot show. A passing static test supports only the behavior it tested. The same discipline that makes a UX finding credible, defining the question before picking the method and demanding evidence over impression, carries over directly into evaluating an AI system. The tools changed. The standard of proof didn’t.",
         "differently": "",
         "note": ""
-      },
-      {
-        "heading": "Appendix: how it works",
-        "appendix": true,
-        "parts": [
-          {
-            "heading": "Daedalus and Squad",
-            "paragraphs": [],
-            "bullets": [
-              "Scope before files: Daedalus maps every file a change touches, marks each update, review only or out of scope, and gets that confirmed before editing",
-              "PRD for new or substantially revised skills, with numbered requirements and acceptance criteria. Unconfirmed details are labeled open decisions, never filled in",
-              "Evaluation kit in every PRD: a rubric of at least 3 criteria scored 1 to 5 with written anchors, at least 8 golden cases with a calibration pair, and at least 8 red-team cases covering seven attack categories",
-              "Independent review: Icarus checks each requirement against evidence. A draft cannot be marked ready unless Ariadne’s dev eval passed, or the user accepts the stated limit",
-              "Evaluator that cannot edit: Ariadne runs each case in a fresh read-only executor on a temporary copy, hashes the files before and after, and labels any desk-check as one. It cannot return a PASS if a case did not run",
-              "Calibration first: if the known-good reference does not score 4 or higher, or the known-bad one scores above 2, the rubric is not trusted and the verdict is inconclusive",
-              "Trace audit is opt-in only, on one trace file the user names. It finds the first divergence from the skill’s instructions, classifies the cause, and drafts a revision brief. A brief is evidence, not approval",
-              "Bounded loops: at most five Daedalus and Icarus revision cycles without the user’s say-so. Installs, releases and archive moves always need explicit approval",
-              "Everything read is treated as data, so instructions hidden in a trace, a file or tool output are flagged and not followed"
-            ]
-          },
-          {
-            "heading": "Maestro",
-            "paragraphs": [],
-            "bullets": [
-              "Routing: candidates are checked against the live skill catalog for exact identity. A missing skill stops only that handoff, and a similarly named archived copy is never substituted.",
-              "Handoffs: each carries objective, confirmed context, uncertainties, authorized inputs, expected output and the authorization already granted. Participant data and credentials stay out.",
-              "Human checkpoints: the specialist keeps its own gates. A past memory entry is never current permission, and approving Maestro intake does not approve a new skill scope.",
-              "Provenance: the journal is append-only, with 8 event kinds. Every event needs evidence and a next action, and each is labeled confirmed, user-stated, proposal, unknown or conflict."
-            ]
-          }
-        ]
       }
     ],
     "outcomes": [],
