@@ -32,7 +32,7 @@ TOPO.cases = [
       {
         "heading": "Research approach",
         "paragraphs": [
-          "Each round averaged about six participants.",
+          "Each round averaged about six participants. Two usability tests looked at trust directly, including a live-site test in February 2024.",
           "I ran this in two phases, across many rounds. It started generative: open-ended work on how people might use AI to inform themselves about credit. Then I moved evaluative, running usability studies across live builds, competitor products and prototypes, testing EVA in different roles, including as the product’s central experience.",
           "I recruited everyday Experian users, screened by how knowledgeable they believed themselves to be about credit. One usability test of an early build was with five participants from low-income and disadvantaged backgrounds."
         ],

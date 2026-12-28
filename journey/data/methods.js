@@ -89,7 +89,7 @@ TOPO.methods = [
     best: "research-automation-coordinator", also: [] },
   { id: "model-trust-standards", group: "ai-evaluation", name: "Model trust standards",
     what: "Written rules for where a model is trusted and where a person decides.",
-    proof: "Red actions are never done by the AI, yellow actions pause for a named researcher, green actions are bookkeeping.",
+    proof: "Anything that would break a rule is a red action and has no override.",
     best: "research-automation-coordinator", also: [] },
   { id: "evaluating-ai-with-users", group: "ai-evaluation", name: "Evaluating AI with users",
     what: "Testing a generative AI assistant with real people across live builds, competitors, and prototypes.",
