@@ -216,7 +216,7 @@ TOPO.cases = [
             "claim": "People welcomed AI advice but rarely AI spending",
             "evidence": [
               "In the interviews, all 15 were open to AI recommending products. Only 3 were open to AI completing a purchase. People were comfortable while AI searched and compared, because they still made the final call. Once it could reach their payment details and place an order, they worried about unwanted purchases, costly mistakes and who would fix them.",
-              "The survey showed the same drop at scale. 54% were comfortable with AI comparing products and recommending one. That fell to 39% for completing a purchase they had reviewed and approved, and 35% for buying on its own within limits they had set."
+              "The survey showed the same drop at scale. Most people were comfortable with AI comparing products and recommending one. That share fell by double digits for completing a purchase they had reviewed and approved, and fell further still for buying on its own within limits they had set."
             ],
             "bullets": [],
             "quote": null
@@ -271,7 +271,7 @@ TOPO.cases = [
             "claim": "People wanted a clear way to undo a mistake",
             "evidence": [
               "People did not expect safeguards to catch everything. They wanted fast cancellation, simple returns and refunds, and a human to talk to when something went wrong. They did not agree on who should be liable: the AI provider, the merchant, Experian or the person who gave permission.",
-              "In the survey, 34% said mistakes that are hard to correct, cancel or return would make them less likely to use an AI shopping assistant."
+              "In the survey, about a third said mistakes that are hard to correct, cancel or return would make them less likely to use an AI shopping assistant."
             ],
             "bullets": [],
             "quote": null
