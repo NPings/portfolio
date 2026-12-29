@@ -140,6 +140,14 @@ html.sheet-lock,html.sheet-lock body{overflow:hidden}
 .wp.is-camp .wp-mark::after{content:"base camp";position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:5px;font:400 8px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;display:none}
 .wp.is-camp.is-visited .wp-mark{background:var(--ink-soft);color:var(--card)}
 
+/* mid-width desktop: narrower cards and slightly smaller type so labels never collide (checked 761-1600 x 500-1000) */
+@media (min-width:761px) and (max-width:1100px){
+  .wp-card{max-width:160px}
+  .wp-title{font-size:17px}
+  .wp.is-camp .wp-title{font-size:16px}
+}
+@media (min-width:761px) and (max-width:900px){.wp-card{max-width:136px}}
+
 /* ---------- sheet frame ---------- */
 .sheet-root{position:fixed;inset:0;z-index:40}
 .scrim{position:absolute;inset:0;background:rgba(22,36,28,.55);opacity:0;transition:opacity .35s ease}

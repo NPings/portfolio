@@ -78,3 +78,28 @@
 .g-terminal .c-fig{margin:12px 0;max-width:420px}
 .g-terminal .c-fig img{display:block;max-width:100%;height:auto;border:1px solid rgba(207,226,166,.35)}
 .g-terminal .c-fig figcaption{margin-top:6px;font-size:13px;line-height:1.5;color:var(--t-moss)}
+
+/* step diagram (TOPO.sequenceHTML): vertical stepper, rail drawn as a background on each part */
+.g-terminal .sq{--sq-line:var(--t-moss);margin:14px 0;padding:16px 14px 8px;min-width:0;border:1px solid rgba(207,226,166,.35);line-height:1.5;overflow-wrap:break-word;word-wrap:break-word}
+.g-terminal .sq-title{margin:0 0 14px;font-size:15px;font-weight:500;color:var(--t-card)}
+.g-terminal .sq-list{list-style:none;margin:0;padding:0}
+.g-terminal .c-sec .sq-step{margin:0;padding:0}
+.g-terminal .sq-group,.g-terminal .sq-row,.g-terminal .sq-next{position:relative;min-width:0;padding-left:44px;background:linear-gradient(var(--sq-line),var(--sq-line)) 13px 0/2px 100% no-repeat}
+.g-terminal .sq-group{padding-top:20px;padding-bottom:4px;font-size:13px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--t-leaf);
+  background:linear-gradient(var(--sq-line),var(--sq-line)) 13px 0/2px 100% no-repeat,linear-gradient(rgba(207,226,166,.35),rgba(207,226,166,.35)) 44px 0/calc(100% - 44px) 1px no-repeat}
+.g-terminal .sq-step.is-first .sq-group{padding-top:0;background:none}
+.g-terminal .sq-row{padding-top:6px;padding-bottom:14px}
+.g-terminal .sq-step.is-first .sq-row{background-position:13px 20px;background-size:2px calc(100% - 20px)}
+.g-terminal .sq-step.is-last .sq-row{background-size:2px 20px}
+.g-terminal .sq-step.is-first.is-last .sq-row{background:none}
+.g-terminal .sq-node{position:absolute;left:0;top:6px;z-index:1;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--t-leaf);color:var(--t-ink);font-size:13px;font-weight:500;line-height:1}
+.g-terminal .sq-body{display:block;min-width:0;padding-top:2px}
+.g-terminal .sq-phase,.g-terminal .sq-name,.g-terminal .sq-meta,.g-terminal .sq-detail{display:block}
+.g-terminal .sq-phase{margin-bottom:2px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--t-moss)}
+.g-terminal .sq-name{font-size:16px;font-weight:500;line-height:1.35;color:var(--t-card)}
+.g-terminal .sq-meta{margin-top:2px;font-size:13px;color:var(--t-moss)}
+.g-terminal .sq-detail{margin-top:5px;font-size:15px;line-height:1.6;color:rgba(248,250,244,.82)}
+.g-terminal .sq-next{padding-bottom:14px}
+.g-terminal .sq-arrow{position:absolute;left:3px;top:6px;z-index:1;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--t-ink);border:1px solid var(--t-leaf);color:var(--t-leaf);font-size:13px;line-height:1}
+.g-terminal .sq-next-text{display:block;padding:7px 12px;border:1px dashed var(--t-moss);background:rgba(207,226,166,.08);color:var(--t-leaf);font-size:14px;line-height:1.5}
+@media (max-width:520px){.g-terminal .sq{padding:14px 10px 6px}}

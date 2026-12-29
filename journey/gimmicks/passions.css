@@ -27,8 +27,7 @@
 /* shared type */
 .g-passions .passion{position:relative;overflow:clip;isolation:isolate}
 .g-passions .p-fore{padding:24px 28px;background-color:rgba(22,36,28,.97);border:1px solid rgba(200,211,190,.25)}
-.g-passions .p-kick,.g-passions .g-kick,.g-passions .t-kick{display:block;margin-bottom:6px;font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--leaf)}
-.g-passions .g-kick{color:#F2A994}
+.g-passions .p-kick,.g-passions .t-kick{display:block;margin-bottom:6px;font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--leaf)}
 .g-passions .p-title{font-family:"Fraunces",Georgia,serif;font-weight:600;font-variation-settings:"opsz" 144;font-size:clamp(34px,10cqw,80px);line-height:1;margin:0;color:var(--card);overflow-wrap:anywhere}
 .g-passions .p-title:focus,.g-passions .pg-title:focus{outline:none}
 .g-passions .p-copy{font-family:"EB Garamond",Garamond,Georgia,serif;font-size:19px;line-height:1.5;margin:.7em 0 0;color:var(--card);max-width:62ch}
@@ -37,20 +36,7 @@
 /* game design */
 .g-passions .p-game{padding-top:var(--pad)}
 .g-passions .p-wide{display:flex;flex-direction:column;align-items:center;gap:24px;padding:var(--pad);max-width:46rem;margin:0 auto}
-.g-passions .p-game .p-fore{width:100%}
-.g-passions .g-demo{margin:0;padding:14px;width:min(100%,400px);background-color:rgba(22,36,28,.97);border:1px solid rgba(var(--glow-ember),.8);box-shadow:0 0 28px rgba(var(--glow-ember),.22)}
-.g-passions .g-cap{font-family:"EB Garamond",Garamond,Georgia,serif;font-size:17px;line-height:1.45;color:var(--card);margin:0;text-wrap:pretty}
-.g-passions .g-meta{display:block;margin-top:8px;font-family:"IBM Plex Mono",monospace;font-size:12px;line-height:1.45;color:var(--rule)}
-.g-passions .g-screen{position:relative;width:min(240px,100%);aspect-ratio:720/1562;margin:12px auto 0;background-color:#000;border:1px solid rgba(200,211,190,.25)}
-.g-passions .g-mine{display:block;width:100%;height:100%;object-fit:contain}
-.g-passions .g-tap{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;cursor:pointer;background:rgba(22,36,28,.35)}
-.g-passions .g-tap::after{content:"";position:absolute;left:50%;top:50%;margin:-22px 0 0 -14px;border-left:30px solid var(--card);border-top:22px solid transparent;border-bottom:22px solid transparent}
-@container (min-width:600px){
-  .g-passions .g-demo{display:grid;grid-template-columns:minmax(0,17rem) 240px;column-gap:28px;width:max-content;max-width:100%;align-items:stretch}
-  .g-passions .g-cap{display:flex;flex-direction:column;justify-content:center}
-  .g-passions .g-meta{margin-top:0;padding-top:12px}
-  .g-passions .g-screen{margin:0}
-}
+.g-passions .p-game .p-fore,.g-passions .p-show{width:100%}
 .g-passions .p-games{background-color:var(--paper);color:var(--ink);padding:clamp(32px,6cqw,64px) var(--pad);border-top:1px solid rgba(200,211,190,.25)}
 .g-passions .pg-inner{max-width:62rem;margin:0 auto}
 .g-passions .pg-title{margin:0;font-family:"Fraunces",Georgia,serif;font-weight:600;font-variation-settings:"opsz" 144;font-size:clamp(26px,5cqw,44px);line-height:1.1;color:var(--ink)}
@@ -91,6 +77,12 @@
 .g-passions .h-name{margin:0;font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:21px;line-height:1.15;color:var(--card)}
 .g-passions .h-tag{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--leaf)}
 .g-passions .h-text{margin:8px 0 0;font-family:"EB Garamond",Garamond,Georgia,serif;font-size:17px;line-height:1.45;color:var(--card)}
+
+/* game showcase: same card family as .h-proj, with a fixed-ratio picture frame on top */
+.g-passions .h-shot{display:block;aspect-ratio:4/3;margin:0 0 12px;overflow:hidden;background-color:#162a20;border:1px solid rgba(200,211,190,.3)}
+.g-passions .h-shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.g-passions .h-shot.is-blank{display:grid;place-items:center;background-image:repeating-linear-gradient(135deg,rgba(200,211,190,.09) 0 1px,transparent 1px 12px)}
+.g-passions .h-initial{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:56px;line-height:1;color:rgba(207,226,166,.55)}
 
 /* roster diagram */
 .g-passions .r-card{container-type:inline-size;container-name:roster;padding:22px;background-color:var(--paper);color:var(--ink);border:1px solid var(--rule)}

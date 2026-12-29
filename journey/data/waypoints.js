@@ -20,8 +20,10 @@ TOPO.waypoints = [
     blurb: 'Say hello.', gimmick: 'contact' }
 ];
 /* Old URLs that must keep working (t_89472d41). The shell rewrites these before routing.
-   waypoint: old waypoint id -> new waypoint id. cases: old case id -> the case it was merged into. */
+   waypoint: old waypoint id -> new waypoint id. cases: old case id -> the case it was merged into.
+   removed: deleted case id -> the waypoint it lived on (GitHub issue #13, t_bd86cbbd). */
 TOPO.redirects = {
   waypoint: { 'standard-bear-games': 'passions' },
-  cases: { 'maestro': 'skill-kits', 'evaluating-my-agent': 'skill-kits', 'research-knowledge-base': 'research-automation-coordinator' }
+  cases: { 'maestro': 'skill-kits', 'evaluating-my-agent': 'skill-kits', 'research-knowledge-base': 'research-automation-coordinator' },
+  removed: { 'trust-thresholds': 'user-research' }
 };

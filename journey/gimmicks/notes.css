@@ -57,3 +57,29 @@
 @keyframes gn-blink{0%,100%{opacity:1;}50%{opacity:.25;}}
 @media (max-width:520px){.g-notes{font-size:16.5px;}.g-notes .n-log li{gap:10px;}.g-notes .note-t{width:2.8em;}}
 @media (prefers-reduced-motion:reduce){.g-notes .n-log li,.g-notes .rec-dot{animation:none;}}
+/* step diagram (TOPO.sequenceHTML): one full-width log row, vertical stepper, rail drawn as a background on each part */
+.g-notes .n-log .note-seq{display:block;padding:14px 0}
+.g-notes .note-seq .note-t{display:none}
+.g-notes .sq{--sq-line:var(--moss);margin:0;padding:16px 14px 8px;min-width:0;background:var(--paper);border:1px solid var(--rule);color:var(--ink);line-height:1.4;overflow-wrap:break-word;word-wrap:break-word}
+.g-notes .sq-title{margin:0 0 14px;font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:19px;line-height:1.2;color:var(--ink)}
+.g-notes .sq-list{list-style:none;margin:0;padding:0}
+.g-notes .n-log .sq-step{display:block;margin:0;padding:0;border:0;animation:none;color:var(--ink)}
+.g-notes .sq-group,.g-notes .sq-row,.g-notes .sq-next{position:relative;min-width:0;padding-left:44px;background:linear-gradient(var(--sq-line),var(--sq-line)) 13px 0/2px 100% no-repeat}
+.g-notes .sq-group{padding-top:20px;padding-bottom:4px;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--pine);
+  background:linear-gradient(var(--sq-line),var(--sq-line)) 13px 0/2px 100% no-repeat,linear-gradient(var(--rule),var(--rule)) 44px 0/calc(100% - 44px) 1px no-repeat}
+.g-notes .sq-step.is-first .sq-group{padding-top:0;background:none}
+.g-notes .sq-row{padding-top:6px;padding-bottom:14px}
+.g-notes .sq-step.is-first .sq-row{background-position:13px 20px;background-size:2px calc(100% - 20px)}
+.g-notes .sq-step.is-last .sq-row{background-size:2px 20px}
+.g-notes .sq-step.is-first.is-last .sq-row{background:none}
+.g-notes .sq-node{position:absolute;left:0;top:6px;z-index:1;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--pine);color:var(--card);font:500 13px/1 "IBM Plex Mono",monospace}
+.g-notes .sq-body{display:block;min-width:0;padding-top:2px}
+.g-notes .sq-phase,.g-notes .sq-name,.g-notes .sq-meta,.g-notes .sq-detail{display:block}
+.g-notes .sq-phase{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:2px}
+.g-notes .sq-name{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:18px;line-height:1.2;color:var(--ink)}
+.g-notes .sq-meta{margin-top:3px;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.02em;color:var(--ink-soft)}
+.g-notes .sq-detail{margin-top:5px;font-size:16px;line-height:1.45;color:var(--ink-soft)}
+.g-notes .sq-next{padding-bottom:14px}
+.g-notes .sq-arrow{position:absolute;left:3px;top:6px;z-index:1;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--leaf);border:1px solid var(--moss);color:var(--pine);font:600 13px/1 "IBM Plex Mono",monospace}
+.g-notes .sq-next-text{display:block;padding:8px 12px 8px 16px;background:var(--leaf);border-left:3px solid var(--pine);color:var(--pine);font-size:15.5px;line-height:1.4;font-style:italic}
+@media (max-width:520px){.g-notes .sq{padding:14px 10px 6px}.g-notes .sq-name{font-size:17px}}

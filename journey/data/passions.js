@@ -7,17 +7,19 @@ TOPO.passions = {
     kicker: 'Standard Bear Games',
     title: 'game design',
     paragraphs: [
-      'Standard Bear Games is my own studio. I direct a team of AI agents across four games: Rift Tactics, Coin Flick, Shuffle Shelf and Easel. I set the direction and answer the design questions, and the agents build. The bear in the logo is my own drawing.',
-      'I play every build on my own phone and write down what bothers me. Those notes turn into the next round of design decisions.'
+      'Standard Bear Games is my own studio. I direct a team of AI agents across the games I’m working on now: Shuffle Shelf, Coin Flick (working title) and Spear Maiden. I set the direction and answer the design questions, and the agents build. The bear in the logo is my own drawing.',
+      'I play the builds myself and write down what bothers me. Those notes turn into the next round of design decisions.'
     ],
-    clip: {
-      kicker: 'My own game, in progress',
-      text: 'Rift Tactics is a turn-based tactics game. What you’re watching is one real mission, start to finish.',
-      meta: 'Mission 02 · Seal the Anchor · won in 9 turns',
-      video: 'assets/passions/rift-tactics/mission.mp4',
-      poster: 'assets/passions/rift-tactics/poster.jpg',
-      label: 'Rift Tactics gameplay, silent'
-    },
+    showcase: [
+      { name: 'Shuffle Shelf', tag: 'Logic puzzle',
+        text: 'You own a small bookstore at closing time. Take the top book from the stack and shelve it by that shelf’s rules: one color, A to Z, short to tall. No ads, and a cat asleep on the bookcase.',
+        image: 'assets/sbg/shuffle-shelf.jpg', imageAlt: 'Shuffle Shelf level 62: a bookcase with a rule on each shelf and a cat asleep on top' },
+      { name: 'Coin Flick', tag: 'Working title',
+        text: 'A calm physics puzzle inspired by Ohajiki, the Japanese children’s coin-flicking game. Flick a coin into exactly one other coin to clear it.',
+        image: 'assets/sbg/coin-flick.jpg', imageAlt: 'A Coin Flick table: coins with penguins on them on an icy board' },
+      { name: 'Spear Maiden', tag: 'Sandbox',
+        text: 'Write a line of glyphs, call out “Lux!” and the light around you takes that shape: something solid you can climb, throw, spin or blind with. It’s only a sandbox for now. I want to make sure the mechanic is fun before building anything else.' }
+    ],
     casesTitle: 'How I design them'
   },
   homelab: {
@@ -31,8 +33,8 @@ TOPO.passions = {
         text: 'One page that shows whether every service is up, next to the live kanban board. It’s read-only except for one action, archiving a card, and that one asks you to confirm. It only answers on my private network.' },
       { name: 'Strata', tag: 'Running',
         text: 'An open Qwen model on my own graphics card. It’s slower than the paid models, so it gets the housekeeping jobs that need to be cheap, not fast.' },
-      { name: 'Agent Town', tag: 'Retired',
-        text: 'A pixel-art town where every agent was a character and real cards got picked up, worked on and delivered. I ran it for a week. It was a fun experiment but ultimately not worth running, so I took it down.' }
+      { name: 'Media server', tag: 'Running',
+        text: 'We host our own media server with Jellyfin. The Mac mini runs it, and the library lives on the Linux server.' }
     ],
     snake: {
       kicker: 'Made on my homelab',

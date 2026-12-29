@@ -19,11 +19,17 @@ TOPO.cases = [
       "Competitor testing",
       "Prototype testing"
     ],
-    "tags": ["Generative research first, then evaluative", "Help belongs next to the confusion", "Confident users got the most lost", "Skeptics of AI chat changed their minds"],
+    "tags": [
+      "Generative research first, then evaluative",
+      "Help belongs next to the confusion",
+      "Confident users got the most lost",
+      "Skeptics warmed up to AI support"
+    ],
     "sections": [
       {
         "heading": "Why research mattered",
         "paragraphs": [
+          "EVA is Experian’s AI assistant for its logged-in users, intended to help with educational and account topics.",
           "EVA was simply triggered by the emergence of LLM chat features, and an expectation that our business was likely to develop our own, so the early studies were very proactive.",
           "Could generative AI actually help everyday people understand credit? And if so, where and how should that help show up inside the product?"
         ],
@@ -32,11 +38,43 @@ TOPO.cases = [
       {
         "heading": "Research approach",
         "paragraphs": [
-          "Each round averaged about six participants. Two usability tests looked at trust directly, including a live-site test in February 2024.",
-          "I ran this in two phases, across many rounds. It started generative: open-ended work on how people might use AI to inform themselves about credit. Then I moved evaluative, running usability studies across live builds, competitor products and prototypes, testing EVA in different roles, including as the product’s central experience.",
-          "I recruited everyday Experian users, screened by how knowledgeable they believed themselves to be about credit. One usability test of an early build was with five participants from low-income and disadvantaged backgrounds."
+          "I recruited everyday Experian users, screened by how knowledgeable they believed themselves to be about credit. Each round averaged about six participants."
         ],
-        "bullets": []
+        "bullets": [],
+        "sequence": {
+          "title": "How the rounds built on each other",
+          "steps": [
+            {
+              "phase": "Generative",
+              "name": "How might people use AI to learn about credit?",
+              "detail": "Open-ended work on how people might use AI to inform themselves about credit, plus an exploratory usability test of ChatGPT.",
+              "next": "Then I moved from generative to evaluative"
+            },
+            {
+              "phase": "Evaluative",
+              "name": "Usability test of an early EVA build",
+              "meta": "5 participants from low-income and disadvantaged backgrounds",
+              "next": "People expected to reach EVA wherever they had a question"
+            },
+            {
+              "phase": "Evaluative",
+              "name": "Usability test on the live site",
+              "meta": "6 Experian users · February 2024",
+              "next": "Nearly all expected EVA on every page, or always at the bottom right"
+            },
+            {
+              "phase": "Across the evaluative rounds",
+              "name": "EVA in different roles",
+              "detail": "Usability studies across live builds, competitor products and prototypes, including EVA as the product’s central experience.",
+              "next": "Help belongs next to the confusion"
+            },
+            {
+              "phase": "In the product",
+              "name": "An evergreen button and contextual prompts",
+              "detail": "EVA is available throughout the product and shows up next to known points of friction."
+            }
+          ]
+        }
       },
       {
         "heading": "Key findings",
@@ -52,16 +90,16 @@ TOPO.cases = [
           {
             "claim": "Help works only when placed next to the confusion",
             "evidence": [
-              "Users expect education in proximity to the component that confused them in the first place. People don’t go looking for help. It has to find them.",
-              "That conclusion isn’t just a session-by-session pattern. It follows from the Gestalt law of proximity: people perceive elements placed near each other as related. Help placed away from the point of confusion reads as unrelated to it, however good the content is."
+              "Users expect education in proximity to the component that confused them in the first place. People don’t go looking for help. It has to anticipate where users may be most confused.",
+              "This finding aligns with the Gestalt law of proximity: people perceive elements placed near each other as related. Help placed away from the point of confusion reads as unrelated to it, however good the content is."
             ],
             "bullets": [],
             "quote": null
           },
           {
-            "claim": "Skeptics of AI chat changed their minds mid-session",
+            "claim": "Skeptical participants warmed up to AI support",
             "evidence": [
-              "Several participants said upfront they’d never use an AI chatbot for this. Then they changed their mind mid-session, once they saw what EVA could do."
+              "We observed even skeptical participants become more open to the idea of AI-based support, if it exceeds expectations."
             ],
             "bullets": [],
             "quote": null
@@ -78,13 +116,12 @@ TOPO.cases = [
             }
           },
           {
-            "claim": "People expected personal answers and found long ones daunting",
+            "claim": "People expected personalized answers and found long ones daunting",
             "evidence": [],
             "bullets": [
               "People expected EVA to know their own data and give personalized answers, which also made them more patient with slow responses.",
               "Answers were useful but long and daunting to scan.",
-              "Some would rather talk to a human representative when EVA could not help.",
-              "In one case EVA ignored a new question and answered the previous one again, which caused confusion and doubt."
+              "Some would rather talk to a human representative when EVA could not help."
             ],
             "quote": null
           }
@@ -94,6 +131,7 @@ TOPO.cases = [
         "heading": "Influence and outcomes",
         "delivered": [],
         "changed": [
+          "How EVA responds to users has been greatly impacted by this research.",
           "EVA moved from something users had to go find to something placed directly at the moment of confusion. Getting help stopped requiring people to first figure out where to ask.",
           "Now there’s an evergreen floating CTA available throughout the product, plus contextual CTAs seeded next to known points of friction.",
           "Help now finds the user, instead of the user finding help"
@@ -142,24 +180,32 @@ TOPO.cases = [
     "org": "Experian",
     "timeframe": "Aug 2026",
     "methods": [
+      "Mixed methods",
+      "Concept validation",
       "AI-moderated interviews",
-      "Concept reel testing",
-      "Qualitative synthesis"
+      "Quantitative survey"
     ],
-    "tags": ["AI advice welcome, AI spending rarely", "Agent checkout looked no faster", "Verification builds trust until it slows things down", "Delegation fits predictable or urgent buys"],
+    "tags": [
+      "AI advice welcome, AI spending rarely",
+      "Agent checkout looked no faster",
+      "Identity checks help until they slow checkout",
+      "Delegation fits predictable or urgent buys"
+    ],
     "sections": [
       {
         "heading": "Why research mattered",
         "paragraphs": [
           "As AI agents move from recommending products to buying them, people have to decide how much authority to hand over. We tested a concept for a trust layer around that: identity checks, permissions, and a central hub for managing what an agent can do.",
-          "The question was whether people see value in letting an agent complete a purchase, and what they would need before they trusted it."
+          "The question was whether people see value in letting an agent complete a purchase, and what assurances they would need before engaging an agent to complete a transaction."
         ],
         "bullets": []
       },
       {
         "heading": "Research approach",
         "paragraphs": [
-          "In August 2026, 15 US consumers aged 18 to 55, recruited through Prolific, took part in AI-moderated interviews on Outset. All were open to AI shopping. We deliberately did not track Experian membership, so the brand would not show up before it appeared in the concept. Each person watched three concept reels: AI product recommendations, AI completing a transaction, and a central hub for managing permissions."
+          "This was mixed methods, in conjunction with the consumer insights team: a qualitative concept validation and a quantitative survey.",
+          "For the concept validation, in August 2026, 15 US consumers aged 18 to 55, recruited through Prolific, took part in AI-moderated interviews on Outset. All were open to AI shopping. We deliberately did not track Experian membership, so the brand would not show up before it appeared in the concept. Each person watched three concept reels: AI product recommendations, AI completing a transaction, and a central hub for managing permissions.",
+          "The quantitative survey, also in August 2026, asked 826 US adults how comfortable they are with AI at each step of shopping online, and what would put them off."
         ],
         "bullets": []
       },
@@ -169,7 +215,8 @@ TOPO.cases = [
           {
             "claim": "People welcomed AI advice but rarely AI spending",
             "evidence": [
-              "All 15 were open to AI recommendations. Only 3 were open to AI completing a purchase. People stayed comfortable when AI advised, because they still made the final call. Spending changed the bar."
+              "In the interviews, all 15 were open to AI recommending products. Only 3 were open to AI completing a purchase. People were comfortable while AI searched and compared, because they still made the final call. Once it could reach their payment details and place an order, they worried about unwanted purchases, costly mistakes and who would fix them.",
+              "The survey showed the same drop at scale. 54% were comfortable with AI comparing products and recommending one. That fell to 39% for completing a purchase they had reviewed and approved, and 35% for buying on its own within limits they had set."
             ],
             "bullets": [],
             "quote": null
@@ -177,7 +224,7 @@ TOPO.cases = [
           {
             "claim": "Agent checkout looked no faster than checking out alone",
             "evidence": [
-              "The prototype added verification and approval steps without removing work. People still picked the item, verified and approved, so agent checkout looked no faster than checkout they already had."
+              "People expected an agent to save them time. In the prototype they still chose the product, verified their identity, reviewed the details and approved the purchase, so they could not tell which work the agent had taken off their plate. They compared it with checkouts they already use, which finish a purchase in a few steps."
             ],
             "bullets": [],
             "quote": {
@@ -186,9 +233,10 @@ TOPO.cases = [
             }
           },
           {
-            "claim": "Verification builds trust until it slows things down",
+            "claim": "Identity checks built trust until they took longer than buying it yourself",
             "evidence": [
-              "Verification built trust until it slowed things down. Repeated or data-heavy checks cancelled the point of using an agent."
+              "Before the agent could buy, the concept asked people to verify who they were. Most understood this as protection against someone else purchasing in their name, and it reassured them.",
+              "The reassurance ran out when the check was long, had to be repeated for each purchase, or put too much personal information on screen. At that point people said they would be better off placing the order themselves. They preferred quick methods they already know, such as Face ID, a fingerprint, a PIN or two-factor authentication."
             ],
             "bullets": [],
             "quote": null
@@ -196,7 +244,8 @@ TOPO.cases = [
           {
             "claim": "Delegation fits predictable or urgent purchases",
             "evidence": [
-              "Delegation made sense for predictable purchases (recurring essentials) and urgent ones (limited stock). Expensive or unfamiliar purchases needed approval."
+              "Two situations made handing over a purchase feel worthwhile. One was the predictable purchase, like recurring essentials, where the product, price and timing are already known and the agent has few judgment calls to make. The other was the urgent one, like a limited release, where the agent can act while the person is not available.",
+              "Expensive, unfamiliar or very personal purchases were different. People wanted to review and approve those themselves."
             ],
             "bullets": [],
             "quote": null
@@ -204,7 +253,7 @@ TOPO.cases = [
           {
             "claim": "Experian’s name added credibility, but its role was unclear",
             "evidence": [
-              "Experian’s name added credibility, but people guessed at its role: provider, payer, verifier or hub operator."
+              "Most people knew Experian from credit scores or credit monitoring, and that made the concept feel safer than an unknown company would. But the concept did not explain what Experian was doing, so people guessed: that it provided the AI, processed the payment, verified identity or ran the hub."
             ],
             "bullets": [],
             "quote": null
@@ -212,8 +261,17 @@ TOPO.cases = [
           {
             "claim": "Controls made the concept safer, not more useful",
             "evidence": [
-              "A central hub helped most once permissions were hard to track. Some wanted controls inside the merchant experience instead.",
-              "Controls made the concept feel safer, not more useful. People also wanted a clear way to undo mistakes, and did not agree on who is liable."
+              "Spending limits, approvals and a central hub eased worries about what an agent might do. They did not give people a reason to use one. Someone who saw little value in agent checkout still saw little value once it was well protected.",
+              "The hub helped most when permissions were hard to track across several agents and merchants. Some people wanted those controls inside the store they were already shopping in, instead of a separate site to log in to."
+            ],
+            "bullets": [],
+            "quote": null
+          },
+          {
+            "claim": "People wanted a clear way to undo a mistake",
+            "evidence": [
+              "People did not expect safeguards to catch everything. They wanted fast cancellation, simple returns and refunds, and a human to talk to when something went wrong. They did not agree on who should be liable: the AI provider, the merchant, Experian or the person who gave permission.",
+              "In the survey, 34% said mistakes that are hard to correct, cancel or return would make them less likely to use an AI shopping assistant."
             ],
             "bullets": [],
             "quote": null
@@ -228,7 +286,7 @@ TOPO.cases = [
           "I co-presented these consumer insights at an August 2026 cross-team design workshop. It used desirability, feasibility and viability lenses to define a consumer control hub for AI agents acting on a person’s behalf. The research set the desirability starting point before any capability discussion began."
         ],
         "changed": [
-          "The control hub work was cross-functional. I handed the consumer research perspective to a different business unit, on the B2B side, and they are developing based on that feedback."
+          "The research was handed to a partner business unit that is still in active development on this product."
         ]
       }
     ],
@@ -242,7 +300,7 @@ TOPO.cases = [
         "cluster": "Trust & control"
       },
       "notes": {
-        "participant": "AI-moderated · 15 consumers"
+        "participant": "Mixed methods · Concept validation"
       }
     },
     "shape": 7
@@ -250,111 +308,179 @@ TOPO.cases = [
   {
     "id": "debt-payoff-plan",
     "waypoint": "user-research",
-    "title": "Mixed Methods End-to-End Testing of New Experiences",
+    "title": "Taking a Rough Idea Through Ideation, Validation and Two Rounds of Evaluation",
     "short": "Debt payoff",
-    "oneLiner": "A ranking of 29 ideas, AI-moderated interviews to explain it, and prototype tests of the plan itself.",
+    "subtitle": "Supporting new products from early ideation through launch.",
+    "oneLiner": "One full cycle took a debt payoff plan from a rough idea to a tested prototype. A second worked out what to build after it.",
     "role": "Researcher",
     "org": "Experian",
-    "timeframe": "Nov to Dec 2026",
+    "timeframe": "2026",
     "methods": [
-      "Quant ranking (n. 870)",
-      "AI-moderated interviews",
-      "AI-moderated prototype tests"
+      "MaxDiff ranking",
+      "Concept validation",
+      "AI-moderated prototype tests",
+      "Explanatory mixed methods"
     ],
-    "tags": ["Three ideas clearly won the ranking", "Interviews explained why the winners won", "Concerns were about clarity, not rejection", "Plan order clear, editing hard to find"],
+    "tags": [
+      "A first MaxDiff shaped the designs",
+      "A payoff date made repayment tangible",
+      "Plan order clear, editing hard to find",
+      "Interviews explained the second ranking"
+    ],
     "sections": [
       {
         "heading": "Why research mattered",
         "paragraphs": [
-          "The team was working on a debt payoff plan and had a long list of ideas for what to build next. Which ones would make people most likely to use the service? And once we knew, why did some win and others lose?",
-          "I also needed to know whether the plan itself made sense to people when they used it.",
-          "The numbers said what won. Only the interviews said whether it won for a reason the product could act on."
+          "The debt payoff plan started as a rough idea. In one cycle we took it through ideation, validation and two rounds of evaluation, to learn whether the plan made sense to people when they used it.",
+          "Then the team had a long list of ideas for what to build after the MVP. Which ones would make people most likely to use the service? And why did some do well and others not?"
         ],
         "bullets": []
       },
       {
         "heading": "Research approach",
         "paragraphs": [
-          "The program was an explanatory mixed-methods sequence. A quantitative ranking of 870 respondents came first, and I followed it with qualitative work on the winners and on the surprises. The ranking results came in on 10 December and I launched the follow-up on 14 December. Two prototype tests of the plan itself had run the month before."
+          "The work ran as two connected cycles. The first MaxDiff informed the designs that were developed for the prototype, and two prototype tests followed. The second was an explanatory mixed-methods sequence: another ranking, then qualitative work on the high and low performers."
         ],
-        "bullets": []
+        "bullets": [],
+        "sequence": {
+          "title": "The order the work happened in",
+          "steps": [
+            {
+              "group": "First cycle: from rough idea to tested plan",
+              "phase": "Ideation",
+              "name": "First MaxDiff ranking",
+              "meta": "Run by a teammate",
+              "detail": "Ranked use cases for a debt payoff plan.",
+              "next": "Picked the use cases to take to people, and informed the prototype designs"
+            },
+            {
+              "phase": "Validation",
+              "name": "Concept validation",
+              "meta": "14 sessions",
+              "detail": "Looked at how people understood the top use cases and the controversial ones, and what they found useful for their own debt.",
+              "next": "From concepts to a prototype people could try"
+            },
+            {
+              "phase": "Evaluation, round one",
+              "name": "Plan First or Steps First?",
+              "meta": "13 participants · AI-moderated · November 2026",
+              "detail": "Compared two orders for the same plan.",
+              "next": "Ran before Design developed its own version of the plan"
+            },
+            {
+              "phase": "Evaluation, round two",
+              "name": "The designer’s version",
+              "meta": "8 participants · AI-moderated · November 2026",
+              "detail": "Setting up a plan, reviewing the forecast, and seeing the plan a month later.",
+              "next": "With the plan tested, the next question was what to add after the MVP"
+            },
+            {
+              "group": "Second cycle: what to build next",
+              "phase": "Prioritization",
+              "name": "Second MaxDiff ranking",
+              "meta": "870 respondents · 29 ideas · run by a teammate · December 2026",
+              "detail": "Which idea would make people most likely to use the service?",
+              "next": "High and low performers went into interviews"
+            },
+            {
+              "phase": "Explanation",
+              "name": "AI-moderated interviews",
+              "meta": "14 participants · December 2026",
+              "detail": "Five concepts, to learn why some ranked high and others ranked low."
+            }
+          ]
+        }
       },
       {
         "heading": "Key findings",
         "findings": [
           {
-            "claim": "Three ideas clearly won the ranking",
+            "claim": "First cycle: both orders made sense to people",
             "evidence": [
-              "In the ranking, a clear top three emerged: seeing every debt in one plan, finding savings on other bills, and choosing your own payoff order."
+              "In the first prototype test, people saw either the plan first or the steps first. Both groups described a logical order and nobody asked for a different one. Following the order was not the same as understanding the plan, though. Some still had questions about how payments worked, how the numbers were calculated or where to change things."
             ],
             "bullets": [],
             "quote": null
           },
           {
-            "claim": "Student loan help and AI chat sat near the bottom",
+            "claim": "First cycle: a payoff date made repayment tangible",
             "evidence": [
-              "Help with student loans and an AI chat interface sat near the bottom, and were the ideas most often ranked last."
+              "A projected date let people see when payments could finish, and how paying more each month shortened the timeline. Some trusted it less because rate information was missing or the interest was unclear."
+            ],
+            "bullets": [],
+            "quote": {
+              "text": "I’ve never really seen, like, a date where it would tell me I’m not I don’t owe debt anymore.",
+              "who": "Participant"
+            }
+          },
+          {
+            "claim": "First cycle: people liked the control, but tight budgets needed more options",
+            "evidence": [
+              "Choosing an amount and watching the payoff date move felt like useful control. For some, the minimum was all they could afford, and others wanted a way to pause or pay less when their income fell."
             ],
             "bullets": [],
             "quote": null
           },
           {
-            "claim": "People valued less effort, freed-up money and control",
+            "claim": "First cycle: some expected the plan to make the payments",
             "evidence": [
-              "The interviews explained why. People valued less mental effort, money freed for debt and control over the order they pay in."
+              "Some people expected that picking an option would make the payment or set up autopay. Others saw the plan as a place to save their choices or track tasks."
             ],
             "bullets": [],
             "quote": null
           },
           {
-            "claim": "Concerns about the winners were about clarity, not rejection",
+            "claim": "First cycle: the next version read clearly, but editing was hard to find",
             "evidence": [
-              "Concerns about the winners were mostly about clarity, not rejection."
-            ],
-            "bullets": [
-              "Several people read the one-plan idea as a single payment or a consolidation, and asked whether Experian would act like a lender.",
-              "Many already use comparison sites and asked what Experian would add to bill savings.",
-              "Student loan participants wanted to know the catch behind lower payments."
-            ],
-            "quote": null
-          },
-          {
-            "claim": "The AI interface did better in interviews than in the ranking",
-            "evidence": [
-              "The AI interface did better in the interviews than its ranking predicted. Worries about accuracy, data and having no human to turn to may be part of why it lost out. The sessions cannot prove that."
+              "In the second prototype test, all 8 started from \"Set up my plan\" and all said the order made sense. Most liked the progress report and forecast, but some struggled to find where to customize the plan, and some did not recognize the action list as the steps."
             ],
             "bullets": [],
             "quote": null
           },
           {
-            "claim": "The plan order made sense, but editing was hard to find",
+            "claim": "First cycle: a plan alone does not fix a lack of money",
             "evidence": [
-              "In the prototype test, all 8 started from \"Set up my plan\". All said the order made sense. Most liked the progress report and forecast, but some struggled to find where to customize the plan, and some did not recognize the action list as the steps."
-            ],
-            "bullets": [],
-            "quote": null
-          },
-          {
-            "claim": "A plan alone does not fix a lack of money",
-            "evidence": [
-              "The prototype test added a limit that no ranking would show: some people said a plan alone does not fix not having enough money."
+              "Some people said a plan alone does not fix not having enough money."
             ],
             "bullets": [],
             "quote": {
               "text": "it’s not really that I need a plan to pay off my debt. I need the money to pay off my debt.",
               "who": "Participant"
             }
+          },
+          {
+            "claim": "Second cycle: three ideas led the ranking, and interviews explained why",
+            "evidence": [
+              "The top three were seeing every debt in one plan, finding savings on other bills, and choosing your own payoff order. In the interviews, people valued less mental effort, money freed for debt and control over the order they pay in."
+            ],
+            "bullets": [],
+            "quote": null
+          },
+          {
+            "claim": "Second cycle: doubts about the high performers were about clarity",
+            "evidence": [],
+            "bullets": [
+              "Several people read the one-plan idea as a single payment or a consolidation, and asked whether Experian would act like a lender.",
+              "Many already use comparison sites and asked what Experian would add to bill savings."
+            ],
+            "quote": null
+          },
+          {
+            "claim": "Second cycle: the low performers were niche or raised trust questions",
+            "evidence": [],
+            "bullets": [
+              "Help with student loans sat near the bottom of the ranking. Several people without student loans said it was not for them, and those with loans wanted to know the catch behind lower payments.",
+              "The AI interface also ranked low, but did better in the interviews than its ranking predicted. Worries about accuracy, data and having no human to turn to may be part of why it lost out. The sessions cannot prove that."
+            ],
+            "quote": null
           }
         ]
       },
       {
         "heading": "Influence and outcomes",
         "delivered": [
-          "A ranking of 870 respondents turned a long idea list into a clear shortlist",
-          "Interviews explained the winners and why student loans and the AI interface placed low",
-          "Prototype tests: all 8 said the plan order made sense, with findability gaps in editing the plan and recognizing the steps",
-          "The ranking gave the team a shortlist. The interviews told them what each idea needed to explain before it would land: what \"one plan\" does and does not do, what Experian adds beyond comparison sites, and the trade-off behind lower payments.",
-          "The prototype tests pointed at the plan: make clear that the action list is the plan, and make plan edits easier to find."
+          "The first cycle took the plan from a ranked list of use cases to a tested prototype. The prototype tests pointed at what to fix: make clear that the action list is the plan, and make plan edits easier to find.",
+          "The second ranking gave the team a shortlist. The interviews told them what each idea needed to explain before it would land: what \"one plan\" does and does not do, what Experian adds beyond comparison sites, and the trade-off behind lower payments."
         ],
         "changed": [
           "This work is in development now, and the prioritization from this study is the one being used."
@@ -374,9 +500,10 @@ TOPO.cases = [
             "heading": "Samples and methods",
             "paragraphs": [],
             "bullets": [
-              "Ranking (n. 870): \"Which one would make you most likely to use the service?\" Winners were called at 95% confidence.",
-              "Follow-up (N=14, Dec 2026): AI-moderated video-response interviews with credit card holders who do not pay their balance in full. Each person rated five concepts and said what they liked most and least.",
-              "Prototype tests (Nov 2026): 13 participants compared a Plan First and a Steps First flow. Then 8 participants, aged 18 to 40, tried a revised plan flow: setup, forecast, and the plan a month later."
+              "First prototype test (Nov 2026): 13 existing Experian members who generally carry a card balance month to month. Each saw a Plan First or a Steps First flow.",
+              "Second prototype test (Nov 2026): 8 Experian users aged 18 to 40 who carry a card balance month to month. They tried setup, the forecast, and the plan a month later.",
+              "Second ranking (n. 870, Dec 2026): \"Which one would make you most likely to use the service?\" Significance was called at 95% confidence.",
+              "Follow-up interviews (N=14, Dec 2026): AI-moderated video-response interviews with credit card holders who do not pay their balance in full. Each person rated five concepts and said what they liked most and least."
             ]
           }
         ]
@@ -392,149 +519,7 @@ TOPO.cases = [
         "cluster": "Prioritization"
       },
       "notes": {
-        "participant": "Mixed methods · n. 870 + 14 + 8"
-      }
-    },
-    "shape": 7
-  },
-  {
-    "id": "trust-thresholds",
-    "waypoint": "user-research",
-    "title": "How Much Will People Let the Plan Decide?",
-    "short": "Trust thresholds",
-    "subtitle": "How can AI provide guidance that consumers will use?",
-    "oneLiner": "Across three financial guidance prototypes, trust followed visible inputs, relevance and control.",
-    "role": "Researcher",
-    "org": "Experian",
-    "timeframe": "Sep to Nov 2026",
-    "methods": [
-      "Moderated usability testing",
-      "AI-moderated usability testing",
-      "Cross-study synthesis"
-    ],
-    "tags": ["People accepted automation, with limits", "Trust broke where inputs were hidden", "Missing inputs read as a missing answer", "Relevance separated help from selling"],
-    "sections": [
-      {
-        "heading": "Why research mattered",
-        "paragraphs": [
-          "In late 2026 Experian was testing several financial guidance prototypes: a savings opportunities page and two versions of a home-buying readiness tool. Each study asked its own questions. The plans for all three included trust questions. Read side by side, they raised a bigger one: how much are people willing to let automated guidance decide for them, and what earns that?"
-        ],
-        "bullets": []
-      },
-      {
-        "heading": "Research approach",
-        "paragraphs": [
-          "I compared the findings from three studies, using the original findings and verbatims rather than summaries. A fourth study, on debt payoff, is a single extra data point."
-        ],
-        "bullets": []
-      },
-      {
-        "heading": "Key findings",
-        "findings": [
-          {
-            "claim": "People accepted automation, but trust broke in specific places",
-            "evidence": [
-              "People were not rejecting automation. They liked \"one less thing I have to do\" and a tool that did hard sums for them. Trust broke down in specific places."
-            ],
-            "bullets": [],
-            "quote": null
-          },
-          {
-            "claim": "People could not see what a number was built from",
-            "evidence": [
-              "They could not see what a number was built from. In the savings page, people gave different explanations for the same opportunity: credit report data, linked accounts, driving history or a generic market average. One said the estimate felt \"based off of average savings\" rather than what they actually pay."
-            ],
-            "bullets": [],
-            "quote": null
-          },
-          {
-            "claim": "Labels like confidence did not explain themselves",
-            "evidence": [
-              "Labels did not explain themselves. People read \"high confidence\" as good news, but could not say what \"medium confidence\" meant for them."
-            ],
-            "bullets": [],
-            "quote": null
-          },
-          {
-            "claim": "Missing inputs read as a missing answer",
-            "evidence": [
-              "Missing inputs read as a missing answer. In the home study, one participant said \"You can’t give me target price based on a household income and down payment.\" Another would still call a home loan service to check the numbers."
-            ],
-            "bullets": [],
-            "quote": null
-          },
-          {
-            "claim": "Showing and adjusting inputs helped, with a caveat",
-            "evidence": [
-              "Showing inputs helped. In the concept test, some participants trusted the target price because it used their own information and showed a payment breakdown. Others wanted to click in and see the calculation.",
-              "Adjustable figures were valued, but that finding came with a caveat: people did not know which other factors were included beyond the ones they could change."
-            ],
-            "bullets": [],
-            "quote": null
-          },
-          {
-            "claim": "Relevance decided whether guidance felt like help or selling",
-            "evidence": [
-              "Relevance decided whether guidance felt like help or selling. One participant said \"I didn’t ask to consolidate my bills. I asked to get information about a home mortgage.\" Another first felt \"marketed to\" but said targeted steps tied to the goal could be useful."
-            ],
-            "bullets": [],
-            "quote": null
-          },
-          {
-            "claim": "Appetite for handing over decisions varied",
-            "evidence": [
-              "Appetite for handing over decisions varied. One savings page participant who used Experian for credit monitoring wanted information only, and said they would rather make those decisions themselves. In the debt payoff study, some expected the plan to make payments for them, while others resisted autopay over uncertain funds and withdrawal timing. Those expectations do not show demand for an automated payment service."
-            ],
-            "bullets": [],
-            "quote": {
-              "text": "I really just would just like the information. Because I would rather make those decisions for myself.",
-              "who": "Participant"
-            }
-          }
-        ]
-      },
-      {
-        "heading": "Influence and outcomes",
-        "delivered": [
-          "A shared pattern for AI guidance surfaces, supported by three independent studies",
-          "Together these point to a shared pattern for any surface that shows an automated estimate.",
-          "Say what inputs a number uses, and what it leaves out.",
-          "Explain labels like confidence in terms of what they mean for the person.",
-          "Let people see and change the inputs, with a clear note on what else is in play.",
-          "Keep suggestions tied to the person’s stated goal.",
-          "Let people stay in charge of the decision where they want to."
-        ],
-        "changed": [
-          "There is real value in the proposed plans and features. They are in development now and being built along the lines of these findings, but nothing has shipped yet, so none of it is proven."
-        ]
-      },
-      {
-        "heading": "Appendix: methods and supporting detail",
-        "appendix": true,
-        "parts": [
-          {
-            "heading": "Studies compared",
-            "paragraphs": [],
-            "bullets": [
-              "Savings opportunities page: 5 existing Experian users, moderated sessions on mobile, September 2026",
-              "Home-buying readiness concept test: 13 members, AI-moderated, October 2026",
-              "Home-buying readiness prototype test: 8 members, AI-moderated, November 2026"
-            ]
-          }
-        ]
-      }
-    ],
-    "outcomes": [],
-    "quote": null,
-    "theme": {
-      "cli": {
-        "cmd": "trust"
-      },
-      "board": {
-        "cluster": "Trust & AI"
-      },
-      "notes": {
-        "participant": "Cross-study · 26 participants"
+        "participant": "Mixed methods"
       }
     },
     "shape": 7
@@ -554,7 +539,12 @@ TOPO.cases = [
       "Prototype testing",
       "Unmoderated comparative test"
     ],
-    "tags": ["The ranked plan read as clear", "Timeline and Progress blurred together", "Both charts delivered the core numbers", "\"+29 pts to go\" misread as progress made"],
+    "tags": [
+      "The ranked plan read as clear",
+      "Timeline and Progress blurred together",
+      "Both charts delivered the core numbers",
+      "\"+29 pts to go\" misread as progress made"
+    ],
     "sections": [
       {
         "heading": "Why research mattered",
@@ -567,10 +557,33 @@ TOPO.cases = [
       {
         "heading": "Research approach",
         "paragraphs": [
-          "Round one was an AI-moderated usability test of the prototype with 20 participants. Ten saw a setback month and ten saw a positive first month. They explored the plan, a forward-looking Timeline and a Progress record, and set a goal.",
-          "Round two was an unmoderated comparative comprehension test in Lyssna in December 2026. 40 US adults aged 20 to 40 on mobile each saw one static chart, 20 per version: a line chart or a meter chart. Each answered seven written questions."
+          "We moved from a broad validation of the whole plan to a focused test of one visual, and the second test was inspired by the first."
         ],
-        "bullets": []
+        "bullets": [],
+        "sequence": {
+          "title": "From a broad test to a focused one",
+          "steps": [
+            {
+              "phase": "Round one: broad validation",
+              "name": "Do members understand, expect and value the plan?",
+              "meta": "20 participants · AI-moderated usability test",
+              "detail": "Ten saw a setback month and ten saw a positive first month. They explored the plan, a forward-looking Timeline and a Progress record, and set a goal.",
+              "next": "The plan was clear, but people mixed up where they had been and where they were headed"
+            },
+            {
+              "phase": "Round two: focused on the visual",
+              "name": "Which progress chart is the most intuitive?",
+              "meta": "40 US adults aged 20 to 40 · unmoderated, in Lyssna · December 2026",
+              "detail": "Each person saw one static chart on mobile, a line chart or a meter chart, 20 per version, and answered seven written questions.",
+              "next": "The line chart was chosen as the template"
+            },
+            {
+              "phase": "Now",
+              "name": "Line chart in design revision",
+              "detail": "Then it will be developed."
+            }
+          ]
+        }
       },
       {
         "heading": "Key findings",
@@ -670,7 +683,7 @@ TOPO.cases = [
     "title": "Two Features, One Name Problem",
     "short": "Lock vs Freeze",
     "subtitle": "Finding healthy separation between similar features.",
-    "oneLiner": "Testing whether people could find and tell apart Credit Lock and Security Freeze.",
+    "oneLiner": "How do you keep a free regulatory feature and a paid one side by side without confusing people?",
     "role": "Researcher",
     "org": "Experian",
     "timeframe": "2026",
@@ -678,19 +691,26 @@ TOPO.cases = [
       "Moderated usability test",
       "Prototype testing"
     ],
-    "tags": ["Credit protection was hard to find at all", "Freeze and Lock were hard to tell apart", "Paid Lock tier did not look worth it", "Scheduling a thaw worked"],
+    "tags": [
+      "Freeze and Lock were hard to tell apart",
+      "People guessed at what Lock protects",
+      "Alerts were the one difference that landed",
+      "Paid Lock tier did not look worth it"
+    ],
     "shape": 7,
     "sections": [
       {
         "heading": "Why research mattered",
         "paragraphs": [
-          "Experian offers two credit protection features: Security Freeze and Credit Lock. The team was preparing an A/B test and had a prototype with a new entry point on Credit Hub. Could people find a way to protect their credit, and could they tell Freeze and Lock apart?"
+          "Experian has offered Credit Lock for a long time, and users regularly confuse it with a security freeze. A security freeze is a regulatory service. Credit Lock is a paid feature that brings value to the brand. People reach for both for the same reason, to protect their credit.",
+          "The central question was: how do we maintain both features without making it confusing for users, when their use cases align?"
         ],
         "bullets": []
       },
       {
         "heading": "Research approach",
         "paragraphs": [
+          "The team was preparing an A/B test and had a prototype with a new entry point on Credit Hub, leading to a wizard that compares the two features.",
           "I ran moderated usability tests on a Figma prototype with four existing Experian members. I asked where they would go to protect their credit file from identity theft, let them explore freely, then asked retrospective questions about what they expected and understood."
         ],
         "bullets": []
@@ -699,43 +719,35 @@ TOPO.cases = [
         "heading": "Key findings",
         "findings": [
           {
-            "claim": "People struggled to find credit protection at all",
+            "claim": "Freeze and Lock were hard to tell apart, even side by side",
             "evidence": [
-              "The problem started before the Freeze/Lock wizard: people struggled to find a way to protect their credit at all.",
-              "Most wanted a prominent placement on the page they landed on and looked for the words “Freeze” and “Lock”.",
-              "Most overlooked the “Manage Experian Credit File Protection” CTA."
+              "Inside the wizard that compares them, people still struggled to describe the difference. Most guessed and were usually off target."
             ],
             "bullets": [],
             "quote": null
           },
           {
-            "claim": "Freeze and Lock were hard to tell apart",
+            "claim": "People misread what Lock protects",
             "evidence": [
-              "Inside the wizard, people still struggled to describe the difference.",
-              "Most guessed and were usually off target."
+              "Some thought Lock protected against more than credit checks. Others thought it might let some inquiries through."
             ],
-            "bullets": [
-              "Some people thought Lock protected against more than credit checks, or might let some inquiries through."
-            ],
+            "bullets": [],
             "quote": null
           },
           {
-            "claim": "The paid Lock tier did not look worth it",
+            "claim": "Alerts were the difference people found, and it was not enough to pay for",
             "evidence": [
-              "Most eventually worked out that Lock added alerts, but did not see a reason to pay for it over the free Freeze."
+              "Most eventually worked out that Lock added alerts and Freeze did not. Some expected more differences than that. Most did not see a reason to pay for Lock over the free Freeze, and none of the four chose Lock in the prototype."
             ],
-            "bullets": [
-              "None of the four chose Credit Lock in the prototype.",
-              "Some people disliked being pushed toward Lock and compared it to a dark pattern."
-            ],
+            "bullets": [],
             "quote": null
           },
           {
-            "claim": "Scheduling a thaw worked",
-            "evidence": [],
-            "bullets": [
-              "Scheduling a thaw worked: people did it and understood why they might want to."
+            "claim": "Promoting Lock before explaining it felt like a push",
+            "evidence": [
+              "People who were already unsure of the difference disliked being pushed toward Lock. Some compared it to a dark pattern."
             ],
+            "bullets": [],
             "quote": null
           }
         ]
@@ -743,20 +755,11 @@ TOPO.cases = [
       {
         "heading": "Influence and outcomes",
         "delivered": [
-          "The report’s conclusion was that the new design improved on the live experience, but people still had a hard time finding protection features and accepting the differences between Freeze and Lock. Comprehension was not the issue where the mechanics were explained, as with the thaw. Findability and the value of the paid tier were.",
-          "Entry point improved on the live experience but protection was still hard to find",
-          "Freeze and Lock still not clearly told apart, and the paid upgrade did not look compelling",
-          "Scheduled thaw flow understood and completed"
+          "The new design improved on the live experience, but people still had a hard time understanding and accepting the differences between Freeze and Lock. The value of the paid tier was one of the main issues."
         ],
         "changed": [
           "Lock and Freeze were merged into one entry point that puts the two features side by side. Lock was a business non-negotiable and had to visibly stand out against Freeze, so the team listed their differences right next to each other."
         ]
-      },
-      {
-        "heading": "Reflection",
-        "learned": "",
-        "differently": "I would've liked to work with the team earlier in the process. By the time they looped me in, they had already begun work on a fix that had not been validated.",
-        "note": ""
       }
     ],
     "outcomes": [],
@@ -903,12 +906,17 @@ TOPO.cases = [
       "Longitudinal",
       "Participant debriefs"
     ],
-    "tags": ["Self-managed security asked too much", "Friction was responsibility, not interface polish", "Six people, two months, an unreleased build", "Product shifted to built-in IT support"],
+    "tags": [
+      "Self-managed security asked too much",
+      "Friction was responsibility, not interface polish",
+      "Six people, two months, an unreleased build",
+      "Too advanced for consumers, repurposed for B2B"
+    ],
     "sections": [
       {
         "heading": "Why research mattered",
         "paragraphs": [
-          "HP was building a new device protection suite, antivirus and VPN functionality, before any of it was public. Could an everyday user actually manage their own device security, or did the product need to assume less from them?"
+          "HP was building a new device protection suite, antivirus and VPN functionality, before any of it was public. How cumbersome was this product for users? And who could get real value out of these advanced features?"
         ],
         "bullets": []
       },
@@ -946,14 +954,13 @@ TOPO.cases = [
         "heading": "Influence and outcomes",
         "delivered": [],
         "changed": [
-          "Product reshaped around built-in IT support instead of pure self-service",
-          "That is a structural shift, not a UI tweak, and it traced directly back to this study."
+          "The value in the product was too advanced for the average consumer PC user. That led the business to repurpose much of the product into something B2B focused after the fact, built around IT support instead of pure self-service."
         ]
       },
       {
         "heading": "Reflection",
         "learned": "",
-        "differently": "I would've liked to test this outside of UAT and dogfooding.",
+        "differently": "I would’ve liked to test this outside of UAT and dogfooding. Internal testing has limits: it shows whether a build works for people close to the company, and says much less about the everyday PC users a consumer product is meant for. We had our hands tied by business requirements.",
         "note": ""
       }
     ],
@@ -1008,7 +1015,60 @@ TOPO.cases = [
           "The question: how do we make our research go further, and let stakeholders work with it directly? Could a stakeholder ask in their own words, the way they’d ask a colleague, and get a thorough, representative answer back, without waiting on a readout that might never get referenced again?",
           "The catch: LLM wikis aren’t really designed for multiple contributors, or for individual managers signing off on the addition of information. A research knowledge base needs both."
         ],
-        "bullets": []
+        "bullets": [],
+        "sequence": {
+          "title": "One workflow, from first request to the queries after wrap",
+          "steps": [
+            {
+              "group": "The study: the researcher picks which stages to run",
+              "phase": "Stage 1",
+              "name": "Prep",
+              "detail": "Kickoff notes, a research brief or a discussion guide.",
+              "next": "Human gate"
+            },
+            {
+              "phase": "Stage 2",
+              "name": "Digest",
+              "detail": "Go through recordings and transcripts for potential findings.",
+              "next": "Human gate"
+            },
+            {
+              "phase": "Stage 3",
+              "name": "Co-write findings",
+              "detail": "Findings stay \"potential\" until the researcher approves each one.",
+              "next": "Human gate"
+            },
+            {
+              "phase": "Stage 4",
+              "name": "Highlight reels",
+              "next": "Human gate"
+            },
+            {
+              "phase": "Stage 5",
+              "name": "Report",
+              "detail": "Built from approved findings only.",
+              "next": "Human gate"
+            },
+            {
+              "phase": "Stage 6",
+              "name": "Slack draft",
+              "detail": "Drafted for the researcher, never sent by the agent.",
+              "next": "Approved work feeds the knowledge base"
+            },
+            {
+              "group": "The knowledge base: approved work, open to questions",
+              "phase": "Release",
+              "name": "Three sign-offs",
+              "detail": "A researcher approval, an operator check and a manager sign-off.",
+              "next": "Released"
+            },
+            {
+              "phase": "After wrap",
+              "name": "Stakeholders ask in their own words",
+              "detail": "Answers come from approved research, tailored to the person asking."
+            }
+          ]
+        }
       },
       {
         "heading": "Approach",
@@ -1019,11 +1079,29 @@ TOPO.cases = [
           "It took three systems to get here, each solving what the last one couldn’t. A lot of the work was defining the data pipeline: where we stop to get researcher sign-off, when a human operator steps in, and when a manager approves new information for release.",
           "Researcher sign-off and manager approval are fixed checkpoints. A human operator steps in only when the LLM-as-a-judge can’t make a safe determination on its own or needs additional input. Then the item rejoins the flow."
         ],
-        "bullets": [
-          "ChatGPT agents: pre-MCP era, fast to stand up, too slow and manual to keep up with demand",
-          "Condens + Slack: answered in-channel, boxed in by Slack and by what lived in the repository",
-          "Knowledge base: internally hosted, fields complex questions, tailored to a stakeholder’s role and the task at hand"
-        ]
+        "bullets": [],
+        "sequence": {
+          "title": "Three systems, each solving what the last one couldn’t",
+          "steps": [
+            {
+              "phase": "First",
+              "name": "ChatGPT agents",
+              "detail": "Pre-MCP era and fast to stand up.",
+              "next": "Too slow and manual to keep up with demand"
+            },
+            {
+              "phase": "Second",
+              "name": "Condens + Slack",
+              "detail": "Answered in-channel.",
+              "next": "Boxed in by Slack and by what lived in the repository"
+            },
+            {
+              "phase": "Now",
+              "name": "Knowledge base",
+              "detail": "Internally hosted. Fields complex questions, tailored to a stakeholder’s role and the task at hand."
+            }
+          ]
+        }
       },
       {
         "heading": "What I built and what testing showed",
@@ -1141,7 +1219,7 @@ TOPO.cases = [
     "waypoint": "agentic-ops",
     "title": "Building and Evaluating Reliable Agentic Workflows",
     "short": "Agentic workflows",
-    "oneLiner": "A squad of AI skills that helps non-technical researchers design, review and test their own skills, checked with rubric scoring, tool-call traces and red-teaming.",
+    "oneLiner": "A squad of AI skills that helps non-technical researchers design, review and test their own skills.",
     "role": "Designed, built & evaluated",
     "org": "Experian and independent",
     "timeframe": "Pilot and ongoing",
@@ -1163,89 +1241,71 @@ TOPO.cases = [
     ],
     "sections": [
       {
-        "heading": "Why it mattered",
+        "heading": "What are the goals of the skill suite?",
         "paragraphs": [
-          "I wanted non-technical teammates to build new AI capabilities themselves, instead of me building each one for them. The question: how do you help them do that on their own, and safely?",
-          "A skill is a set of written instructions an AI agent follows. Teammates can write them, but a skill that nobody reviewed or tested is an impression, not a tool.",
-          "I run my day-to-day work through a small team of specialist AI agents, one that plans, one that builds, one that reviews, orchestrated by an agent that routes the work between them. It had recurring failure modes: work went out that should have gone to a specialist, a request once landed with the wrong team, a whole capability got treated as if it didn’t exist.",
-          "None of that was measured. It was an impression, not a finding. I wanted the same standard of evidence I’d demand in any research readout: a reproducible method, a real dataset, and a result I could show my work on."
-        ],
-        "bullets": []
-      },
-      {
-        "heading": "Approach",
-        "paragraphs": [
-          "This is a pilot project I am using to help build Experian’s Applied AI process for future teams, working closely with the Applied AI team.",
-          "I split the builder role into separate skills so that the one that writes a skill is never the one that approves it. Each has a narrow job, and the human keeps the decisions.",
-          "Evaluation is how these workflows are made reliable. Every new or substantially revised skill ships with a validated rubric, golden cases and red-team cases.",
-          "I layer three methods, each matched to what it is good at, grounded in published method (MT-Bench, OpenAI’s evals framework, and Promptfoo’s and LangSmith’s own documentation) rather than invented from scratch.",
-          "The other trap was cost. Full tracing on every exchange quietly becomes a recurring bill, so I wanted evaluation I could reach for on demand."
+          "A skill is a set of written instructions an AI agent follows. This suite is a squad of skills that helps teammates design, review and test their own. It’s a pilot project I’m using to help build Experian’s Applied AI process for future teams, working closely with the Applied AI team."
         ],
         "bullets": [
-          "Black-box text grading with Promptfoo, wired to the actual CLI instead of a simulation, mixing deterministic checks with model-graded rubrics",
-          "Tool-call trace inspection: parse the agent’s session logs for the specific call it made, so the assertion is \"did it call the right tool,\" not \"did it sound right\"",
-          "Full trace review in LangSmith, built as an on-demand script so it only spends anything when I point it at a session"
+          "Let non-technical teammates build new AI capabilities themselves, safely, instead of waiting on me.",
+          "Make sure the skill that writes is never the one that approves. A person keeps the decisions.",
+          "Hold agent work to the standard of a research readout: a reproducible method, a real dataset, and a result I can show my work on."
         ]
       },
       {
-        "heading": "What I built and what testing showed",
-        "findings": [
-          {
-            "claim": "Grading the answer misses which tool the agent called",
-            "evidence": [
-              "Grading an agent’s own words about its own behavior is a trap. An agent can write a reasonable-sounding reply while calling the wrong tool underneath it.",
-              "Grading the final answer only tells you whether it sounds right. You have to look at what the agent actually called to know whether it did the right thing."
-            ],
-            "bullets": [],
-            "quote": {
-              "text": "Grading the final answer only tells you whether it sounds right. You have to look at what the agent actually called.",
-              "who": "Nick"
+        "heading": "How do we test them?",
+        "paragraphs": [
+          "Every new or substantially revised skill ships with a validated rubric, golden cases and red-team cases. An agent can write a reasonable-sounding reply while calling the wrong tool underneath it, so I layer three checks:"
+        ],
+        "bullets": [
+          "Is the answer right? Promptfoo runs the real CLI and mixes deterministic checks with model-graded rubrics.",
+          "Did it call the right tool? I read the tool calls in the agent’s session logs.",
+          "What happened along the way? Full trace review in LangSmith, run on demand so it only costs something when I need it."
+        ]
+      },
+      {
+        "heading": "How do we refine them and know a change worked?",
+        "paragraphs": [
+          "Turn the complaint into a test, fix the cause, then rerun the exact same test. Here is that loop on a real bug in the team of agents I run my own work through."
+        ],
+        "sequence": {
+          "title": "One fix, start to finish",
+          "steps": [
+            {
+              "phase": "Complaint",
+              "name": "Work was going to the wrong place",
+              "detail": "Jobs that belonged with a specialist weren’t reaching one.",
+              "next": "Turned into concrete, testable scenarios"
+            },
+            {
+              "phase": "Diagnosis",
+              "name": "The routing rules had gone stale",
+              "detail": "Tool-call evidence confirmed they were missing two live specialist teams.",
+              "next": "Fixed the rules"
+            },
+            {
+              "phase": "Validation",
+              "name": "Same suite, run again",
+              "detail": "2 of 2 routing scenarios confirmed fixed with real tool-call evidence."
             }
-          },
-          {
-            "claim": "Stale routing rules were missing two live specialist teams",
-            "evidence": [
-              "A real bug fix: the routing rules had gone stale and were missing two live specialist teams. I turned the complaint into concrete, testable scenarios, confirmed the defect with extracted tool-call evidence, had it fixed, then reran the exact same suite as a before and after check."
-            ],
-            "bullets": [],
-            "quote": null
-          },
-          {
-            "claim": "A false alarm showed when a model-graded rubric earns its keep",
-            "evidence": [
-              "A deterministic check once flagged the agent for “recommending” a platform it had actually correctly warned against. That became a concrete lesson about when a model-graded rubric earns its keep over a keyword match."
-            ],
-            "bullets": [],
-            "quote": null
-          },
-          {
-            "claim": "The same evidence standard runs through the whole team",
-            "evidence": [
-              "It applies to how every specialist operates day to day, not only the agent I evaluated directly. Two examples:"
-            ],
-            "bullets": [
-              "A visual spec went through two real revision rounds on a design task. An independent review caught a delivered palette that didn’t match the approved two-tone spec, by checking the actual hex values in the delivered files rather than trusting the write-up, and sent it back. The second pass was verified the same way, plus a live click-through in a browser, before sign-off.",
-              "A 19-requirement product spec for a site restructure was checked against the live site’s actual code, not just the written document. Real HTTP probes confirmed the proposed URL scheme behaved as described before the spec ever reached me for a decision."
-            ],
-            "quote": null
-          }
+          ]
+        },
+        "bullets": [
+          "The first full regression pass came back 11 of 14. The misses came down to one formatting tic, not a substance problem.",
+          "The checks get refined too. A keyword check once flagged the agent for “recommending” a platform it had correctly warned against, which showed me where a model-graded rubric is worth using."
         ]
       },
       {
         "heading": "Influence and outcomes",
-        "delivered": [
-          "A regression suite covering the agent’s own operating rules, run against fresh sessions. 11/14 pass rate on the first full regression pass, isolating one formatting tic, not a substance problem"
-        ],
+        "delivered": [],
         "changed": [
           "The research team decides for themselves where AI is used in qualitative work",
           "New capabilities no longer wait on me to build them",
-          "Teammates have used it to build a tool that digests a quarterly brand-tracking survey, to iterate on our internal wiki, and on other projects. I don't track every build, so take those as examples, not a count.",
-          "2/2 routing scenarios confirmed fixed with real tool-call evidence"
+          "Teammates have used it to build a tool that digests a quarterly brand-tracking survey, to iterate on our internal wiki, and on other projects. I don’t track every build, so take those as examples, not a count."
         ]
       },
       {
         "heading": "Reflection",
-        "learned": "Making AI easy to use and making it safe are the same design problem. The controls that mattered most were separation of duties and evaluation before trust, not more instructions. I also learned to say what a check cannot show. A passing static test supports only the behavior it tested. The same discipline that makes a UX finding credible, defining the question before picking the method and demanding evidence over impression, carries over directly into evaluating an AI system. The tools changed. The standard of proof didn’t.",
+        "learned": "Making AI easy to use and making it safe are the same design problem. The controls that mattered most were separation of duties and evaluation before trust, not more instructions. I also learned to say what a check cannot show. A passing static test supports only the behavior it tested.",
         "differently": "",
         "note": ""
       }
@@ -1268,13 +1328,13 @@ TOPO.cases = [
   {
     "id": "agent-run-audit",
     "waypoint": "agentic-ops",
-    "title": "Auditing a 28-Hour Agent Run Against Its Own Instructions",
-    "subtitle": "My first pass had real gaps. Reading the raw transcripts corrected them.",
-    "short": "Agent run audit",
-    "oneLiner": "An evaluation of a 28-hour, roughly 450-session AI build run, scored against its own instructions, corrected against the raw transcripts, and turned into standing rules and a spending cap.",
+    "title": "Stress Testing Autonomous AI Developer Tools",
+    "subtitle": "One big experiment to see where our agents and workflows succeeded, where they failed, and what to change before a more ambitious project.",
+    "short": "Stress test",
+    "oneLiner": "A 28-hour, roughly 450-session stress test of autonomous AI developer tools, scored against its own instructions and turned into standing rules and a spending cap.",
     "role": "Evaluated",
     "org": "Personal project",
-    "timeframe": "One-time audit",
+    "timeframe": "One experiment",
     "methods": [
       "Rubric design",
       "Instruction compliance scoring",
@@ -1292,6 +1352,7 @@ TOPO.cases = [
       {
         "heading": "Why it mattered",
         "paragraphs": [
+          "This was one big experiment: a stress test to see where the workflows and agents we created succeeded and failed, and what to change before using these tools on a real, more ambitious project.",
           "I run a small team of AI agents that build my own game, as a personal project outside my day job. One agent directs the work; dozens of worker agents execute individual tasks.",
           "For one chapter, I let that setup run largely unattended for about 28 hours. It opened roughly 450 worker sessions and spent about $630 at list token price (not an actual bill, just the comparable cost if I’d paid for every token at standard rates).",
           "When it finished, I didn’t just look at the output. I evaluated the process.",
@@ -1304,12 +1365,37 @@ TOPO.cases = [
         "paragraphs": [
           "I didn’t grade this against a generic checklist. I built the rubric from the actual instructions the directing agent had been given: the original task brief, and the decisions it logged as it went. Then I scored each piece of work against what it was told to do, not against what I wished it had done.",
           "That distinction mattered. Some of what looked like bad judgment was actually exact compliance with an instruction that turned out to be a bad one.",
-          "I scored it in two rounds, because checking first-pass findings against primary evidence matters more than trusting a well-written summary."
+          "I scored it in two rounds, so I could check my first findings against the primary evidence."
         ],
-        "bullets": [
-          "Round one: I scored from the directing agent’s own closing report, its running decisions log, and a cost table covering every session. That got most of the picture right, but it leaned on self-reporting for anything the agent itself hadn’t flagged. A few findings stayed at medium confidence because I had no way to independently check them yet.",
-          "Round two: I went back and opened the raw session records myself, 452 of 454, leaving two unmatched rather than guessing which file they belonged to."
-        ]
+        "bullets": [],
+        "sequence": {
+          "title": "From the run to the rules",
+          "steps": [
+            {
+              "phase": "The stress test",
+              "name": "About 28 hours, largely unattended",
+              "meta": "Roughly 450 worker sessions · about $630 at list token price",
+              "next": "Scored against the instructions it was given"
+            },
+            {
+              "phase": "Evaluation, round one",
+              "name": "Score from the reports",
+              "detail": "The directing agent’s closing report, its running decisions log, and a cost table covering every session. That got most of the picture right, but it leaned on self-reporting.",
+              "next": "A few findings stayed at medium confidence"
+            },
+            {
+              "phase": "Evaluation, round two",
+              "name": "Check against the raw records",
+              "detail": "I opened 452 of 454 session records myself, leaving two unmatched rather than guessing which file they belonged to.",
+              "next": "Some findings held up, and the wrong ones were corrected"
+            },
+            {
+              "phase": "What we changed",
+              "name": "Four rules and a spending cap",
+              "detail": "Set for the next run."
+            }
+          ]
+        }
       },
       {
         "heading": "What I built and what testing showed",
@@ -1404,7 +1490,7 @@ TOPO.cases = [
         "cluster": "Evaluation"
       },
       "notes": {
-        "participant": "Personal project · One-time audit"
+        "participant": "Personal project · Stress test"
       }
     },
     "shape": 7
@@ -1513,11 +1599,11 @@ TOPO.cases = [
         "participant": "4 games"
       },
       "arcade": {
-        "genre": "Rift Tactics · Coin Flick · Shuffle Shelf · Easel",
+        "genre": "Shuffle Shelf · Coin Flick · Rift Tactics · Easel",
         "status": "Discipline",
         "year": "2026",
-        "image": "assets/sbg/rift-tactics.jpg",
-        "imageAlt": "Rift Tactics battle screen: the unified objectives bar on top and the dock with Threat and End Turn under the hex board"
+        "image": "assets/sbg/coin-flick.jpg",
+        "imageAlt": "A Coin Flick table: coins with penguins on them on an icy board"
       }
     }
   },
@@ -1637,7 +1723,7 @@ TOPO.cases = [
         "participant": "4 games"
       },
       "arcade": {
-        "genre": "Rift Tactics · Coin Flick · Shuffle Shelf · Easel",
+        "genre": "Shuffle Shelf · Coin Flick · Rift Tactics · Easel",
         "status": "Discipline",
         "year": "2026",
         "image": "assets/sbg/shuffle-shelf.jpg",

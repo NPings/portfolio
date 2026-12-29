@@ -1,5 +1,5 @@
 /* Research Methods gimmick: a toolbox. One tray per method group, one tool per method.
-   Pick a tool to pull it out (detail card + links to the cases); Esc or "Put it back" returns it. */
+   Pick a tool to pull it out (detail card + links to the cases); Esc or "Close" returns it. */
 window.TOPO = window.TOPO || {}; TOPO.gimmicks = TOPO.gimmicks || {};
 TOPO.gimmicks.methods = {
   mount: function (el, ctx) {
@@ -14,13 +14,24 @@ TOPO.gimmicks.methods = {
       return null;
     }
     function link(c) { return '#w/' + esc(c.waypoint) + '/' + esc(c.id); }
+    // Resolve each method's `cases` ids once: redirect lookup, unknown ids warned and skipped, duplicates dropped.
     var methods = (TOPO.methods || []).map(function (m) {
-      if (m.best && !byId(m.best)) {
-        console.warn('[methods] "' + m.id + '": unknown case id "' + m.best + '", listing without a link');
-        var c = {}; for (var k in m) c[k] = m[k]; c.best = null; return c;
-      }
-      return m;
+      var seen = {}, found = [];
+      (Array.isArray(m.cases) ? m.cases : []).forEach(function (id) {
+        var c = byId(id);
+        if (!c) { console.warn('[methods] "' + m.id + '": unknown case id "' + id + '", skipped'); return; }
+        if (seen[c.id]) return;
+        seen[c.id] = 1; found.push(c);
+      });
+      var r = {}; for (var k in m) r[k] = m[k]; r.found = found; return r;
     });
+    // "In-depth interviews" -> "in-depth interviews"; "AI-assisted synthesis" and "LLM-as-a-judge" keep their capitals.
+    function lowerFirst(n) {
+      n = String(n == null ? '' : n);
+      var second = n.charAt(1);
+      if (second && second !== second.toLowerCase() && second === second.toUpperCase()) return n;
+      return n.charAt(0).toLowerCase() + n.slice(1);
+    }
     function find(id) { for (var i = 0; i < methods.length; i++) if (methods[i].id === id) return methods[i]; return null; }
 
     // One small line icon per tray, drawn as a tool shape. Decorative only.
@@ -36,25 +47,19 @@ TOPO.gimmicks.methods = {
     }
 
     function card(m) {
-      var b = m.best ? byId(m.best) : null;
-      var also = [];
-      if (b) {
-        var seen = {}; seen[b.id] = 1;
-        also = (m.also || []).map(byId).filter(function (c) { if (!c || seen[c.id]) return false; seen[c.id] = 1; return true; });
-      }
+      var f = m.found;
       return '<div class="m-card" id="m-card-' + esc(m.id) + '" role="region" aria-label="' + esc(m.name) + '">' +
         '<h5 class="m-name">' + esc(m.name) + '</h5>' +
         '<p class="m-what">' + esc(m.what) + '</p>' +
-        (b && m.proof ? '<p class="m-proof"><b>From the study:</b>' + esc(m.proof) + '</p>' : '') +
-        (b ? '<a class="m-see" href="' + link(b) + '">See it in: ' + esc(b.title) + ' \u2192</a>' : '') +
-        (also.length ? '<div class="m-also"><span>Also in:</span>' + also.map(function (c) { return '<a href="' + link(c) + '">' + esc(c.title) + '</a>'; }).join('') + '</div>' : '') +
-        '<button type="button" class="m-back">Put it back</button>' +
+        (f.length ? '<p class="m-cases-lead" id="m-lead-' + esc(m.id) + '">See case studies that included ' + esc(lowerFirst(m.name)) + ':</p>' +
+          '<ol class="m-cases" aria-labelledby="m-lead-' + esc(m.id) + '">' + f.map(function (c) { return '<li><a href="' + link(c) + '">' + esc(c.title) + '</a></li>'; }).join('') + '</ol>' : '') +
+        '<button type="button" class="m-back">Close</button>' +
         '</div>';
     }
     function tool(m) {
       return '<li><button type="button" class="m-tool" data-m="' + esc(m.id) + '" aria-expanded="false" aria-controls="m-slot-' + esc(m.group) + '">' +
         icon(m.group) + '<span class="m-tname">' + esc(m.name) + '</span>' +
-        (m.best ? '<span class="m-dot" aria-hidden="true"></span><span class="m-sr">, has a case study</span>' : '') + '</button></li>';
+        (m.found.length ? '<span class="m-dot" aria-hidden="true"></span><span class="m-sr">, has a case study</span>' : '') + '</button></li>';
     }
     function trays() {
       var n = 0;

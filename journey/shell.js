@@ -93,6 +93,8 @@
       P.trail = [.075 * W, .77 * H];
       var d = { 'intro': [.165, .585, 'r'], 'user-research': [.26, .37, 'r'], 'agentic-ops': [.50, .60, 'r'], 'methods': [.76, .32, 'r'], 'passions': [.90, .58, 'l'],
                 'resume': [.37, .87, 'r'], 'contact': [.62, .86, 'r'] };
+      // narrow desktop: ease the middle stop left so its card clears the Passions card (0.46 at 761px -> 0.50 from 1000px)
+      d['agentic-ops'][0] = .46 + .04 * Math.min(1, Math.max(0, (W - 760) / 240));
       for (var k in d) P[k] = [d[k][0] * W, d[k][1] * H, d[k][2]];
     } else {
       var t = [.18 * W, 190];
@@ -346,9 +348,10 @@
   function applyRedirects() {
     var R = TOPO.redirects; if (!R) return;
     var r = parse(); if (!r) return;
-    var w = r.w, c = r.c, wr = R.waypoint || {}, cr = R.cases || {};
+    var w = r.w, c = r.c, wr = R.waypoint || {}, cr = R.cases || {}, rm = R.removed || {};
     if (wr[w]) w = wr[w];
-    if (c && cr[c]) {
+    if (c && Object.prototype.hasOwnProperty.call(rm, c) && rm[c]) { w = rm[c]; c = null; }
+    else if (c && cr[c]) {
       c = cr[c];
       var tc = CASES.filter(function (x) { return x.id === c; })[0];
       if (tc && tc.waypoint) w = tc.waypoint;

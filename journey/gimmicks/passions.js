@@ -5,6 +5,18 @@ window.TOPO = window.TOPO || {}; TOPO.gimmicks = TOPO.gimmicks || {};
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function paras(a){ return (a || []).map(function(t){ return '<p class="p-copy">' + esc(t) + '</p>'; }).join(''); }
 
+function showcaseHTML(a){
+  a = Array.isArray(a) ? a.filter(function(x){ return x && x.name; }) : [];
+  if(!a.length) return '';
+  return '<ul class="h-projects p-show">' + a.map(function(g){
+    var shot = g.image
+      ? '<span class="h-shot"><img src="' + esc(g.image) + '" alt="' + esc(g.imageAlt || '') + '" loading="lazy" decoding="async"></span>'
+      : '<span class="h-shot is-blank" aria-hidden="true"><span class="h-initial">' + esc(String(g.name).charAt(0)) + '</span></span>';
+    return '<li class="h-proj">' + shot + '<div class="h-head"><h3 class="h-name">' + esc(g.name) + '</h3>' +
+      (g.tag ? '<span class="h-tag">' + esc(g.tag) + '</span>' : '') + '</div><p class="h-text">' + esc(g.text) + '</p></li>';
+  }).join('') + '</ul>';
+}
+
 function rosterHTML(r){
   if(!r) return '';
   var flow = r.flow || [];
@@ -32,7 +44,7 @@ function rosterHTML(r){
 
 TOPO.gimmicks.passions = {
   mount: function(el, ctx){
-    var P = TOPO.passions || {}, G = P.games || {}, H = P.homelab || {}, clip = G.clip || {}, sn = H.snake || {};
+    var P = TOPO.passions || {}, G = P.games || {}, H = P.homelab || {}, sn = H.snake || {};
     var wp = (ctx && ctx.waypoint) || {}, gcases = (ctx && ctx.cases) || [];
     el.classList.add('g-passions');
     el.innerHTML =
@@ -42,10 +54,7 @@ TOPO.gimmicks.passions = {
 
       '<section class="passion p-game" id="passions-game-design" aria-labelledby="pgd-title"><div class="p-wide">' +
         '<div class="p-fore"><span class="p-kick">' + esc(G.kicker) + '</span><h2 class="p-title" id="pgd-title" tabindex="-1">' + esc(G.title) + '</h2>' + paras(G.paragraphs) + '</div>' +
-        '<figure class="g-demo" aria-labelledby="g-cap"><figcaption class="g-cap" id="g-cap"><span class="g-kick">' + esc(clip.kicker) + '</span>' + esc(clip.text) +
-          '<span class="g-meta">' + esc(clip.meta) + '</span></figcaption>' +
-          '<div class="g-screen"><video class="g-mine" id="g-mine" muted loop playsinline preload="none" disablepictureinpicture poster="' + esc(clip.poster) + '" aria-label="' + esc(clip.label) + '"></video>' +
-          '<button type="button" class="g-tap" id="g-tap" aria-label="' + esc(clip.label) + '" hidden></button></div></figure></div>' +
+        showcaseHTML(G.showcase) + '</div>' +
         '<div class="p-games" id="p-games"><div class="pg-inner"><h3 class="pg-title" id="pg-cases" tabindex="-1">' + esc(G.casesTitle) + '</h3>' +
           (gcases.length ? '<ul class="pg-cards" aria-labelledby="pg-cases">' + gcases.map(function(c){
             var a = (c.theme && c.theme.arcade) || {};
@@ -70,9 +79,8 @@ TOPO.gimmicks.passions = {
     var caseHost = document.createElement('div'); caseHost.className = 'p-casehost'; caseHost.hidden = true; el.appendChild(caseHost);
     var $ = function(id){ return el.querySelector('#' + id); };
     var toggle = $('passions-motion'), svg = $('circuit'), lab = $('passions-homelab'), nav = el.querySelector('.p-nav');
-    var gameSec = $('passions-game-design'), cardsEl = $('p-games'), mine = $('g-mine'), tap = $('g-tap');
+    var gameSec = $('passions-game-design'), cardsEl = $('p-games');
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-    var saveData = !!(navigator.connection && navigator.connection.saveData);
     var arc = null, inCase = false, lastCard = null, open = true, paused = false;
     var SECS = {'game-design': gameSec, 'homelab': lab};
     var ALIAS = {'game-design':'game-design', gamer:'game-design', games:'game-design', homelab:'homelab', techie:'homelab', photographer:'top'};
@@ -138,32 +146,6 @@ TOPO.gimmicks.passions = {
     }
     svg.addEventListener('animationend', function(){ if(drawState === 'drawing' && --drawLeft <= 0) finishDraw(); });
 
-    /* ---------- game design: Rift Tactics clip ---------- */
-    var vNear = false, vOn = false, blocked = false;
-    function vWant(){ return open && !inCase && vOn && !paused && !reduce.matches && !document.hidden && !saveData; }
-    function vLoad(){ if(clip.video && !mine.getAttribute('src')){ mine.preload = 'auto'; mine.src = clip.video; } }
-    function vPlay(){
-      if(!vWant() || blocked || !vNear) return;
-      vLoad();
-      var p = mine.play();
-      if(p && p.catch) p.catch(function(e){ if(e && e.name === 'NotAllowedError'){ blocked = true; tap.hidden = false; } });
-    }
-    function vStop(){ mine.pause(); }
-    tap.addEventListener('click', function(){
-      vLoad(); var p = mine.play();
-      if(p && p.then) p.then(function(){ blocked = false; tap.hidden = true; }, function(){});
-      else { blocked = false; tap.hidden = true; }
-    });
-    mine.addEventListener('playing', function(){ blocked = false; tap.hidden = true; });
-    var nearIO = new IntersectionObserver(function(es){
-      if(es[0].isIntersecting && !vNear){ vNear = true; if(!saveData && !reduce.matches){ mine.preload = 'metadata'; vLoad(); } vPlay(); }
-    }, {root:root, rootMargin:'400px 0px'});
-    nearIO.observe(mine);
-    var playIO = new IntersectionObserver(function(es){
-      vOn = es[0].intersectionRatio >= .4; if(vOn) vPlay(); else vStop();
-    }, {root:root, threshold:[0, .4]});
-    playIO.observe(mine);
-
     /* ---------- homelab: Snake demo in an iframe ---------- */
     var demo = $('t-snake');
     function demoGame(){ try { return demo.contentWindow && demo.contentWindow.snake; } catch(e){ return null; } }
@@ -198,7 +180,7 @@ TOPO.gimmicks.passions = {
     }
 
     function setToggle(){ toggle.textContent = paused ? 'Play motion' : 'Pause motion'; }
-    function stopAll(){ vStop(); demoPause(); }
+    function stopAll(){ demoPause(); }
     function scrollToEl(s, smooth, focusSel){
       if(!s) return;
       var base = scroller ? scroller.getBoundingClientRect().top - scroller.scrollTop : -window.scrollY;
@@ -220,13 +202,12 @@ TOPO.gimmicks.passions = {
     toggle.addEventListener('click', function(){
       paused = !paused; setToggle();
       if(paused){ if(drawState === 'drawing') finishDraw(); stopAll(); }
-      else { if(reduce.matches){ vNear = true; vOn = true; vLoad(); mine.play().catch(function(){}); } else vPlay(); }
     });
-    function onVis(){ if(!open) return; if(document.hidden) stopAll(); else vPlay(); }
+    function onVis(){ if(open && document.hidden) stopAll(); }
     document.addEventListener('visibilitychange', onVis);
     function onReduce(){
       paused = reduce.matches; setToggle();
-      if(reduce.matches){ finishDraw(); stopAll(); } else vPlay();
+      if(reduce.matches){ finishDraw(); stopAll(); }
     }
     reduce.addEventListener('change', onReduce);
     var rzT = null, ro = new ResizeObserver(function(){
@@ -282,9 +263,8 @@ TOPO.gimmicks.passions = {
     return {
       unmount: function(){
         if(arc){ try { arc.unmount(); } catch(e){} arc = null; }
-        open = false; nearIO.disconnect(); playIO.disconnect(); demoIO.disconnect(); labIO.disconnect(); curIO.disconnect(); ro.disconnect();
+        open = false; demoIO.disconnect(); labIO.disconnect(); curIO.disconnect(); ro.disconnect();
         clearTimeout(drawT); clearTimeout(rzT); stopAll();
-        mine.removeAttribute('src'); mine.load();
         document.removeEventListener('visibilitychange', onVis); reduce.removeEventListener('change', onReduce);
         sideMQ.removeEventListener('change', demoSide);
         el.innerHTML = ''; el.classList.remove('g-passions');

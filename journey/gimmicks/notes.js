@@ -1,5 +1,29 @@
 /* SESSION NOTES gimmick: case view. Ported look of /reference/index.html aside.observer. */
 window.TOPO = window.TOPO || {}; TOPO.gimmicks = TOPO.gimmicks || {};
+/* Shared step diagram (used by notes.js and terminal.js). seq = { title, steps: [ { group, phase, name, meta, detail, next } ] }.
+   Returns an HTML string, or '' when there is no step with a name. Styling lives in notes.css and terminal.css (class prefix sq-). */
+TOPO.sequenceHTML = function (seq) {
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (x) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]; }); }
+  function str(x) { return typeof x === 'string' && x.trim() !== '' ? x : ''; }
+  var steps = (seq && Array.isArray(seq.steps) ? seq.steps : []).filter(function (s) { return s && str(s.name); });
+  if (!steps.length) return '';
+  var prev = '', h = '';
+  steps.forEach(function (s, n) {
+    var last = n === steps.length - 1, g = str(s.group);
+    h += '<li class="sq-step' + (n === 0 ? ' is-first' : '') + (last ? ' is-last' : '') + '">';
+    if (g && g !== prev) h += '<div class="sq-group">' + esc(g) + '</div>';
+    if (g) prev = g;
+    h += '<div class="sq-row"><span class="sq-node" aria-hidden="true">' + (n + 1) + '</span><div class="sq-body">' +
+      (str(s.phase) ? '<span class="sq-phase">' + esc(s.phase) + '</span>' : '') +
+      '<span class="sq-name">' + esc(s.name) + '</span>' +
+      (str(s.meta) ? '<span class="sq-meta">' + esc(s.meta) + '</span>' : '') +
+      (str(s.detail) ? '<span class="sq-detail">' + esc(s.detail) + '</span>' : '') + '</div></div>';
+    if (!last && str(s.next)) h += '<div class="sq-next"><span class="sq-arrow" aria-hidden="true">\u2193</span><span class="sq-next-text">' + esc(s.next) + '</span></div>';
+    h += '</li>';
+  });
+  return '<figure class="sq">' + (seq && str(seq.title) ? '<figcaption class="sq-title">' + esc(seq.title) + '</figcaption>' : '') +
+    '<ol class="sq-list" role="list">' + h + '</ol></figure>';
+};
 TOPO.gimmicks.notes = {
   render: function (el, c, opts) {
     opts = opts || {}; el.classList.add('g-notes');
@@ -20,11 +44,13 @@ TOPO.gimmicks.notes = {
     (c.sections || []).forEach(function (s) {
       if (s.appendix === true) { appx.push(s); return; }
       var figs = figList(s.figures);
-      var has = list(s.paragraphs).length || list(s.bullets).length || figs.length || list(s.delivered).length || list(s.changed).length || str(s.learned) || str(s.differently) || str(s.note) ||
+      var seqHTML = TOPO.sequenceHTML(s.sequence);
+      var has = list(s.paragraphs).length || seqHTML || list(s.bullets).length || figs.length || list(s.delivered).length || list(s.changed).length || str(s.learned) || str(s.differently) || str(s.note) ||
         (Array.isArray(s.findings) ? s.findings : []).some(function (f) { return f && (str(f.claim) || list(f.evidence).length || list(f.bullets).length || (f.quote && f.quote.text)); });
       if (!has) return;
       if (str(s.heading)) row('note-head', s.heading);
       list(s.paragraphs).forEach(function (p) { row('', p); });
+      if (seqHTML) row('note-seq', '', seqHTML);
       list(s.bullets).forEach(function (b) { row('note-key', b); });
       (Array.isArray(s.findings) ? s.findings : []).forEach(function (f, n) {
         if (!f) return;

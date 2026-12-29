@@ -99,7 +99,7 @@ TOPO.gimmicks.terminal = {
         return '<div class="c-sec"><details class="c-appx"><summary>## '+esc(s.heading)+'</summary>'+body+'</details></div>';
       }
       var figs = (Array.isArray(s.figures)?s.figures:[]).filter(function(f){return f && st(f.src);});
-      var body = ps(s.paragraphs)+ul(s.bullets);
+      var body = ps(s.paragraphs)+(TOPO.sequenceHTML ? TOPO.sequenceHTML(s.sequence) : '')+ul(s.bullets);
       (Array.isArray(s.findings)?s.findings:[]).forEach(function(f,n){
         if(!f) return;
         if(st(f.claim)) body += sub((n+1)+'. '+f.claim);
