@@ -25,5 +25,5 @@ TOPO.waypoints = [
 TOPO.redirects = {
   waypoint: { 'standard-bear-games': 'passions' },
   cases: { 'maestro': 'skill-kits', 'evaluating-my-agent': 'skill-kits', 'research-knowledge-base': 'research-automation-coordinator' },
-  removed: { 'trust-thresholds': 'user-research' }
+  removed: { 'trust-thresholds': 'user-research', 'interaction-interface-design': 'passions', 'gameplay-systems-design': 'passions' }
 };

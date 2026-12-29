@@ -91,19 +91,6 @@ TOPO.passions = {
         { name: 'Archimedes', does: 'Drives the coding agents, each one in its own sandbox.' } ] },
       { kind: 'agent', label: 'Check', items: [ { name: 'Minotaur', does: 'Reviews the work against the card. Never edits it. Sends it back if it falls short.' } ] }
     ],
-    loop: 'Falls short? Back to the maker.',
-    asideTitle: 'On call',
-    aside: [
-      { name: 'Troubleshooter', does: 'Finds the root cause when something breaks. Doesn’t fix it.' },
-      { name: 'Daedalus', does: 'Looks after the agents themselves: their instructions, models and skills.' },
-      { name: 'Icarus', does: 'Runs evaluations on the other agents.' },
-      { name: 'Janitor', does: 'Cleans up after everyone.', local: true },
-      { name: 'KB', does: 'Files my notes.', local: true },
-      { name: 'Daemon', does: 'Reads my Gmail and sends me a recap twice a day.', local: true },
-      { name: 'Money Man', does: 'Tracks my spending and budgets.', local: true },
-      { name: 'Plexi', does: 'Handles requests for the media server.', local: true },
-      { name: 'Sourcer', does: 'Finds free, legal copies of paywalled articles.', local: true }
-    ],
-    localNote: 'Runs on Strata, at home'
+    loop: 'Falls short? Back to the maker.'
   }
 };
