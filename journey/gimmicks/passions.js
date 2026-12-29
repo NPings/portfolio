@@ -12,9 +12,34 @@ function showcaseHTML(a){
     var shot = g.image
       ? '<span class="h-shot"><img src="' + esc(g.image) + '" alt="' + esc(g.imageAlt || '') + '" loading="lazy" decoding="async"></span>'
       : '<span class="h-shot is-blank" aria-hidden="true"><span class="h-initial">' + esc(String(g.name).charAt(0)) + '</span></span>';
-    return '<li class="h-proj">' + shot + '<div class="h-head"><h3 class="h-name">' + esc(g.name) + '</h3>' +
+    return '<li class="h-proj">' + shot + '<div class="h-head"><h4 class="h-name">' + esc(g.name) + '</h4>' +
       (g.tag ? '<span class="h-tag">' + esc(g.tag) + '</span>' : '') + '</div><p class="h-text">' + esc(g.text) + '</p></li>';
   }).join('') + '</ul>';
+}
+
+function workflowHTML(w){
+  if(!w) return '';
+  var steps = (w.steps || []).map(function(s, i){
+    var me = s.who === 'Me';
+    return '<li class="pf-step ' + (me ? 'is-me' : 'is-agents') + '"><div class="pf-top"><span class="pf-num">' + (i + 1) + '</span>' +
+      '<span class="pf-who">' + esc(s.who) + '</span></div><span class="pf-name">' + esc(s.name) + '</span>' +
+      '<p class="pf-text">' + esc(s.text) + '</p></li>';
+  }).join('');
+  return '<div class="p-flow"><h3 class="p-sub" id="pf-title">' + esc(w.title) + '</h3>' +
+    '<ol class="pf-steps" role="list" aria-labelledby="pf-title">' + steps + '</ol>' +
+    (w.note ? '<p class="pf-note">' + esc(w.note) + '</p>' : '') + '</div>';
+}
+
+function topicsHTML(G){
+  var groups = (G.topics || []).map(function(g){
+    return '<div class="pg-group"><h4 class="pg-gtitle">' + esc(g.title) + '</h4><ul class="pg-items">' +
+      (g.items || []).map(function(it){
+        return '<li class="pg-item"><h5 class="pg-iname">' + esc(it.name) + '</h5><span class="pg-game">' + esc(it.game) + '</span>' +
+          '<p class="pg-text">' + esc(it.text) + '</p></li>';
+      }).join('') + '</ul></div>';
+  }).join('');
+  return '<div class="p-games" id="p-games"><div class="pg-inner"><h3 class="pg-title" id="pg-topics">' + esc(G.topicsTitle) + '</h3>' +
+    '<div class="pg-topics">' + groups + '</div></div></div>';
 }
 
 function rosterHTML(r){
@@ -54,22 +79,17 @@ TOPO.gimmicks.passions = {
 
       '<section class="passion p-game" id="passions-game-design" aria-labelledby="pgd-title"><div class="p-wide">' +
         '<div class="p-fore"><span class="p-kick">' + esc(G.kicker) + '</span><h2 class="p-title" id="pgd-title" tabindex="-1">' + esc(G.title) + '</h2>' + paras(G.paragraphs) + '</div>' +
+        workflowHTML(G.workflow) +
+        '<h3 class="p-sub p-showtitle">' + esc(G.showcaseTitle) + '</h3>' +
         showcaseHTML(G.showcase) + '</div>' +
-        '<div class="p-games" id="p-games"><div class="pg-inner"><h3 class="pg-title" id="pg-cases" tabindex="-1">' + esc(G.casesTitle) + '</h3>' +
-          (gcases.length ? '<ul class="pg-cards" aria-labelledby="pg-cases">' + gcases.map(function(c){
-            var a = (c.theme && c.theme.arcade) || {};
-            return '<li><button type="button" class="pg-card" data-id="' + esc(c.id) + '">' +
-              (a.image ? '<span class="pg-shot"><img src="' + esc(a.image) + '" alt="" loading="lazy" decoding="async"></span>' : '') +
-              '<span class="pg-name">' + esc(c.title) + '</span>' +
-              '<span class="pg-one">' + esc(c.subtitle || c.oneLiner || '') + '</span>' +
-              '<span class="pg-go">Read the case study <span aria-hidden="true">&rarr;</span></span></button></li>';
-          }).join('') + '</ul>' : '') + '</div></div></section>' +
+        topicsHTML(G) + '</section>' +
 
       '<section class="passion homelab" id="passions-homelab" aria-labelledby="ph-title">' +
         '<div class="p-bg" aria-hidden="true"><svg class="circuit" id="circuit" focusable="false"></svg></div>' +
         '<div class="h-inner"><div class="p-fore"><span class="p-kick">' + esc(H.kicker) + '</span><h2 class="p-title" id="ph-title" tabindex="-1">' + esc(H.title) + '</h2>' + paras(H.paragraphs) + '</div>' +
         '<ul class="h-projects">' + (H.projects || []).map(function(p){
-          return '<li class="h-proj"><div class="h-head"><h3 class="h-name">' + esc(p.name) + '</h3><span class="h-tag">' + esc(p.tag) + '</span></div><p class="h-text">' + esc(p.text) + '</p></li>';
+          return '<li class="h-proj"><div class="h-head' + (p.status ? ' has-status' : '') + '"><h3 class="h-name">' + esc(p.name) + '</h3>' +
+            (p.status ? '<span class="h-status" role="img" aria-label="' + esc(p.status) + '" title="' + esc(p.status) + '"></span>' : (p.tag ? '<span class="h-tag">' + esc(p.tag) + '</span>' : '')) + '</div><p class="h-text">' + esc(p.text) + '</p></li>';
         }).join('') + '</ul>' +
         rosterHTML(P.roster) +
         '<figure class="t-demo" aria-labelledby="t-cap"><figcaption class="t-cap" id="t-cap"><span class="t-kick">' + esc(sn.kicker) + '</span>' + esc(sn.text) + '</figcaption>' +
@@ -79,14 +99,11 @@ TOPO.gimmicks.passions = {
     var caseHost = document.createElement('div'); caseHost.className = 'p-casehost'; caseHost.hidden = true; el.appendChild(caseHost);
     var $ = function(id){ return el.querySelector('#' + id); };
     var toggle = $('passions-motion'), svg = $('circuit'), lab = $('passions-homelab'), nav = el.querySelector('.p-nav');
-    var gameSec = $('passions-game-design'), cardsEl = $('p-games');
+    var gameSec = $('passions-game-design');
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-    var arc = null, inCase = false, lastCard = null, open = true, paused = false;
+    var arc = null, inCase = false, open = true, paused = false;
     var SECS = {'game-design': gameSec, 'homelab': lab};
     var ALIAS = {'game-design':'game-design', gamer:'game-design', games:'game-design', homelab:'homelab', techie:'homelab', photographer:'top'};
-    Array.prototype.forEach.call(el.querySelectorAll('.pg-card'), function(b){
-      b.addEventListener('click', function(){ lastCard = b.getAttribute('data-id'); ctx.openCase(lastCard); });
-    });
     function findCase(id){ return gcases.filter(function(c){ return c.id === id; })[0]; }
 
     /* nearest scrolling ancestor (the sheet body); null = the page */
@@ -171,12 +188,22 @@ TOPO.gimmicks.passions = {
     var wrap = el.querySelector('.r-wrap');
     function layoutLoop(){
       if(!wrap) return;
-      var steps = wrap.querySelectorAll('.r-step'), r = (P.roster && P.roster.flow) || [], mk = -1;
+      var steps = wrap.querySelectorAll('.r-step'), loop = wrap.querySelector('.r-loop'), r = (P.roster && P.roster.flow) || [], mk = -1;
       for(var i = 0; i < r.length; i++){ if(r[i].label === 'Make') mk = i; }
-      if(mk < 0 || !steps.length) return;
-      var a = steps[mk].querySelector('.r-row').getBoundingClientRect(), b = steps[steps.length - 1].querySelector('.r-row').getBoundingClientRect(), w = wrap.getBoundingClientRect();
-      wrap.style.setProperty('--lt', Math.round(a.top + a.height / 2 - w.top) + 'px');
-      wrap.style.setProperty('--lh', Math.max(0, Math.round((b.top + b.height / 2) - (a.top + a.height / 2))) + 'px');
+      if(mk < 0 || !steps.length || !loop) return;
+      var mkBoxes = steps[mk].querySelectorAll('.r-box'), lastBoxes = steps[steps.length - 1].querySelectorAll('.r-box');
+      if(!mkBoxes.length || !lastBoxes.length) return;
+      /* the maker box is the right-most box of the Make row; the checker is the last box of the last row */
+      var a = mkBoxes[0].getBoundingClientRect(), b = lastBoxes[0].getBoundingClientRect();
+      Array.prototype.forEach.call(mkBoxes, function(x){ var q = x.getBoundingClientRect(); if(q.right > a.right) a = q; });
+      Array.prototype.forEach.call(lastBoxes, function(x){ var q = x.getBoundingClientRect(); if(q.right > b.right) b = q; });
+      var w = wrap.getBoundingClientRect(), lx = loop.getBoundingClientRect().left, f = function(n){ return (Math.round(n * 100) / 100) + 'px'; };
+      var ay = a.top + a.height / 2, by = b.top + b.height / 2;
+      wrap.style.setProperty('--lt', f(ay - w.top));
+      wrap.style.setProperty('--lh', f(Math.max(0, by - ay)));
+      /* x offsets from the loop's left edge: arrow tip at the maker box edge, bottom dash at the checker box edge */
+      wrap.style.setProperty('--la', f(a.right - lx));
+      wrap.style.setProperty('--lb', f(b.right - lx));
     }
 
     function setToggle(){ toggle.textContent = paused ? 'Play motion' : 'Pause motion'; }
@@ -233,7 +260,7 @@ TOPO.gimmicks.passions = {
     function showCase(id){
       if(ALIAS[id]){ if(inCase) showList(); scrollTo(id, true); return; }
       var c = findCase(id); if(!c){ showList(); return; }
-      lastCard = id; inCase = true; stopAll(); if(drawState === 'drawing') finishDraw();
+      inCase = true; stopAll(); if(drawState === 'drawing') finishDraw();
       mainKids().forEach(function(n){ n.hidden = true; });
       caseHost.hidden = false;
       if(arc){ arc.showCase(id); return; }
@@ -251,8 +278,7 @@ TOPO.gimmicks.passions = {
       measure(); layoutLoop();
       setTimeout(function(){
         if(!open || inCase) return;
-        scrollToEl(cardsEl, false, '.pg-title');
-        var b = lastCard && cardsEl.querySelector('.pg-card[data-id="' + lastCard + '"]'); if(b) b.focus({preventScroll:true});
+        scrollToEl(gameSec, false, '.p-title');
       }, 0);
     }
 
