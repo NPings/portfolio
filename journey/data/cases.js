@@ -703,6 +703,7 @@ TOPO.cases = [
         "heading": "Why research mattered",
         "paragraphs": [
           "Experian has offered Credit Lock for a long time, and users regularly confuse it with a security freeze. A security freeze is a regulatory service. Credit Lock is a paid feature that brings value to the brand. People reach for both for the same reason, to protect their credit.",
+          "Product work usually comes back to a balance between user-centric solutions and business needs, and that balance runs through this whole case. The business needed its paid feature to stay and to stand out. Users needed to tell it apart from the free one.",
           "The central question was: how do we maintain both features without making it confusing for users, when their use cases align?"
         ],
         "bullets": []
@@ -745,7 +746,7 @@ TOPO.cases = [
           {
             "claim": "Promoting Lock before explaining it felt like a push",
             "evidence": [
-              "People who were already unsure of the difference disliked being pushed toward Lock. Some compared it to a dark pattern."
+              "People who were already unsure of the difference disliked being pushed toward Lock. Some compared it to a dark pattern. This is where the business need and the user need pulled against each other."
             ],
             "bullets": [],
             "quote": null
@@ -758,7 +759,8 @@ TOPO.cases = [
           "The new design improved on the live experience, but people still had a hard time understanding and accepting the differences between Freeze and Lock. The value of the paid tier was one of the main issues."
         ],
         "changed": [
-          "Lock and Freeze were merged into one entry point that puts the two features side by side. Lock was a business non-negotiable and had to visibly stand out against Freeze, so the team listed their differences right next to each other."
+          "Lock and Freeze were merged into one entry point that puts the two features side by side. Lock was a business non-negotiable and had to visibly stand out against Freeze, so the team listed their differences right next to each other. That was the balance: keep the paid feature prominent, and let people compare it directly with the free one.",
+          "Following the change, premium conversion improved and confused comments in support channels dropped. I read both as signs of success."
         ]
       }
     ],
@@ -1077,7 +1079,7 @@ TOPO.cases = [
           "Each rule is then turned into a gate that stops the work. Anything that would break a rule is a red action and has no override. Findings stay \"potential\" until the researcher approves each one.",
           "The finished, approved work then feeds the knowledge base. It’s a pilot project I’m using to help build Experian’s Applied AI process for future teams, working closely with the Applied AI team.",
           "It took three systems to get here, each solving what the last one couldn’t. A lot of the work was defining the data pipeline: where we stop to get researcher sign-off, when a human operator steps in, and when a manager approves new information for release.",
-          "Researcher sign-off and manager approval are fixed checkpoints. A human operator steps in only when the LLM-as-a-judge can’t make a safe determination on its own or needs additional input. Then the item rejoins the flow."
+          "Researcher sign-off and manager approval are fixed checkpoints. A human operator steps in only when the LLM-as-a-judge can’t make a safe determination on its own or needs additional input. Then the item rejoins the flow. That is rare. By my own estimate, not a measured rate, the judge escalates about 1 in every 50 decisions to a person."
         ],
         "bullets": [],
         "sequence": {
@@ -1175,6 +1177,14 @@ TOPO.cases = [
               "text": "Given enough friction, stakeholders don’t go looking for research. They just move forward without it.",
               "who": "Nick"
             }
+          },
+          {
+            "claim": "Beyond this workflow, I contribute to panel and vendor management",
+            "evidence": [
+              "I contribute to the management of a 5,000-member panel, including retention exercises and cycling. I also contribute to regular reviews and restructures of our tool and vendor stack."
+            ],
+            "bullets": [],
+            "quote": null
           }
         ]
       },
