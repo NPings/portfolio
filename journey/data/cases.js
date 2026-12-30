@@ -378,8 +378,8 @@ TOPO.cases = [
               "group": "Second cycle: what to build next",
               "phase": "Prioritization",
               "name": "Second MaxDiff ranking",
-              "meta": "870 respondents · 29 ideas · run by a teammate · December 2026",
-              "detail": "Which idea would make people most likely to use the service?",
+              "meta": "870 respondents · 29 ideas · December 2026",
+              "detail": "Which idea would make people most likely to use the service? It was team work overall. I built and ran this ranking and synthesized the results.",
               "next": "High and low performers went into interviews"
             },
             {
@@ -1079,7 +1079,7 @@ TOPO.cases = [
           "Each rule is then turned into a gate that stops the work. Anything that would break a rule is a red action and has no override. Findings stay \"potential\" until the researcher approves each one.",
           "The finished, approved work then feeds the knowledge base. It’s a pilot project I’m using to help build Experian’s Applied AI process for future teams, working closely with the Applied AI team.",
           "It took three systems to get here, each solving what the last one couldn’t. A lot of the work was defining the data pipeline: where we stop to get researcher sign-off, when a human operator steps in, and when a manager approves new information for release.",
-          "Researcher sign-off and manager approval are fixed checkpoints. A human operator steps in only when the LLM-as-a-judge can’t make a safe determination on its own or needs additional input. Then the item rejoins the flow. That is rare. By my own estimate, not a measured rate, the judge escalates about 1 in every 50 decisions to a person."
+          "Researcher sign-off and manager approval are fixed checkpoints. A human operator steps in only when the LLM-as-a-judge can’t make a safe determination on its own or needs additional input. Then the item rejoins the flow. Before the judge went live, we made sure it reached total agreement with the team’s own assessments on a limited sample. Escalation is rare. By my own estimate, not a measured rate, the judge escalates about 1 in every 50 decisions to a person."
         ],
         "bullets": [],
         "sequence": {
@@ -1181,7 +1181,7 @@ TOPO.cases = [
           {
             "claim": "Beyond this workflow, I contribute to panel and vendor management",
             "evidence": [
-              "I contribute to the management of a 5,000-member panel, including retention exercises and cycling. I also contribute to regular reviews and restructures of our tool and vendor stack."
+              "I contribute to the management of a 5,000-member panel, including retention exercises and cycling, and I own and forecast the panel spend budget. I also contribute to regular reviews and restructures of our tool and vendor stack, and I have completed a full vendor onboarding in coordination with our internal procurement teams."
             ],
             "bullets": [],
             "quote": null
