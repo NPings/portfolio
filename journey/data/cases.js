@@ -349,8 +349,8 @@ TOPO.cases = [
               "group": "First cycle: from rough idea to tested plan",
               "phase": "Ideation",
               "name": "First MaxDiff ranking",
-              "meta": "Run by a teammate",
-              "detail": "Ranked use cases for a debt payoff plan.",
+              "meta": "Team work",
+              "detail": "Ranked use cases for a debt payoff plan. I built and ran this one too.",
               "next": "Picked the use cases to take to people, and informed the prototype designs"
             },
             {
@@ -1158,9 +1158,9 @@ TOPO.cases = [
             "quote": null
           },
           {
-            "claim": "Failures become golden cases; scoring is still being calibrated",
+            "claim": "Failures become golden cases",
             "evidence": [
-              "Any meaningful failure becomes a reviewed golden-dataset case. The scoring rubric and thresholds are defined but still being calibrated with the team."
+              "Any meaningful failure becomes a reviewed golden-dataset case. The scoring rubric and thresholds are defined."
             ],
             "bullets": [],
             "quote": null
