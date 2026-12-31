@@ -3,7 +3,10 @@
 (function(){
 window.TOPO = window.TOPO || {}; TOPO.gimmicks = TOPO.gimmicks || {};
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-function paras(a){ return (a || []).map(function(t){ return '<p class="p-copy">' + esc(t) + '</p>'; }).join(''); }
+function paras(a){ return (a || []).map(function(t){
+  // Link replace runs on the already-escaped string and only accepts https URLs.
+  var h = esc(t).replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" style="color:var(--leaf)">$1</a>');
+  return '<p class="p-copy">' + h + '</p>'; }).join(''); }
 
 function showcaseHTML(a){
   a = Array.isArray(a) ? a.filter(function(x){ return x && x.name; }) : [];
@@ -31,6 +34,7 @@ function workflowHTML(w){
 }
 
 function topicsHTML(G){
+  if(!Array.isArray(G.topics) || !G.topics.length) return '';
   var groups = (G.topics || []).map(function(g){
     return '<div class="pg-group"><h4 class="pg-gtitle">' + esc(g.title) + '</h4><ul class="pg-items">' +
       (g.items || []).map(function(it){
@@ -80,7 +84,7 @@ TOPO.gimmicks.passions = {
       '<section class="passion p-game" id="passions-game-design" aria-labelledby="pgd-title"><div class="p-wide">' +
         '<div class="p-fore"><span class="p-kick">' + esc(G.kicker) + '</span><h2 class="p-title" id="pgd-title" tabindex="-1">' + esc(G.title) + '</h2>' + paras(G.paragraphs) + '</div>' +
         workflowHTML(G.workflow) +
-        '<h3 class="p-sub p-showtitle">' + esc(G.showcaseTitle) + '</h3>' +
+        (G.showcaseTitle ? '<h3 class="p-sub p-showtitle">' + esc(G.showcaseTitle) + '</h3>' : '') +
         showcaseHTML(G.showcase) + '</div>' +
         topicsHTML(G) + '</section>' +
 
