@@ -40,17 +40,28 @@ TOPO.gimmicks.methods = {
       evaluative:      '<circle cx="10" cy="10" r="6"/><path d="M14.5 14.5 21 21"/>',
       quantitative:    '<rect x="2" y="8" width="20" height="8" rx="1"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>',
       'ai-evaluation': '<path d="M14.5 4.5a4 4 0 0 0 4.9 4.9L10 18.8a2.1 2.1 0 1 1-3-3l9.4-9.4a4 4 0 0 1-1.9-1.9z"/>',
-      operations:      '<path d="M12 3 21 8 12 13 3 8z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/>'
+      operations:      '<path d="M12 3 21 8 12 13 3 8z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/>',
+      analysis:        '<path d="M3 20h18"/><path d="M6 20v-7M11 20V6M16 20v-10M21 20v-4"/>',
+      'mixed-methods': '<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>'
     };
     function icon(g) {
       return '<svg class="m-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (ICONS[g] || '<circle cx="12" cy="12" r="7"/>') + '</svg>';
     }
 
+    function tagRow(label, vals) {
+      if (!Array.isArray(vals) || !vals.length) return '';
+      return '<div class="m-tagrow"><dt class="m-tagk">' + esc(label) + '</dt><dd class="m-tagv"><span class="m-pill">' + esc(vals.join(' and ')) + '</span></dd></div>';
+    }
+    function tags(m) {
+      var rows = tagRow('Generative or evaluative', m.approach) + tagRow('Attitudinal or behavioral', m.focus);
+      if (!rows && !m.tagNote) return '';
+      return (rows ? '<dl class="m-tags">' + rows + '</dl>' : '') + (m.tagNote ? '<p class="m-tagnote">' + esc(m.tagNote) + '</p>' : '');
+    }
     function card(m) {
       var f = m.found;
       return '<div class="m-card" id="m-card-' + esc(m.id) + '" role="region" aria-label="' + esc(m.name) + '">' +
         '<h5 class="m-name">' + esc(m.name) + '</h5>' +
-        '<p class="m-what">' + esc(m.what) + '</p>' +
+        '<p class="m-what">' + esc(m.what) + '</p>' + tags(m) +
         (f.length ? '<p class="m-cases-lead" id="m-lead-' + esc(m.id) + '">See case studies that included ' + esc(lowerFirst(m.name)) + ':</p>' +
           '<ol class="m-cases" aria-labelledby="m-lead-' + esc(m.id) + '">' + f.map(function (c) { return '<li><a href="' + link(c) + '">' + esc(c.title) + '</a></li>'; }).join('') + '</ol>' : '') +
         '<button type="button" class="m-back">Close</button>' +
@@ -94,9 +105,11 @@ TOPO.gimmicks.methods = {
     el.innerHTML = '<div class="m-wrap is-in"><p class="m-kick">Stop 04 \u00B7 Field guide</p>' +
       '<h3 class="m-lead">Browse by method<span class="dot">.</span></h3>' +
       '<figure class="m-chest">' + BOX +
-      '<figcaption class="m-p">The methods I use. A dot means there\'s a case study to go with it.</figcaption></figure>' +
+      '<figcaption class="m-p">The methods I choose from. A dot means there\'s a case study to go with it.</figcaption></figure>' +
+      '<div class="m-interview"></div>' +
       '<div class="m-trays">' + trays() + '</div></div>';
     var traysEl = el.querySelector('.m-trays');
+    var interview = null;
 
     function putBack(focusTool) {
       if (!out) return;
@@ -123,6 +136,19 @@ TOPO.gimmicks.methods = {
         try { c.scrollIntoView({ block: 'nearest', behavior: ctx && ctx.reducedMotion ? 'auto' : 'smooth' }); } catch (e) { c.scrollIntoView(false); }
       }
     }
+    // The interview's result buttons: open that method's card (never close it on a repeat click), then focus it.
+    function onPick(id) {
+      var m = find(id);
+      if (!m) { console.warn('[methods] interview pick: unknown method "' + id + '", skipped'); return; }
+      if (out !== id) pull(id);
+      var c = el.querySelector('#m-card-' + id);
+      if (!c) return;
+      c.setAttribute('tabindex', '-1');
+      try { c.focus({ preventScroll: true }); } catch (e) { c.focus(); }
+      try { c.scrollIntoView({ block: 'nearest', behavior: ctx && ctx.reducedMotion ? 'auto' : 'smooth' }); } catch (e2) { c.scrollIntoView(false); }
+    }
+    var ihost = el.querySelector('.m-interview');
+    if (TOPO.methodsInterview && ihost) interview = TOPO.methodsInterview.mount(ihost, { reducedMotion: !!(ctx && ctx.reducedMotion), onPick: onPick });
     function onClick(e) {
       var t = e.target.closest && e.target.closest('.m-tool, .m-back');
       if (!t || !el.contains(t)) return;
@@ -138,6 +164,7 @@ TOPO.gimmicks.methods = {
       unmount: function () {
         el.removeEventListener('click', onClick);
         document.removeEventListener('keydown', onKey, true);
+        if (interview) { interview.unmount(); interview = null; }
         el.classList.remove('g-methods', 'is-rm'); el.innerHTML = '';
       },
       showCase: function () {},
