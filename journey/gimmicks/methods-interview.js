@@ -1,8 +1,9 @@
 /* Research Methods interview: "Which method would I pick?" A short decision-tree quiz, plus a view of the whole tree.
-   It is a scoped module on the Research Methods waypoint, not a new waypoint, because it shares the trays' data
-   (TOPO.methods) and opens their cards through opts.onPick.
+   It is the whole Research Methods page. Every method name, in the result and in the tree, is a button that opens that
+   method's detail inline, in a slot right beside it (opts.detail builds the card). Several slots can be open at once.
    Everything about the tree comes from TOPO.methodsTree (data/methods-tree.js); nothing about it is hard-coded here.
-   TOPO.methodsInterview.mount(host, { reducedMotion, onPick(id) }) returns { unmount }. */
+   TOPO.methodsInterview.mount(host, { reducedMotion, detail(id, domId) -> html, hasCase(id) -> bool })
+   returns { unmount, closeAll }. */
 window.TOPO = window.TOPO || {};
 TOPO.methodsInterview = {
   mount: function (host, opts) {
@@ -11,7 +12,7 @@ TOPO.methodsInterview = {
     var tree = TOPO.methodsTree;
     if (!tree || !tree.nodes || !tree.start) {
       console.warn('[methods-interview] no TOPO.methodsTree, interview not mounted');
-      return { unmount: function () {} };
+      return { unmount: function () {}, closeAll: function () {} };
     }
     var nodes = tree.nodes, methods = TOPO.methods || [];
     var answers = [];       // [{ n: nodeId, o: optionId }]
@@ -116,15 +117,24 @@ TOPO.methodsInterview = {
       if (r.depth) picks.depth = (r.depth.methods || []).slice();
       return { sentence: parts.join(' '), picks: picks, techNode: r.techNode };
     }
-    function pickGroup(label, ids) {
-      var seen = {}, items = [];
+    // One button per method; it opens that method's detail in the slot with id slotId. Unknown ids are skipped.
+    function methodBtn(id, slotId) {
+      var nm = nameOf(id); if (!nm) return '';
+      var dot = typeof opts.hasCase === 'function' && opts.hasCase(id)
+        ? '<span class="mi-dot" aria-hidden="true"></span><span class="mi-sr">, has a case study</span>' : '';
+      return '<button type="button" class="mi-m" data-act="method" data-m="' + esc(id) + '" aria-expanded="false" aria-controls="' + esc(slotId) + '">' +
+        '<span class="mi-mname">' + esc(nm) + '</span>' + dot + '</button>';
+    }
+    function slotHTML(slotId) { return '<div class="mi-slot" id="' + esc(slotId) + '" hidden></div>'; }
+    function pickGroup(key, label, ids) {
+      var seen = {}, items = [], slotId = 'mi-slot-r-' + key;
       ids.forEach(function (id) {
         if (!id || seen[id]) return; seen[id] = 1;
-        var nm = nameOf(id); if (!nm) return;
-        items.push('<li><button type="button" class="mi-pick" data-act="pick" data-pick="' + esc(id) + '"><span class="mi-pname">' + esc(nm) + '</span></button></li>');
+        var b = methodBtn(id, slotId);
+        if (b) items.push('<li>' + b + '</li>');
       });
       if (!items.length) return '';
-      return '<div class="mi-pg"><p class="mi-pl">' + esc(label) + '</p><ul class="mi-picks">' + items.join('') + '</ul></div>';
+      return '<div class="mi-pg"><p class="mi-pl">' + esc(label) + '</p><ul class="mi-picks">' + items.join('') + '</ul>' + slotHTML(slotId) + '</div>';
     }
 
     // ---- shared bits ----
@@ -145,7 +155,7 @@ TOPO.methodsInterview = {
       }).join('');
       return '<div class="mi-card" data-node="' + esc(n.id) + '">' +
         '<p class="mi-meta">Question ' + num + (n.area ? ' \u00B7 ' + esc(n.area) : '') + '</p>' +
-        '<h5 class="mi-h" tabindex="-1">' + esc(n.q) + '</h5>' + (n.hint ? '<p class="mi-hint">' + esc(n.hint) + '</p>' : '') +
+        '<h4 class="mi-h" tabindex="-1">' + esc(n.q) + '</h4>' + (n.hint ? '<p class="mi-hint">' + esc(n.hint) + '</p>' : '') +
         '<ul class="mi-answers">' + os + '</ul></div>' + controls(w.path, w.cur);
     }
 
@@ -154,10 +164,11 @@ TOPO.methodsInterview = {
       var cell = res.techNode && res.techNode.cell;
       var line = cell && cell.focus && cell.approach ? '<p class="mi-note">Your answers pointed me to ' + esc(cell.focus) + ', ' + esc(cell.approach) + ' methods.</p>' : '';
       return '<div class="mi-card mi-result">' +
-        '<h5 class="mi-h mi-kick" tabindex="-1">What I\'d run</h5>' +
+        '<h4 class="mi-h mi-kick" tabindex="-1">What I\'d run</h4>' +
         '<p class="mi-sentence">' + res.sentence + '</p>' +
-        pickGroup('Design', pk.design) + pickGroup('Lead methods', pk.lead) + pickGroup('Supplement with', pk.supp) +
-        pickGroup('Time', pk.time) + pickGroup('Analysis', pk.depth) + line + '</div>' + controls(w.path, null);
+        '<p class="mi-note">Open any of these to see what it is. A dot means there\'s a case study to go with it.</p>' +
+        pickGroup('design', 'Design', pk.design) + pickGroup('lead', 'Lead methods', pk.lead) + pickGroup('supp', 'Supplement with', pk.supp) +
+        pickGroup('time', 'Time', pk.time) + pickGroup('depth', 'Analysis', pk.depth) + line + '</div>' + controls(w.path, null);
     }
 
     // ---- full tree ----
@@ -188,22 +199,48 @@ TOPO.methodsInterview = {
       Object.keys(nodes).forEach(function (k) { var o = (nodes[k].options || [])[0]; if (!def && o && o.method) def = o.method; });
       return id === def ? 'Snapshot by default, so I skip the time question.' : 'This one needs time, so I skip the time question.';
     }
-    function names(ids) { return (ids || []).map(nameOf).filter(Boolean).map(esc); }
-    function optExtras(o) {
+    function btns(ids, slotId) { return (ids || []).map(function (id) { return methodBtn(id, slotId); }).join(''); }
+    function xrow(label, ids, slotId) {
+      var b = btns(ids, slotId);
+      return b ? '<div class="mi-xrow"><span class="mi-xl">' + esc(label) + '</span><span class="mi-xb">' + b + '</span></div>' : '';
+    }
+    function optExtras(o, slotId) {
       var x = [];
-      if (o.design) { var d = nameOf(o.design); if (d) x.push('<span class="mi-x">Design: ' + esc(d) + '</span>'); }
+      if (o.design) x.push(xrow('Design', [o.design], slotId));
       if (o.quant || o.qual) {
-        var lead = names([o.quant, o.qual]), sup = names(o.supplements);
-        if (lead.length) x.push('<span class="mi-x">Lead: ' + lead.join(' and ') + '</span>');
-        if (sup.length) x.push('<span class="mi-x">Supplement: ' + sup.join(', ') + '</span>');
+        x.push(xrow('Lead', [o.quant, o.qual], slotId));
+        x.push(xrow('Supplement', o.supplements, slotId));
       }
-      if (o.method) { var t = nameOf(o.method); if (t) x.push('<span class="mi-x">Sets: ' + esc(t) + '</span>'); }
+      if (o.method) x.push(xrow('Sets', [o.method], slotId));
       if (o.methods) {
-        var ms = names(o.methods);
-        if (ms.length) x.push('<span class="mi-x">Sets: ' + ms.join(', ') + '</span>');
+        x.push(xrow('Sets', o.methods, slotId));
         if (o.note) x.push('<span class="mi-x">' + esc(o.note) + '</span>');
       }
       return x.join('');
+    }
+    // Methods no option in the tree points to, grouped by TOPO.methodGroups. Computed from the data.
+    function restHTML() {
+      var used = {};
+      function use(id) { if (id) used[id] = 1; }
+      Object.keys(nodes).forEach(function (k) {
+        var n = nodes[k]; use(n.time);
+        (n.options || []).forEach(function (o) {
+          use(o.design); use(o.quant); use(o.qual); use(o.method); use(o.time);
+          (o.supplements || []).forEach(use); (o.methods || []).forEach(use);
+        });
+      });
+      var out = '';
+      (TOPO.methodGroups || []).forEach(function (g) {
+        var slotId = 'mi-slot-x-' + g.id;
+        var items = methods.filter(function (m) { return m.group === g.id && !used[m.id]; })
+          .map(function (m) { return methodBtn(m.id, slotId); }).filter(Boolean);
+        if (!items.length) return;
+        out += '<div class="mi-rg" data-g="' + esc(g.id) + '"><div class="mi-fhead"><span class="mi-q">' + esc(g.label) + '</span></div>' +
+          '<div class="mi-rl">' + items.join('') + '</div>' + slotHTML(slotId) + '</div>';
+      });
+      if (!out) return '';
+      return '<section class="mi-rest" aria-labelledby="mi-rest-h"><h5 class="mi-resth" id="mi-rest-h">Not in the interview</h5>' +
+        '<p class="mi-note">The interview doesn\'t ask about these, but I use them too.</p>' + out + '</section>';
     }
     function treeHTML(w, collapsed) {
       var g = graph(), chosen = {}, drawn = {};
@@ -216,14 +253,14 @@ TOPO.methodsInterview = {
         var isTech = !!n.cell;
         var preset = n.time ? '<p class="mi-pre">' + esc(presetNote(n.time)) + '</p>' : '';
         var lis = os.map(function (o) {
-          var on = chosen[id] === o.id, nx = nextOf(o), inner = '';
+          var on = chosen[id] === o.id, nx = nextOf(o), inner = '', slotId = 'mi-slot-' + id + '-' + o.id;
           if (o.time) inner += '<p class="mi-pre">' + esc(presetNote(o.time)) + '</p>';
           if (nx != null && node(nx)) {
             if (g.isShared(nx)) inner += '<p class="mi-then-q">Then: ' + esc(nodes[nx].q) + '</p>';
             else if (!same) inner += fork(nx);
           }
           return '<li class="mi-o' + (on ? ' is-chosen' : '') + '" data-opt="' + esc(id) + ':' + esc(o.id) + '">' +
-            '<div class="mi-obody"><span class="mi-olabel">' + esc(o.label) + '</span>' + (on ? '<span class="mi-sr"> (your answer)</span>' : '') + optExtras(o) + '</div>' + inner + '</li>';
+            '<div class="mi-obody"><span class="mi-olabel">' + esc(o.label) + '</span>' + (on ? '<span class="mi-sr"> (your answer)</span>' : '') + optExtras(o, slotId) + '</div>' + slotHTML(slotId) + inner + '</li>';
         }).join('');
         var head = '<span class="mi-area">' + esc(n.area || '') + '</span><span class="mi-q">' + esc(n.q) + '</span>';
         var body = preset + '<ul class="mi-tl">' + lis + '</ul>';
@@ -237,19 +274,20 @@ TOPO.methodsInterview = {
       }
       var main = fork(tree.start);
       var rest = g.shared.map(function (id) { return fork(id); }).join('');
-      return '<div class="mi-treewrap"><h5 class="mi-h" tabindex="-1">The full decision tree</h5>' +
+      return '<div class="mi-treewrap"><h4 class="mi-h" tabindex="-1">The full decision tree</h4>' +
+        '<p class="mi-note">Every question and every answer. Open a method to see what it is. A dot means there\'s a case study to go with it.</p>' +
         '<div class="mi-btns"><button type="button" class="mi-ghost" data-act="collapse">' + (collapsed ? 'Expand all' : 'Collapse all') + '</button></div>' +
-        '<div class="mi-tree">' + main + (rest ? '<div class="mi-shared">' + rest + '</div>' : '') + '</div></div>';
+        '<div class="mi-tree">' + main + (rest ? '<div class="mi-shared">' + rest + '</div>' : '') + restHTML() + '</div></div>';
     }
 
     // ---- shell ----
-    host.innerHTML = '<div class="mi"><div class="mi-tray">' +
-      '<h4 class="mi-plate"><span class="mi-no" aria-hidden="true">?</span>Which method would I pick?</h4>' +
+    host.innerHTML = '<div class="mi">' +
       '<p class="mi-lead">Tell me about your study. A few quick questions, and I\'ll tell you what I\'d run.</p>' +
       '<div class="mi-top"><button type="button" class="mi-toggle" data-act="toggle"></button></div>' +
-      '<div class="mi-body"></div></div></div>';
+      '<div class="mi-body"></div></div>';
     var root = host.querySelector('.mi'), body = host.querySelector('.mi-body'), toggle = host.querySelector('.mi-toggle');
     var collapsed = false;
+    var opened = [];        // method buttons opened, most recent last
     if (opts.reducedMotion) root.classList.add('is-rm');
 
     function reducedMotion() {
@@ -258,6 +296,7 @@ TOPO.methodsInterview = {
     }
     function render(moveFocus) {
       var w = walk();
+      opened = [];
       toggle.textContent = view === 'tree' ? 'Back to the interview' : 'See the full decision tree';
       if (view === 'tree') body.innerHTML = treeHTML(w, collapsed);
       else if (w.cur == null) body.innerHTML = resultView(w);
@@ -289,6 +328,50 @@ TOPO.methodsInterview = {
       if (b) b.textContent = open === all.length ? 'Collapse all' : 'Expand all';
     }
 
+    // ---- inline details ----
+    function slotBtns(slot) {
+      var all = host.querySelectorAll('.mi-m'), r = [], i;
+      for (i = 0; i < all.length; i++) if (all[i].getAttribute('aria-controls') === slot.id) r.push(all[i]);
+      return r;
+    }
+    function closeSlot(slot) {
+      var bs = slotBtns(slot), i, k;
+      for (i = 0; i < bs.length; i++) {
+        bs[i].setAttribute('aria-expanded', 'false'); bs[i].classList.remove('is-open');
+        k = opened.indexOf(bs[i]); if (k >= 0) opened.splice(k, 1);
+      }
+      slot.innerHTML = ''; slot.hidden = true;
+    }
+    function closeAll() {
+      var slots = host.querySelectorAll('.mi-slot'), i;
+      for (i = 0; i < slots.length; i++) if (!slots[i].hidden) closeSlot(slots[i]);
+      opened = [];
+    }
+    function openMethod(btn) {
+      var slot = document.getElementById(btn.getAttribute('aria-controls'));
+      if (!slot || !host.contains(slot)) return;
+      if (btn.classList.contains('is-open')) { closeSlot(slot); btn.focus(); return; }
+      var id = btn.getAttribute('data-m');
+      var html = typeof opts.detail === 'function' ? opts.detail(id, slot.id + '-' + id) : '';
+      if (!html) { warn('no detail for method "' + id + '"'); return; }
+      closeSlot(slot);
+      slot.innerHTML = html; slot.hidden = false;
+      btn.setAttribute('aria-expanded', 'true'); btn.classList.add('is-open');
+      opened.push(btn);
+      // Scroll the slot, not the card: the card is still mid-animation, so its own box is off by a few pixels.
+      if (slot.scrollIntoView) {
+        try { slot.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' }); } catch (e) { slot.scrollIntoView(false); }
+      }
+    }
+    function onKey(e) {
+      if (e.key !== 'Escape' || !host.querySelector('.mi-m.is-open')) return;
+      var last = null, i;
+      for (i = opened.length - 1; i >= 0; i--) if (host.contains(opened[i])) { last = opened[i]; break; }
+      e.stopPropagation(); e.preventDefault();
+      closeAll();
+      if (last) last.focus();
+    }
+
     function onClick(e) {
       var sum = e.target.closest && e.target.closest('summary');
       if (sum && host.contains(sum)) { clearTimeout(timer); timer = setTimeout(syncCollapse, 0); return; }
@@ -314,16 +397,24 @@ TOPO.methodsInterview = {
         var want = open !== all.length; // anything closed: open everything, otherwise close everything
         for (j = 0; j < all.length; j++) all[j].open = want;
         syncCollapse();
-      } else if (act === 'pick') {
-        var id = t.getAttribute('data-pick');
-        if (id && typeof opts.onPick === 'function') opts.onPick(id);
+      } else if (act === 'method') { openMethod(t); }
+      else if (act === 'close') {
+        var slot = t.closest('.mi-slot');
+        if (!slot) return;
+        var bs = slotBtns(slot), ob = null, q;
+        for (q = 0; q < bs.length; q++) if (bs[q].classList.contains('is-open')) ob = bs[q];
+        closeSlot(slot);
+        if (ob) ob.focus();
       }
     }
     host.addEventListener('click', onClick);
+    document.addEventListener('keydown', onKey, true);
     render(false);
     return {
+      closeAll: closeAll,
       unmount: function () {
         host.removeEventListener('click', onClick);
+        document.removeEventListener('keydown', onKey, true);
         clearTimeout(timer);
         host.innerHTML = '';
       }
