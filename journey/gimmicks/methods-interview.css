@@ -9,7 +9,7 @@
 /* buttons */
 .g-methods .mi .mi-toggle,.g-methods .mi .mi-ghost{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;background:transparent;color:#2F5B44;border:1.5px dashed #7E9C60;border-radius:999px;font:500 12px/1.3 "IBM Plex Mono",monospace;letter-spacing:.04em;cursor:pointer;text-align:left;max-width:100%}
 .g-methods .mi .mi-toggle:hover,.g-methods .mi .mi-ghost:hover{border-style:solid;border-color:#2F5B44}
-.g-methods .mi button:focus-visible,.g-methods .mi summary:focus-visible{outline:2px solid #2F5B44;outline-offset:3px}
+.g-methods .mi button:focus-visible{outline:2px solid #2F5B44;outline-offset:3px}
 .g-methods .mi .mi-m.is-open:focus-visible{outline-color:#16241C}
 .g-methods .mi .mi-h:focus{outline:none}
 .g-methods .mi .mi-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -54,53 +54,20 @@
 .g-methods .mi .mi-clist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;min-width:0}
 .g-methods .mi .mi-clist li{margin:0;padding:2px 0 2px 12px;border-left:3px solid #B87333;font-size:17px;line-height:1.4;color:#16241C;overflow-wrap:anywhere;min-width:0}
 
-/* full tree */
-.g-methods .mi .mi-treewrap{min-width:0}
-.g-methods .mi .mi-tree{margin-top:14px;min-width:0}
-.g-methods .mi .mi-fork{margin:0;min-width:0}
-.g-methods .mi .mi-fhead{display:block;padding:8px 10px;background:#F8FAF4;border:1px solid #C8D3BE;border-left:4px solid #B87333;border-radius:3px;list-style:none;cursor:default}
-.g-methods .mi details>summary.mi-fhead{cursor:pointer}
-.g-methods .mi summary.mi-fhead::-webkit-details-marker{display:none}
-.g-methods .mi summary.mi-fhead{position:relative;padding-right:40px}
-.g-methods .mi summary.mi-fhead::before,.g-methods .mi summary.mi-fhead::after{content:"";position:absolute;right:14px;top:50%;background:#B87333;pointer-events:none}
-.g-methods .mi summary.mi-fhead::before{width:12px;height:2px;margin-top:-1px;margin-right:0}
-.g-methods .mi summary.mi-fhead::after{width:2px;height:12px;margin-top:-6px;right:19px}
-.g-methods .mi details[open]>summary.mi-fhead::after{display:none}
-.g-methods .mi .mi-area{display:block;font:500 10.5px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#3B5245}
-.g-methods .mi .mi-q{display:block;font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
-.g-methods .mi .mi-pre,.g-methods .mi .mi-then-q{margin:6px 0 0;font:500 11px/1.4 "IBM Plex Mono",monospace;letter-spacing:.04em;color:#3B5245;overflow-wrap:anywhere}
-.g-methods .mi .mi-terms{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:12px 0 0;padding:0;min-width:0}
-.g-methods .mi .mi-terms dt{margin:0;padding-top:3px;font:500 10.5px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#3B5245}
-.g-methods .mi .mi-terms dd{margin:0;font-size:16px;line-height:1.4;color:#3B5245;overflow-wrap:anywhere;min-width:0}
-.g-methods .mi .mi-tl{list-style:none;margin:8px 0 0 6px;padding:0 0 0 14px;border-left:2px solid #C8D3BE}
-.g-methods .mi .mi-o{position:relative;margin:0;padding:4px 0 8px;min-width:0}
-.g-methods .mi .mi-o::before{content:"";position:absolute;left:-14px;top:17px;width:10px;border-top:2px solid #C8D3BE}
-.g-methods .mi .mi-obody{display:flex;flex-direction:column;gap:2px;padding:4px 8px;border-radius:3px;font-size:17px;line-height:1.35;min-width:0;overflow-wrap:anywhere}
-.g-methods .mi .mi-olabel{font-weight:500}
-.g-methods .mi .mi-x{font:400 11.5px/1.4 "IBM Plex Mono",monospace;color:#3B5245}
-.g-methods .mi .mi-xrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}
-.g-methods .mi .mi-xl{flex:none;min-width:5.5em;font:500 10.5px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#3B5245}
-.g-methods .mi .mi-xb{display:flex;flex-wrap:wrap;gap:6px;min-width:0;max-width:100%}
-.g-methods .mi .mi-o.is-chosen>.mi-obody .mi-xl{color:#DDE7D4}
-.g-methods .mi .mi-o.is-chosen>.mi-obody .mi-m{border-color:#F8FAF4}
-.g-methods .mi .mi-o.is-chosen>.mi-obody .mi-m.is-open{background:#F8FAF4;color:#16241C;border-color:#F0B67F;box-shadow:0 0 0 2px #F0B67F}
-.g-methods .mi .mi-o.is-chosen>.mi-obody .mi-m.is-open .mi-dot{background:#B87333}
-.g-methods .mi .mi-o.is-chosen>.mi-obody .mi-m:focus-visible{outline-color:#F8FAF4}
-.g-methods .mi .mi-o.is-chosen>.mi-obody{background:#2F5B44;color:#F8FAF4}
-.g-methods .mi .mi-o.is-chosen>.mi-obody .mi-x{color:#DDE7D4}
-.g-methods .mi .mi-vlabel{margin:8px 0 0;padding-top:6px;border-top:1px dashed #7E9C60;font-weight:600;color:#2F5B44}
-.g-methods .mi .mi-o.is-chosen>.mi-obody .mi-pre{color:#DDE7D4}
-.g-methods .mi .mi-o.is-chosen>.mi-obody .mi-vlabel{color:#F8FAF4;border-top-color:#DDE7D4}
-.g-methods .mi .mi-o>.mi-slot{margin:8px 0 4px}
-.g-methods .mi .mi-o>.mi-fork,.g-methods .mi .mi-o>.mi-then-q,.g-methods .mi .mi-o>.mi-pre{margin-top:8px}
-.g-methods .mi .mi-then,.g-methods .mi .mi-shared{margin-top:12px;padding-top:6px;border-top:1px dashed #7E9C60;min-width:0}
-.g-methods .mi .mi-then>.mi-then-q{margin:0 0 8px}
-.g-methods .mi .mi-shared>.mi-fork+.mi-fork{margin-top:14px}
-.g-methods .mi .mi-rest{margin-top:22px;padding-top:10px;border-top:1px dashed #7E9C60;min-width:0}
-.g-methods .mi .mi-resth{margin:0;font:500 11px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#3B5245}
-.g-methods .mi .mi-rest>.mi-note{margin-top:6px}
-.g-methods .mi .mi-rg{margin-top:14px;min-width:0}
-.g-methods .mi .mi-rl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;min-width:0}
+/* inventory: every method, one column of rows */
+.g-methods .mi .mi-inv{min-width:0}
+.g-methods .mi .mi-ig{margin-top:22px;min-width:0}
+.g-methods .mi .mi-igh{margin:0;font:500 11px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#3B5245}
+.g-methods .mi .mi-il{list-style:none;margin:6px 0 0;padding:0;border-top:1px solid #C8D3BE}
+.g-methods .mi .mi-ir{margin:0;border-bottom:1px solid #C8D3BE;min-width:0}
+.g-methods .mi .mi-ir .mi-m{position:relative;display:flex;width:100%;max-width:100%;min-height:44px;padding:8px 4px;background:transparent;color:#16241C;border:0;border-radius:0;font:400 18.5px/1.3 "EB Garamond",Georgia,serif;letter-spacing:0}
+.g-methods .mi .mi-ir .mi-m:hover{background:#EAEEE4}
+.g-methods .mi .mi-ir .mi-m.is-open{background:transparent;color:#16241C;font-weight:600}
+.g-methods .mi .mi-ir .mi-m:focus-visible{outline-offset:-2px}
+.g-methods .mi .mi-ir .mi-m.is-open .mi-dot{background:#B87333}
+.g-methods .mi .mi-ir .mi-m::after{content:"+";content:"+" / "";flex:none;margin-left:auto;padding-left:12px;font:500 16px "IBM Plex Mono",monospace;color:#2F5B44}
+.g-methods .mi .mi-ir .mi-m.is-open::after{content:"\2212";content:"\2212" / ""}
+.g-methods .mi .mi-ir>.mi-slot{margin:4px 0 14px}
 
 .g-methods .mi.is-rm .mi-card{animation:none}
 .g-methods .mi.is-rm .mi-ans{transition:none}
@@ -110,11 +77,5 @@
   .g-methods .mi .mi-card{padding:16px 14px 14px;box-shadow:3px 3px 0 #7E9C60}
   .g-methods .mi .mi-h{font-size:20px}
   .g-methods .mi .mi-gloss,.g-methods .mi .mi-clist li{font-size:16px}
-  .g-methods .mi .mi-terms{grid-template-columns:minmax(0,1fr);gap:0}
-  .g-methods .mi .mi-terms dd{margin-bottom:8px}
   .g-methods .mi .mi-sentence{font-size:20px}
-  .g-methods .mi .mi-tl{margin-left:3px;padding-left:10px}
-  .g-methods .mi .mi-o::before{left:-10px;width:7px}
-  .g-methods .mi .mi-obody{padding:4px 4px;font-size:16px}
-  .g-methods .mi .mi-fhead{padding:6px 8px}
 }

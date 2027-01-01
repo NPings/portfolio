@@ -1,9 +1,11 @@
 /* Ways of working: frameworks Nick knows and draws on when they fit. This is not a claim that he ran each one at a
-   given company. Do not add projects, clients or metrics here (card t_ae3201e1). */
+   given company. Do not add projects, clients or metrics here (card t_ae3201e1).
+   Exception: the "Running a participant panel" group IS Nick's own experience (source: his site annotation, and the
+   research workflow case in data/cases.js). It must carry no numbers. */
 window.TOPO = window.TOPO || {};
 TOPO.ways = {
   title: "Ways of working",
-  intro: "Frameworks I know and draw on when they fit. They help connect research to how work gets decided and prioritized.",
+  intro: "Frameworks I know and draw on when they fit. They help connect research to how work gets decided and prioritized. The last section is panel work I've done myself.",
   groups: [
     { label: "How the work runs", items: [
       { id: "product-operating-model", name: "Product Operating Model (POM)",
@@ -24,7 +26,7 @@ TOPO.ways = {
         what: "Framing a problem by the job a customer is hiring a product to do, not by their demographics or by the solution itself.",
         helps: "Helps you figure out what people are trying to get done, and what else they could use to do it." },
       { id: "opportunity-solution-tree", name: "Opportunity Solution Tree",
-        what: "Teresa Torres's way of mapping one desired outcome down to opportunities (the real unmet needs and problems), then to solutions, then to tests.",
+        what: "A way of mapping one desired outcome down to opportunities (the real unmet needs and problems), then to solutions, then to tests.",
         helps: "Helps you decide which need to work on first, and check that every idea traces back to one. Findings stay tied to an outcome instead of floating on their own.",
         tree: { label: "Outcome", text: "the result the team wants to change", children: [
           { label: "Opportunity", text: "an unmet need or problem from the research", children: [
@@ -47,10 +49,18 @@ TOPO.ways = {
         helps: "Helps you decide what goes first when ideas reach very different numbers of people. Research is a good source for the confidence part." },
       { id: "ice", name: "ICE",
         what: "The simpler version: Impact, Confidence and Ease. Ease is effort flipped around, so less work scores higher. There's no reach.",
-        helps: "Helps you get to a rough order quickly, when reach is about the same for everything or nobody knows it yet." },
-      { id: "okrs", name: "OKRs",
-        what: "Objectives and Key Results. A goal, plus the measurable, time-bound results that show whether you got there.",
-        helps: "Helps you decide which findings matter most to the current goal, and how you'll know if acting on them worked." }
+        helps: "Helps you get to a rough order quickly, when reach is about the same for everything or nobody knows it yet." }
+    ] },
+    { label: "Running a participant panel", items: [
+      { id: "panel-recruiting", name: "Recruiting and scheduling",
+        what: "Finding the right people for a study, getting them booked, and keeping track of them. I've managed panels in User Interviews and Great Question.",
+        helps: "Helps you get a study moving without starting recruiting from scratch each time." },
+      { id: "panel-health", name: "Panel health",
+        what: "Retention exercises so people stay, and cycling so the same few don't get asked every time.",
+        helps: "Helps you trust who you're hearing from." },
+      { id: "panel-spend", name: "Panel spend",
+        what: "Owning the panel budget and forecasting what it will need.",
+        helps: "Helps you plan how much research the budget can cover." }
     ] }
   ]
 };

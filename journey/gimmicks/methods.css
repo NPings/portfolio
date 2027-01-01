@@ -11,8 +11,10 @@
 .g-methods .m-card{position:relative;color:#16241C;padding:18px 20px 14px;background:#F8FAF4;border:1px solid #16241C;border-radius:6px;box-shadow:4px 4px 0 #7E9C60;animation:m-pull .28s cubic-bezier(.3,1.3,.5,1) both}
 @keyframes m-pull{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
 .g-methods .m-name{margin:0;font-family:"Fraunces",Georgia,serif;font-weight:600;font-variation-settings:"opsz" 48;font-size:22px;line-height:1.15;letter-spacing:-.01em}
-.g-methods .m-what{margin:8px 0 0;font-size:18.5px;line-height:1.45}
-.g-methods .m-cases-lead{margin:12px 0 0;font-size:17px;line-height:1.4;color:#3B5245}
+.g-methods .m-label{margin:14px 0 0;font:500 10.5px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#3B5245}
+.g-methods .m-group+.m-name+.m-label{margin-top:10px}
+.g-methods .m-what{margin:3px 0 0;font-size:18.5px;line-height:1.45}
+.g-methods .m-none{margin:3px 0 0;font-size:17px;line-height:1.4;color:#3B5245}
 .g-methods .m-cases{margin:4px 0 0;padding-left:1.6em;font-size:17px;line-height:1.4;color:#6E8270}
 .g-methods .m-cases li{padding-left:2px}
 .g-methods .m-cases a{display:inline-block;padding:6px 0;color:#2F5B44;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}

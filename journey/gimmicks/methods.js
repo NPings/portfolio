@@ -1,7 +1,10 @@
 /* Research Methods sheet: a thin shell around the methods interview (methods-interview.js).
    It resolves each method's case ids (redirects, unknown ids warned and skipped, duplicates dropped), builds the detail
-   card for a method (name, group, description, tags, links to the cases), and hands that to the interview, which shows
-   the card inline wherever a method button is opened. The interview and its full tree are the whole page. */
+   card for a method, and hands that to the interview, which shows the card inline wherever a method button is opened.
+   The card shows four labelled parts in this order: What it is, When it's appropriate, What the output looks like, Case studies.
+   In the interview result it also keeps the group label, the name, and the tags (after the third part). In the inventory
+   ("Every method") the row already shows the name, so detail(id, domId, bare) passes bare = true and the card leaves out
+   the group label, name and tags. The interview is the whole page: its questions and the inventory of every method. */
 window.TOPO = window.TOPO || {}; TOPO.gimmicks = TOPO.gimmicks || {};
 TOPO.gimmicks.methods = {
   mount: function (el, ctx) {
@@ -26,13 +29,6 @@ TOPO.gimmicks.methods = {
       });
       var r = {}; for (var k in m) r[k] = m[k]; r.found = found; return r;
     });
-    // "In-depth interviews" -> "in-depth interviews"; "AI-assisted synthesis" and "LLM-as-a-judge" keep their capitals.
-    function lowerFirst(n) {
-      n = String(n == null ? '' : n);
-      var second = n.charAt(1);
-      if (second && second !== second.toLowerCase() && second === second.toUpperCase()) return n;
-      return n.charAt(0).toLowerCase() + n.slice(1);
-    }
     function find(id) { for (var i = 0; i < methods.length; i++) if (methods[i].id === id) return methods[i]; return null; }
 
     // Under the pill: each value with its definition from TOPO.methodTerms, for example "Generative: looking for an idea."
@@ -57,20 +53,25 @@ TOPO.gimmicks.methods = {
       for (var i = 0; i < groups.length; i++) if (groups[i].id === id) return groups[i].label;
       return '';
     }
-    function card(m, domId) {
+    // A labelled part of the card. A missing field is skipped, label and all.
+    function part(label, text) {
+      return text ? '<p class="m-label">' + esc(label) + '</p><p class="m-what">' + esc(text) + '</p>' : '';
+    }
+    function card(m, domId, bare) {
       var f = m.found, d = esc(domId);
       return '<div class="m-card" id="m-card-' + d + '" role="region" aria-label="' + esc(m.name) + '">' +
-        '<p class="m-group">' + esc(groupLabel(m.group)) + '</p>' +
-        '<h5 class="m-name">' + esc(m.name) + '</h5>' +
-        '<p class="m-what">' + esc(m.what) + '</p>' + tags(m) +
-        (f.length ? '<p class="m-cases-lead" id="m-lead-' + d + '">See case studies that included ' + esc(lowerFirst(m.name)) + ':</p>' +
-          '<ol class="m-cases" aria-labelledby="m-lead-' + d + '">' + f.map(function (c) { return '<li><a href="' + link(c) + '">' + esc(c.title) + '</a></li>'; }).join('') + '</ol>' : '') +
+        (bare ? '' : '<p class="m-group">' + esc(groupLabel(m.group)) + '</p><h5 class="m-name">' + esc(m.name) + '</h5>') +
+        part('What it is', m.what) + part("When it's appropriate", m.when) + part('What the output looks like', m.output) +
+        (bare ? '' : tags(m)) +
+        '<p class="m-label"' + (f.length ? ' id="m-lead-' + d + '"' : '') + '>Case studies</p>' +
+        (f.length ? '<ol class="m-cases" aria-labelledby="m-lead-' + d + '">' + f.map(function (c) { return '<li><a href="' + link(c) + '">' + esc(c.title) + '</a></li>'; }).join('') + '</ol>'
+          : '<p class="m-none">None on this site yet.</p>') +
         '<button type="button" class="m-back" data-act="close">Close</button>' +
         '</div>';
     }
-    function detail(id, domId) {
+    function detail(id, domId, bare) {
       var m = find(id);
-      return m ? card(m, domId) : '';
+      return m ? card(m, domId, !!bare) : '';
     }
     function hasCase(id) { var m = find(id); return !!(m && m.found.length); }
 
