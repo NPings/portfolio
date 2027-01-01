@@ -49,6 +49,7 @@
 .g-methods .mi .mi-m.is-open .mi-dot{background:#F0B67F}
 .g-methods .mi .mi-slot{margin:8px 0 4px;min-width:0;scroll-margin:12px}
 .g-methods .mi .mi-result .mi-m{min-height:44px}
+.g-methods .mi .mi-gloss{margin:4px 0 8px;font-size:17px;line-height:1.4;font-style:normal;color:#3B5245}
 .g-methods .mi .mi-note{margin:16px 0 0;font-size:17px;line-height:1.4;color:#3B5245;font-style:italic}
 
 /* full tree */
@@ -66,6 +67,9 @@
 .g-methods .mi .mi-area{display:block;font:500 10.5px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#3B5245}
 .g-methods .mi .mi-q{display:block;font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
 .g-methods .mi .mi-pre,.g-methods .mi .mi-then-q{margin:6px 0 0;font:500 11px/1.4 "IBM Plex Mono",monospace;letter-spacing:.04em;color:#3B5245;overflow-wrap:anywhere}
+.g-methods .mi .mi-terms{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:12px 0 0;padding:0;min-width:0}
+.g-methods .mi .mi-terms dt{margin:0;padding-top:3px;font:500 10.5px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#3B5245}
+.g-methods .mi .mi-terms dd{margin:0;font-size:16px;line-height:1.4;color:#3B5245;overflow-wrap:anywhere;min-width:0}
 .g-methods .mi .mi-tl{list-style:none;margin:8px 0 0 6px;padding:0 0 0 14px;border-left:2px solid #C8D3BE}
 .g-methods .mi .mi-o{position:relative;margin:0;padding:4px 0 8px;min-width:0}
 .g-methods .mi .mi-o::before{content:"";position:absolute;left:-14px;top:17px;width:10px;border-top:2px solid #C8D3BE}
@@ -100,6 +104,9 @@
 @media (max-width:760px){
   .g-methods .mi .mi-card{padding:16px 14px 14px;box-shadow:3px 3px 0 #7E9C60}
   .g-methods .mi .mi-h{font-size:20px}
+  .g-methods .mi .mi-gloss{font-size:16px}
+  .g-methods .mi .mi-terms{grid-template-columns:minmax(0,1fr);gap:0}
+  .g-methods .mi .mi-terms dd{margin-bottom:8px}
   .g-methods .mi .mi-sentence{font-size:20px}
   .g-methods .mi .mi-tl{margin-left:3px;padding-left:10px}
   .g-methods .mi .mi-o::before{left:-10px;width:7px}

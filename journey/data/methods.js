@@ -10,7 +10,9 @@
    `approach`: array of "generative" and/or "evaluative".
    `focus`: array of "attitudinal" and/or "behavioral".
    `say`: how the name reads mid sentence in the methods interview (data/methods-tree.js). Only methods the tree names need it.
-   `tagNote`: optional one-liner shown under the tags on the card, for methods whose tags need a caveat. */
+   `tagNote`: optional one-liner shown under the tags on the card, for methods whose tags need a caveat.
+   `mixed`: optional boolean. A method usually paired as the qualitative lead that also produces real numbers.
+   "Statistical analysis" from Nick's original board was merged into "Inferential statistics", with its case link (card t_3c2e2955). */
 window.TOPO = window.TOPO || {};
 TOPO.methodGroups = [
   { id: "generative", label: "Generative" },
@@ -49,7 +51,7 @@ TOPO.methods = [
   { id: "usability-testing", group: "evaluative", name: "Usability testing",
     what: "Watching people attempt real tasks to find where a design breaks down.",
     cases: ["credit-events", "lock-vs-freeze", "experian-eva", "credit-improvement-journey", "debt-payoff-plan"],
-    approach: ["evaluative"], focus: ["behavioral"], say: "usability testing" },
+    approach: ["evaluative"], focus: ["behavioral"], say: "usability testing", mixed: true, tagNote: "It gives numbers too, like success rate and time on task." },
   { id: "rapid-iterative-testing", group: "evaluative", name: "Rapid iterative testing",
     what: "Testing, fixing, and retesting in short cycles so each change is validated as it's made.",
     approach: ["evaluative"], focus: ["behavioral"], say: "rapid iterative testing" },
@@ -63,7 +65,7 @@ TOPO.methods = [
   { id: "comparative-testing", group: "evaluative", name: "Comparative testing",
     what: "Running identical tasks across competing designs to see which performs better.",
     cases: ["credit-improvement-journey", "debt-payoff-plan"],
-    approach: ["evaluative"], focus: ["attitudinal", "behavioral"], say: "comparative testing", tagNote: "Behavioral when I compare performance, attitudinal when I compare preference." },
+    approach: ["evaluative"], focus: ["attitudinal", "behavioral"], say: "comparative testing", tagNote: "Behavioral when I compare performance, attitudinal when I compare preference. It gives numbers too, like success rate and time on task.", mixed: true },
   { id: "diary-studies", group: "evaluative", name: "Diary studies",
     what: "Participants log experiences over days or weeks to capture behavior across time.",
     cases: ["hp-wolf-security"],
@@ -73,7 +75,7 @@ TOPO.methods = [
     approach: ["evaluative"], focus: ["attitudinal"], say: "a five-second test" },
   { id: "first-click-testing", group: "evaluative", name: "First-click testing",
     what: "Recording where people click first on a task, since a good first click usually means they'll finish.",
-    approach: ["evaluative"], focus: ["behavioral"], say: "first-click testing" },
+    approach: ["evaluative"], focus: ["behavioral"], say: "first-click testing", mixed: true, tagNote: "It gives numbers too, like the share of people whose first click was right." },
   { id: "tree-testing", group: "evaluative", name: "Tree testing",
     what: "Asking people to find things in a bare text menu to check the structure before any design gets in the way.",
     approach: ["evaluative"], focus: ["behavioral"], say: "tree testing" },
@@ -81,13 +83,9 @@ TOPO.methods = [
     what: "Structuring questions so the resulting data answers the question actually being asked.",
     cases: ["debt-payoff-plan"],
     approach: ["generative", "evaluative"], focus: ["attitudinal", "behavioral"], say: "a survey", tagNote: "Mostly attitudinal. Any behavior in a survey is self-reported." },
-  { id: "statistical-analysis", group: "quantitative", name: "Statistical analysis",
-    what: "Testing whether observed differences in the data are real or noise.",
-    cases: ["debt-payoff-plan"],
-    approach: ["evaluative"], focus: ["attitudinal", "behavioral"], say: "statistical analysis" },
   { id: "experimental-design", group: "quantitative", name: "Experimental design",
     what: "Structuring A/B and multivariate tests so results are attributable to the change.",
-    approach: ["evaluative"], focus: ["behavioral"], say: "an A/B or multivariate test" },
+    approach: ["evaluative"], focus: ["behavioral"], say: "an A/B or multivariate test", tagNote: "An A/B test needs built versions to compare. Before anything is built, the closest thing is a fake-door test: offer the idea and count who goes for it." },
   { id: "net-promoter-score", group: "quantitative", name: "Net Promoter Score",
     what: "A single-question loyalty benchmark, tracked over time and read alongside qualitative signal.",
     approach: ["evaluative"], focus: ["attitudinal"], say: "a Net Promoter Score survey" },
@@ -103,13 +101,13 @@ TOPO.methods = [
     approach: ["generative", "evaluative"], focus: ["attitudinal"], say: "MaxDiff" },
   { id: "turf-analysis", group: "quantitative", name: "TURF analysis",
     what: "Finding the smallest set of options that reaches the most people.",
-    approach: ["generative", "evaluative"], focus: ["attitudinal"], say: "TURF analysis" },
+    approach: ["generative", "evaluative"], focus: ["attitudinal"], say: "TURF analysis", tagNote: "It picks from options that already exist, so it doesn't come up with new ones. It's only generative in the sense that it helps decide what to explore next." },
   { id: "conjoint-analysis", group: "quantitative", name: "Conjoint / discrete choice",
     what: "People choose between full packages, so I can work out what each feature and price is worth to them.",
     approach: ["generative", "evaluative"], focus: ["attitudinal"], say: "a conjoint study", tagNote: "A stated choice, not a real purchase, so I treat it as attitudinal." },
   { id: "kano-model", group: "quantitative", name: "Kano model",
     what: "Sorting features into the ones people expect, the ones they want more of, and the ones that delight.",
-    approach: ["generative", "evaluative"], focus: ["attitudinal"], say: "a Kano study" },
+    approach: ["generative", "evaluative"], focus: ["attitudinal"], say: "a Kano study", tagNote: "It sorts features that are already on a list, so it doesn't come up with new ones. It's only generative in the sense that it helps decide what to explore next." },
   { id: "van-westendorp", group: "quantitative", name: "Van Westendorp Price Sensitivity Meter",
     what: "Four pricing questions that map the range between too cheap to trust and too expensive to buy.",
     approach: ["evaluative"], focus: ["attitudinal"], say: "a Van Westendorp pricing study" },
@@ -185,7 +183,8 @@ TOPO.methods = [
     what: "Counts, averages, and spread that show what the data looks like before I claim anything about it.",
     approach: ["generative", "evaluative"], focus: ["attitudinal", "behavioral"], say: "descriptive statistics" },
   { id: "inferential-statistics", group: "analysis", name: "Inferential statistics",
-    what: "Hypothesis testing with t-tests, ANOVA, chi-square, correlation, and regression, reported with confidence intervals and effect size.",
+    what: "Testing whether a difference in the data is real or just noise, and how big it is. That covers t-tests, ANOVA, and chi-square for comparing groups, correlation and regression for how things move together, and confidence intervals and effect size for how precise the answer is and how big the difference is.",
+    cases: ["debt-payoff-plan"],
     approach: ["evaluative"], focus: ["attitudinal", "behavioral"], say: "inferential statistics" },
   { id: "thematic-coding", group: "analysis", name: "Thematic coding and clustering",
     what: "Tagging what people said and did, then grouping the tags until the themes hold up.",
@@ -201,7 +200,7 @@ TOPO.methods = [
     approach: ["generative", "evaluative"], focus: ["attitudinal", "behavioral"], say: "an exploratory sequential design", tagNote: "Takes its tags from the methods inside it." },
   { id: "embedded-design", group: "mixed-methods", name: "Embedded",
     what: "One method nested inside another as a supporting strand.",
-    approach: ["generative", "evaluative"], focus: ["attitudinal", "behavioral"], say: "an embedded design", tagNote: "Takes its tags from the methods inside it." },
+    approach: ["generative", "evaluative"], focus: ["attitudinal", "behavioral"], say: "an embedded design", tagNote: "Takes its tags from the methods inside it. Either side can be the main study: interviews inside a survey, or a survey inside interviews." },
   { id: "multiphase-design", group: "mixed-methods", name: "Multiphase",
     what: "Several connected studies over time, all tied to one program goal.",
     approach: ["generative", "evaluative"], focus: ["attitudinal", "behavioral"], say: "a multiphase design", tagNote: "Takes its tags from the methods inside it." }
