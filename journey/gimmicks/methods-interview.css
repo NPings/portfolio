@@ -49,6 +49,7 @@
 .g-methods .mi .mi-alabel,.g-methods .mi .mi-anote{min-width:0;max-width:100%;overflow-wrap:anywhere}
 .g-methods .mi .mi-anote{font-weight:400;font-size:11.5px;color:#3B5245}
 .g-methods .mi .mi-done{margin-top:10px}
+.g-methods .mi .mi-any{font-weight:400;white-space:nowrap;font-size:11.5px;letter-spacing:0;color:#3B5245}
 
 /* the recommendation: the last clause continues into it, set off by a thin rule */
 .g-methods .mi .mi-rec{margin-top:14px;padding-top:12px;border-top:1px solid #C8D3BE}
@@ -87,6 +88,8 @@
 .g-methods .mi .mi-row dd{margin:0;min-width:0}
 .g-methods .mi .mi-row .mi-slot{width:100%}
 .g-methods .mi .mi-note{margin:16px 0 0;font-size:17px;line-height:1.4;color:#3B5245;font-style:italic}
+.g-methods .mi .mi-key{margin-top:10px}
+.g-methods .mi .mi-key .mi-dot{display:inline-block;margin:0 6px 0 0;vertical-align:middle}
 .g-methods .mi .mi-clist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;min-width:0}
 .g-methods .mi .mi-cautions{margin-top:18px;padding:12px 16px;background:#F6EFE4;border-left:4px solid #B87333;border-radius:4px;min-width:0}
 .g-methods .mi .mi-cautions .mi-pl{margin-bottom:8px}

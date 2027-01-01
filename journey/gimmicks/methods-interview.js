@@ -2,10 +2,13 @@
    filled in ("If we want to understand [...], because [...], ... then we should probably run: ..."). Under it, the recommendation
    updates live: the design, and once the answers are complete, the methods.
    The recommendation is one readout, not a paragraph: the design as a headline (h4.mi-head, whose button opens the design's method),
-   one line of why, then a plan (dl.mi-plan) with a row per step (Start with / Then, or the like), Supplement with, Timing and Analysis.
-   Each row has its method buttons, a short note after them, and its own slot. Below the plan come a line on how to read it,
+   one line of why, then a key line (p.mi-key: a sample orange dot and "means there's a case study" when the headline or plan has a dot,
+   else just "Open any method to see what it is."), then a plan (dl.mi-plan) with a row per step (Start with / Then, or the like), Supplement with, Timing and Analysis.
+   Each row has its method buttons, a short note after them, and its own slot. Below the plan comes
    "Before I'd run it" (a tinted block), and a closed <details> "Why I'd pick these" that holds the long explanations.
-   With the design known but the answers incomplete, only the headline, the why and a line asking for the rest show.
+   With the design known but the answers incomplete, only the headline, the why (and the key line, if the headline itself has a dot)
+   and a line asking for the rest show.
+   A multi blank that is still empty shows "(pick any that apply)" (span.mi-any) after its placeholder, and in its aria-label.
    A second view lists every method (the inventory), built from TOPO.methodGroups and TOPO.methods. It is the whole Research Methods page.
    Every method name, in the result and in the inventory, is a button that opens that method's detail inline, in a slot right beside it
    (opts.detail builds the card). Several slots can be open at once.
@@ -25,11 +28,13 @@
    Data fields it reads, on top of the basics (all documented in data/methods-tree.js): tree.blanks, node.blank, option.label, option.note,
    option.timePhrases, option.head and option.why (the headline and its line), option.steps (the plan's rows for the lead methods;
    a later one wins), option.qualFirst (lists the qualitative lead first)
-   and option.as (per option method wording), tree.haveNotes and tree.haveHides.
-   Also option.ctx (an earlier answer that later picks depend on), option.variants (the first one whose contexts all hold
-   replaces the option's picks; resolve() builds that effective option), option.cautions
-   ("Before I'd run it", only for methods among the picks), option.effect (gloss under "The design." in "Why I'd pick these"), option.analysis and tree.analysis
-   (the inferred "Analysis" picks, each with its line, `uses`).
+   and option.as (per option method wording) and tree.haveNotes.
+   Also option.ctx (an earlier answer that later picks depend on; the evaluative data-*-idea nodes set "greenfield" like start-*),
+   option.variants (of those whose contexts all hold, the one with the most contexts wins, a tie going to the first listed; its fields
+   replace the option's picks; resolve() builds that effective option), option.cautions
+   ("Before I'd run it", only for methods among the picks; inherited: the option's own, then every other matching variant's, then the
+   winner's, per method id, and a null in a more specific one removes that caution), option.effect (gloss under "The design." in "Why I'd pick these"), option.analysis and tree.analysis
+   (the inferred "Analysis" picks, each with its line, `uses`; an analysis `caution` is the last item of "Before I'd run it").
    Method field `mixed` (data/methods.js) adds a line to the lead methods gloss; `adds` feeds the supplement gloss;
    an empty `focus` means no participants (shown in the last line of "Why I'd pick these").
    The screen reader status is a plain string built next to the markup (not read back from the page), e.g. "Explanatory sequential
@@ -93,22 +98,44 @@ TOPO.methodsInterview = {
       path.forEach(function (p) { if (p.opt.ctx) c[p.opt.ctx] = 1; });
       return c;
     }
-    // A copy of option o with variant v applied. quant, qual and supplements fall back to the option's; as and cautions do not.
-    function applyVariant(o, v) {
+    // A copy of option o with variant v applied, and the effective cautions given. quant, qual and supplements fall back to the option's;
+    // as and effect do not.
+    function applyVariant(o, v, cautions) {
       var r = {}, k;
       for (k in o) if (k !== 'variants') r[k] = o[k];
       ['quant', 'qual', 'supplements'].forEach(function (f) { if (v[f] != null) r[f] = v[f]; });
-      r.as = v.as; r.cautions = v.cautions; r.effect = v.effect;
+      r.as = v.as; r.effect = v.effect; r.cautions = cautions;
       return r;
     }
-    // The effective option: the first variant whose `when` are all in ctxs wins. Without a match, the option itself.
+    // The variants of o whose `when` are all in ctxs, most specific (most contexts) first, a tie in listed order.
+    function matching(o, ctxs) {
+      var vs = (o && o.variants) || [], r = [];
+      vs.forEach(function (v, i) {
+        var w = v.when || [];
+        if (w.every(function (c) { return ctxs && ctxs[c]; })) r.push({ v: v, i: i, n: w.length });
+      });
+      return r.sort(function (a, b) { return (b.n - a.n) || (a.i - b.i); });
+    }
+    // The effective cautions: per method id, the winner's entry, else the most specific other matching variant's, else the option's own.
+    // A null entry removes the caution. Nothing is changed in the data; with nothing left, undefined.
+    function mergeCautions(o, ms) {
+      var srcs = ms.map(function (m) { return m.v.cautions; }), out = {}, seen = {}, any = false;
+      srcs.push(o.cautions);
+      srcs.forEach(function (c) {
+        if (!c) return;
+        Object.keys(c).forEach(function (k) {
+          if (seen[k]) return;
+          seen[k] = 1;
+          if (c[k] != null) { out[k] = c[k]; any = true; }
+        });
+      });
+      return any ? out : undefined;
+    }
+    // The effective option: of the variants whose `when` are all in ctxs, the one with the most contexts wins (a tie goes to the first
+    // listed). Without a match, the option itself.
     function resolve(o, ctxs) {
-      var vs = (o && o.variants) || [], i;
-      for (i = 0; i < vs.length; i++) {
-        var w = vs[i].when || [];
-        if (w.every(function (c) { return ctxs && ctxs[c]; })) return applyVariant(o, vs[i]);
-      }
-      return o;
+      var ms = matching(o, ctxs);
+      return ms.length ? applyVariant(o, ms[0].v, mergeCautions(o, ms)) : o;
     }
 
     // ---- blanks and the walk ----
@@ -260,6 +287,13 @@ TOPO.methodsInterview = {
     function slotHTML(slotId) { return '<div class="mi-slot" id="' + esc(slotId) + '" hidden></div>'; }
     var DESIGN_SLOT = 'mi-slot-r-design';
     function headText(d) { return (d && (d.head || nameOf(d.design))) || ''; }
+    function hasDot(html) { return html.indexOf('class="mi-dot"') >= 0; }
+    // The key line above the plan. With a dot on screen it explains the dot; otherwise it only says methods open.
+    function keyHTML(dot) {
+      return '<p class="mi-note mi-key">' + (dot
+        ? '<span class="mi-sr">An orange dot</span><span class="mi-dot" aria-hidden="true"></span> means there\'s a case study. Open any method to see what it is.'
+        : 'Open any method to see what it is.') + '</p>';
+    }
     // The headline: the design's method button (text = its head), the one line of why, and the button's slot.
     function headHTML(d) {
       var t = headText(d), b = d && d.design && method(d.design) ? btnHTML(d.design, DESIGN_SLOT, t, 'mi-headbtn') : esc(t);
@@ -309,16 +343,15 @@ TOPO.methodsInterview = {
         if (nt.has && haveIds.indexOf(nt.has) < 0) return false;
         if (nt.lacks && haveIds.indexOf(nt.lacks) >= 0) return false;
         if (nt.method && !inPicks[nt.method]) return false;
-        if (nt.unlessCautioned && nt.method && res.tech && res.tech.cautions && res.tech.cautions[nt.method]) return false;
         return true;
       });
       notes.forEach(function (nt) { if (nt.first) addC(nt.text); });
       res.cautions.forEach(function (c) {
         if (!inPicks[c.m]) return;
-        if ((tree.haveHides || []).some(function (h) { return h.method === c.m && haveIds.indexOf(h.have) >= 0; })) return;
         addC(c.t);
       });
       notes.forEach(function (nt) { if (!nt.first) addC(nt.text); });
+      if (res.analysis && res.analysis.caution) addC(res.analysis.caution);
       var cautions = cl.length ? '<div class="mi-cautions"><p class="mi-pl">Before I\'d run it</p><ul class="mi-clist">' + cl.join('') + '</ul></div>' : '';
       var leadGloss = res.qualFirst
         ? 'Where I start, and the main evidence: one method where I watch or talk to people, one for the numbers.'
@@ -376,8 +409,8 @@ TOPO.methodsInterview = {
       if (on.analysis && res.analysis && res.analysis.note) more += para('The analysis.', esc(res.analysis.note));
       if (ll) more += '<p>' + ll + '</p>';
       more += '<p>' + esc(PAIR_NOTE) + '</p>';
-      return { status: stat.join(' '), html: '<div class="mi-result">' + headHTML(d) + '<dl class="mi-plan">' + rows + '</dl>' +
-        '<p class="mi-note">Open any of these to see what it is. A dot means there\'s a case study to go with it.</p>' + cautions +
+      var hd = headHTML(d);
+      return { status: stat.join(' '), html: '<div class="mi-result">' + hd + keyHTML(hasDot(hd + rows)) + '<dl class="mi-plan">' + rows + '</dl>' + cautions +
         '<details class="mi-more"><summary>Why I\'d pick these</summary>' + more + '</details></div>' };
     }
 
@@ -447,11 +480,11 @@ TOPO.methodsInterview = {
     // One clause: the lead text, the blank (a button) wrapped with its comma so the comma stays right after the button, and under them the blank's panel (in flow, only filled while open).
     function clauseHTML(inf, isNext, st) {
       var b = inf.b, id = esc(b.id), open = openB === b.id, text = inf.sel.length ? valueText(inf) : null;
-      var name = b.lead + ' ' + (text || 'blank: ' + b.ask);
+      var any = b.multi && !text, name = b.lead + ' ' + (text || 'blank: ' + b.ask + (any ? ' (pick any that apply)' : ''));
       return '<div class="mi-cl" data-cl="' + id + '"><p class="mi-line"><span class="mi-lt">' + esc(b.lead) + '</span> ' +
         '<span class="mi-bw"><button type="button" class="mi-blank ' + (text ? 'is-on' : 'is-empty') + (isNext ? ' is-next' : '') + (open ? ' is-open' : '') + '" id="mi-b-' + id +
         '" data-act="blank" data-b="' + id + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="mi-panel-' + id + '" aria-label="' + esc(name) + '">' +
-        '<span class="mi-bt">' + esc(text || b.ask) + '</span><span class="mi-caret" aria-hidden="true"></span></button><span class="mi-cm">,</span></span></p>' +
+        '<span class="mi-bt">' + esc(text || b.ask) + (any ? ' <span class="mi-any">(pick any that apply)</span>' : '') + '</span><span class="mi-caret" aria-hidden="true"></span></button><span class="mi-cm">,</span></span></p>' +
         '<div class="mi-panel" id="mi-panel-' + id + '" role="group" aria-labelledby="mi-b-' + id + '"' + (open ? '' : ' hidden') + '>' + (open ? panelInner(inf, st) : '') + '</div></div>';
     }
     // The last clause and the recommendation: nothing known, the design only, or (complete) the methods as well.
@@ -461,7 +494,8 @@ TOPO.methodsInterview = {
       for (i = 0; i < st.p.path.length; i++) if (st.p.path[i].opt.design) d = st.p.path[i].opt;
       if (!d) return { html: head + '<p class="mi-sentence">' + esc(none) + '</p>', status: none };
       if (!st.w.complete || !haveIds.length) {
-        return { html: head + headHTML(d) + '<p class="mi-sentence">' + esc(ask) + '</p>', status: (headText(d) ? headText(d) + '. ' : '') + ask };
+        var hd = headHTML(d);
+        return { html: head + hd + (hasDot(hd) ? keyHTML(true) : '') + '<p class="mi-sentence">' + esc(ask) + '</p>', status: (headText(d) ? headText(d) + '. ' : '') + ask };
       }
       res = resultHTML(st.w.path);
       rv = resultView(res, haveIds);

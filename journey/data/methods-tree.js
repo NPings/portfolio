@@ -21,7 +21,8 @@
    its blank (a technique option's text is its `about`).
    The nodes come in this order: focus (attitudinal or behavioral), approach (generative or evaluative), where we are starting from,
    main study (only for an embedded design), then starting point (generative), fidelity (evaluative) or nothing (something just went live),
-   technique, and time. Analysis is never asked. It is inferred (see `analysis` below).
+   technique, and time. The generative `start-*` nodes and the evaluative `data-*-idea` nodes (after "just an idea") both ask the `have`
+   blank: "existing" when live user data is among what we have, else "greenfield" (ctx "greenfield"). The other evaluative stages don't ask. Analysis is never asked. It is inferred (see `analysis` below).
    Option `side` ("a" attitudinal, "b" behavioral, "c" both): the side that answer picks. It is set on the focus options.
    `next` may also be a map from side to node id, like { a: "start-a", b: "start-b", c: "start-c" }. The entry for the `side` of the
    answer already given on this path is used. A map with no entry for that side is treated like an unknown node.
@@ -37,28 +38,33 @@
    Any option may carry `ctx`: a string. The contexts of a path are the `ctx` of all its chosen options ("explain", "explore", "greenfield").
    Any option may carry `cautions`: method id -> one sentence. It shows in the result ("Before I'd run it") only when that method
    is among the picks. Two cautions for the same method both show.
+   An option's `cautions` entry may be null, but only inside a variant (see below): it means "no longer relevant" and removes that caution.
    Any option may carry `analysis`: "describe", which makes the path use TOPO.methodsTree.analysis.describe instead of `full`.
    Technique nodes carry `cell` (the focus and approach the option's own picks have), and their options carry
    `about`, `quant`, `qual` and `supplements` (and optionally `as`, `cautions`). A technique node or option may preset `time` (a method id);
    then `next` is null and the time question is skipped.
    TOPO.methodsTree.haveNotes: extra lines under "Before I'd run it", judged from what existing data the visitor has (the `have` blank)
-   and the picks. Each { text, first?, has?, lacks?, method?, unlessCautioned? }: it shows when every condition it names holds. `has` and
-   `lacks` are `have` option ids, `method` must be among the picks, and `unlessCautioned` means the chosen technique option carries no
-   caution of its own for that method. A `first` note goes ahead of the cautions, the rest after them.
-   TOPO.methodsTree.haveHides: [{ method, have }]: a caution for that method is left out when that `have` option is picked.
+   and the picks. Each { text, first?, has?, lacks?, method? }: it shows when every condition it names holds. `has` and
+   `lacks` are `have` option ids and `method` must be among the picks. A `first` note goes ahead of the cautions, the rest after them.
    A technique option may carry `variants`: an ordered array of { when: [ctx, ...], quant?, qual?, supplements?, as?, cautions?, effect? }.
-   The FIRST variant whose `when` are all among the path's contexts wins. Its fields replace the option's own. `quant`, `qual` and
-   `supplements` fall back to the option's; `as` and `cautions` do not (a matching variant without them has none).
+   Among the variants whose `when` are all among the path's contexts, the one with the MOST contexts in `when` wins; a tie goes to the
+   first listed. So the listing order never hides a more specific variant. The winner's fields replace the option's own. `quant`, `qual`
+   and `supplements` fall back to the option's; `as` and `effect` are NOT inherited (a winner without them has none).
+   `cautions` ARE inherited. The effective cautions start from the option's own, then every other matching variant's, then the winner's.
+   For each method id the winner's entry is used, else the most specific other matching variant's (tie: the first listed), else the
+   option's own. An entry set to null in a more specific one removes that caution. Nulls never reach the result, and if nothing is
+   left there are no cautions. The data is never changed.
    A variant may carry `effect`: a sentence shown under "The design." in the result INSTEAD of the design option's effect (no fallback
    from the variant; a variant without one leaves the design option's effect showing). Used where the design doesn't change the methods (SAME).
    resolve(option, ctxs) in the interview returns that effective option. Label, about, time and next always stay the option's.
    So a variant can cross the cell: an `explain` variant may pick a method from the other side, and a variant can swap the numbers method.
-   (The tech() helper below reads the `explain` variant from a compact last-row element.)
+   (The tech() helper below reads the `explain` variant from a compact row element.)
    `qualFirst` lists the qualitative lead first in the result.
    Time options carry `method` and `phrase`.
-   TOPO.methodsTree.analysis: key ("full" or "describe") -> { methods, uses, note }. `methods` are method ids, `uses` maps each of them to
+   TOPO.methodsTree.analysis: key ("full" or "describe") -> { methods, uses, note, caution? }. `methods` are method ids, `uses` maps each of them to
    the line shown after its button, where {quant} is the lead numbers method (its `say`, with the `as` wording), `note` is the gloss
-   under "The analysis." in the result. A path uses `full` unless one of its chosen options carries `analysis: "describe"`. */
+   under "The analysis." in the result, and `caution` (optional) is a line added as the LAST item of "Before I'd run it" whenever that
+   analysis is in use. A path uses `full` unless one of its chosen options carries `analysis: "describe"`. */
 window.TOPO = window.TOPO || {};
 (function () {
   var nodes = {};
@@ -153,8 +159,13 @@ window.TOPO = window.TOPO || {};
       { id: "existing", next: "tech-" + s + "-gen" },
       { id: "greenfield", ctx: "greenfield", next: "tech-" + s + "-gen" }
     ] });
+    // The same question for an evaluative idea: without live data there is nothing to look at, and the caution says so.
+    add({ id: "data-" + s + "-idea", blank: "have", options: [
+      { id: "existing", next: "tech-" + s + "-idea" },
+      { id: "greenfield", ctx: "greenfield", next: "tech-" + s + "-idea" }
+    ] });
     add({ id: "fidelity-" + s, blank: "stage", options: [
-      { id: "idea", label: "just an idea", next: "tech-" + s + "-idea" },
+      { id: "idea", label: "just an idea", next: "data-" + s + "-idea" },
       { id: "rough", label: "a rough prototype", next: "tech-" + s + "-rough" },
       { id: "ready", label: "a prototype that's ready for development", next: "tech-" + s + "-ready" },
       { id: "live", label: "a live product", next: "tech-" + s + "-live" }
@@ -163,7 +174,7 @@ window.TOPO = window.TOPO || {};
 
   // rows: [about, quant, qual, [supp1, supp2], optionTime?, as?, explain?, cautions?, variants?]
   // about: the row's text in the technique blank.
-  // explain: X(qual, supp1, supp2, cautions?), the compact `explain` variant (an evaluative row only; it keeps the row's `as`).
+  // explain: X(qual, supp1, supp2), the compact `explain` variant (an evaluative row only; it keeps the row's `as`).
   // cautions: the option's own cautions. variants: more variants, already in full form (see W).
   function tech(id, cell, nodeTime, rows) {
     add({ id: id, blank: "technique", cell: cell, time: nodeTime || undefined,
@@ -174,7 +185,6 @@ window.TOPO = window.TOPO || {};
         if (r[6]) {
           var x = { when: ["explain"], qual: r[6][0], supplements: [r[6][1], r[6][2]] };
           if (r[5]) x.as = r[5];
-          if (r[6][3]) x.cautions = r[6][3];
           vs.push(x);
         }
         if (r[8]) vs = vs.concat(r[8]);
@@ -183,23 +193,30 @@ window.TOPO = window.TOPO || {};
         return o;
       }) });
   }
-  function X(qual, s1, s2, cautions) { return [qual, s1, s2, cautions]; }
+  function X(qual, s1, s2) { return [qual, s1, s2]; }
   function W(when, fields) { fields.when = when; return fields; }
   // Only for the explore + greenfield variants, so it names the exploratory sequential design and no other.
   var SAME = "There's no live user data yet, so an exploratory sequential design doesn't change which methods I'd pick. It changes the order: conversations and observation come first, and I write the survey after, so it can ask about what I learned there.";
   var FAKE_DOOR = { "experimental-design": { say: "a fake-door test", name: "Experimental design (fake-door test)" } };
   var A = "attitudinal", B = "behavioral", G = "generative", E = "evaluative", CS = "cross-sectional-studies", LS = "longitudinal-studies";
-  var PA_CAUTION = { "product-analytics": "Product analytics only works here if there's already a live product where the problem would show up. Without one, I'd ask about it in a survey." };
   var ET_CAUTION = { "eye-tracking": "Eye tracking often runs with a small group. That's fine for spotting patterns, but thin for testing whether a difference is real." };
   // A greenfield study has no usage to measure, so the survey can only ask about how people do it today.
   var GS = { "survey-design": { say: "a survey about how they do it today", name: "Survey design (how they do it today)" } };
   var GC = { "survey-design": "There's no live user data yet, and a survey can only ask about what I can already name. I'd keep it to how people do it today, and write the questions about needs after I've spent time with them." };
+  // GC restated for explore + greenfield. There the survey comes second, so GC's "keep it to how people do it today" would
+  // contradict the design. That is why GX is its own text and not inherited from GC.
+  var GX = { "survey-design": "There's no live user data yet, and a survey can only ask about what I can already name. It can't ask about needs until I've spent time with people, so I'd write those questions after that. Before then, it could only cover how people do it today." };
+  // An evaluative idea with no live data: nothing to look at in real usage, so the survey only reports what people say.
+  var GE = { "survey-design": "There's no live user data yet, so I can't look for the problem in real usage. A survey tells me how often people say it happens, which isn't always how often it does." };
 
   tech("tech-a-gen", { focus: A, approach: G }, null, [
     ["what people need and why", "survey-design", "in-depth-interviews", ["generative-workshops", "persona-creation"], null, null, null, null, [
       W(["explore"], { supplements: ["generative-workshops", "maxdiff"] }),
-      W(["greenfield"], { as: GS, cautions: GC })
+      W(["greenfield"], { as: GS, cautions: GC }),
+      W(["explore", "greenfield"], { supplements: ["generative-workshops", "maxdiff"], cautions: GX })
     ]],
+    // Row 2 needs no explore + greenfield variant: explore wins the tie with MaxDiff, whose list comes from the conversations first,
+    // and the greenfield caution is keyed to a survey that isn't picked.
     ["what matters most to them", "maxdiff", "focus-groups", ["kano-model", "turf-analysis"], null, null, null, null, [
       W(["explore"], { supplements: ["in-depth-interviews", "generative-workshops"] }),
       W(["greenfield"], { quant: "survey-design", qual: "focus-groups", supplements: ["in-depth-interviews", "generative-workshops"],
@@ -208,22 +225,23 @@ window.TOPO = window.TOPO || {};
     ]],
     ["how they'd organize it", "survey-design", "card-sorting", ["in-depth-interviews", "journey-mapping"], null, null, null, null, [
       W(["explore"], { supplements: ["in-depth-interviews", "generative-workshops"] }),
-      W(["greenfield"], { as: GS, cautions: GC })
+      W(["greenfield"], { as: GS, cautions: GC }),
+      W(["explore", "greenfield"], { supplements: ["in-depth-interviews", "generative-workshops"], cautions: GX })
     ]]
   ]);
   tech("tech-b-gen", { focus: B, approach: G }, null, [
     ["what a normal day looks like", "product-analytics", "ethnography", ["contextual-inquiry", "persona-creation"], null, null, null, null, [
-      W(["explore", "greenfield"], { effect: SAME, quant: "survey-design", qual: "ethnography", supplements: ["contextual-inquiry", "persona-creation"] }),
+      W(["explore", "greenfield"], { effect: SAME, quant: "survey-design", qual: "ethnography", supplements: ["contextual-inquiry", "persona-creation"], cautions: GX }),
       W(["explore"], { quant: "survey-design", qual: "ethnography", supplements: ["contextual-inquiry", "product-analytics"] }),
       W(["greenfield"], { quant: "survey-design", qual: "ethnography", supplements: ["contextual-inquiry", "persona-creation"], as: GS, cautions: GC })
     ]],
     ["how they work through a task today", "product-analytics", "contextual-inquiry", ["journey-mapping", "survey-design"], null, null, null, null, [
-      W(["explore", "greenfield"], { effect: SAME, quant: "survey-design", qual: "contextual-inquiry", supplements: ["journey-mapping", "ethnography"] }),
+      W(["explore", "greenfield"], { effect: SAME, quant: "survey-design", qual: "contextual-inquiry", supplements: ["journey-mapping", "ethnography"], cautions: GX }),
       W(["explore"], { quant: "survey-design", qual: "contextual-inquiry", supplements: ["journey-mapping", "product-analytics"] }),
       W(["greenfield"], { quant: "survey-design", qual: "contextual-inquiry", supplements: ["journey-mapping", "ethnography"], as: GS, cautions: GC })
     ]],
     ["what they do over days or weeks", "product-analytics", "diary-studies", ["survey-design", "journey-mapping"], LS, null, null, null, [
-      W(["explore", "greenfield"], { effect: SAME, quant: "survey-design", qual: "diary-studies", supplements: ["journey-mapping", "contextual-inquiry"] }),
+      W(["explore", "greenfield"], { effect: SAME, quant: "survey-design", qual: "diary-studies", supplements: ["journey-mapping", "contextual-inquiry"], cautions: GX }),
       W(["explore"], { quant: "survey-design", qual: "diary-studies", supplements: ["journey-mapping", "product-analytics"] }),
       W(["greenfield"], { quant: "survey-design", qual: "diary-studies", supplements: ["journey-mapping", "contextual-inquiry"], as: GS, cautions: GC })
     ]]
@@ -234,7 +252,10 @@ window.TOPO = window.TOPO || {};
     ["what mix and price would work", "conjoint-analysis", "in-depth-interviews", ["van-westendorp", "turf-analysis"], null, null, X("in-depth-interviews", "concept-validation", "focus-groups")]
   ]);
   tech("tech-b-idea", { focus: B, approach: E }, CS, [
-    ["whether the problem is real today", "product-analytics", "contextual-inquiry", ["journey-mapping", "survey-design"], null, null, X("contextual-inquiry", "in-depth-interviews", "journey-mapping"), PA_CAUTION],
+    ["whether the problem is real today", "product-analytics", "contextual-inquiry", ["journey-mapping", "survey-design"], null, null, X("contextual-inquiry", "in-depth-interviews", "journey-mapping"), null, [
+      W(["explain", "greenfield"], { quant: "survey-design", qual: "contextual-inquiry", supplements: ["in-depth-interviews", "journey-mapping"], as: GS }),
+      W(["greenfield"], { quant: "survey-design", supplements: ["journey-mapping"], as: GS, cautions: GE })
+    ]],
     ["whether people would go for it", "experimental-design", "contextual-inquiry", ["comparative-testing", "survey-design"], null, FAKE_DOOR, X("in-depth-interviews", "concept-validation", "contextual-inquiry")],
     ["whether the structure makes sense", "tree-testing", "rapid-iterative-testing", ["first-click-testing", "comparative-testing"], null, null, X("card-sorting", "in-depth-interviews", "rapid-iterative-testing")]
   ]);
@@ -255,7 +276,7 @@ window.TOPO = window.TOPO || {};
   ]);
   tech("tech-b-ready", { focus: B, approach: E }, CS, [
     ["whether they can get through it", "unmoderated-remote-testing", "usability-testing", ["heuristic-analysis", "rapid-iterative-testing"], null, null, X("usability-testing", "in-depth-interviews", "heuristic-analysis")],
-    ["what they notice and miss", "eye-tracking", "usability-testing", ["first-click-testing", "heuristic-analysis"], null, null, X("in-depth-interviews", "usability-testing", "five-second-test", ET_CAUTION), ET_CAUTION],
+    ["what they notice and miss", "eye-tracking", "usability-testing", ["first-click-testing", "heuristic-analysis"], null, null, X("in-depth-interviews", "usability-testing", "five-second-test"), ET_CAUTION],
     ["whether it beats the alternative", "experimental-design", "comparative-testing", ["unmoderated-remote-testing", "usability-testing"], null, null, X("usability-testing", "in-depth-interviews", "comparative-testing")]
   ]);
   tech("tech-a-live", { focus: A, approach: E }, null, [
@@ -271,23 +292,25 @@ window.TOPO = window.TOPO || {};
 
   tech("tech-c-gen", { focus: "both", approach: G }, null, [
     ["what path they take and where it gets hard", "survey-design", "journey-mapping", ["product-analytics", "in-depth-interviews"], null, null, null, null, [
-      W(["explore", "greenfield"], { effect: SAME, quant: "survey-design", qual: "journey-mapping", supplements: ["contextual-inquiry", "in-depth-interviews"] }),
+      W(["explore", "greenfield"], { effect: SAME, quant: "survey-design", qual: "journey-mapping", supplements: ["contextual-inquiry", "in-depth-interviews"], cautions: GX }),
       W(["explore"], { supplements: ["contextual-inquiry", "in-depth-interviews"] }),
       W(["greenfield"], { supplements: ["contextual-inquiry", "in-depth-interviews"], as: GS, cautions: GC })
     ]],
     ["how they work through a task and what they think while they do it", "product-analytics", "contextual-inquiry", ["journey-mapping", "in-depth-interviews"], null, null, null, null, [
-      W(["explore", "greenfield"], { effect: SAME, quant: "survey-design", qual: "contextual-inquiry", supplements: ["journey-mapping", "in-depth-interviews"] }),
+      W(["explore", "greenfield"], { effect: SAME, quant: "survey-design", qual: "contextual-inquiry", supplements: ["journey-mapping", "in-depth-interviews"], cautions: GX }),
       W(["explore"], { quant: "survey-design", qual: "contextual-inquiry", supplements: ["journey-mapping", "in-depth-interviews"] }),
       W(["greenfield"], { quant: "survey-design", qual: "contextual-inquiry", supplements: ["journey-mapping", "in-depth-interviews"], as: GS, cautions: GC })
     ]],
     ["how behavior and feelings shift over days or weeks", "product-analytics", "diary-studies", ["in-depth-interviews", "survey-design"], LS, null, null, null, [
-      W(["explore", "greenfield"], { effect: SAME, quant: "survey-design", qual: "diary-studies", supplements: ["in-depth-interviews", "journey-mapping"] }),
+      W(["explore", "greenfield"], { effect: SAME, quant: "survey-design", qual: "diary-studies", supplements: ["in-depth-interviews", "journey-mapping"], cautions: GX }),
       W(["explore"], { quant: "survey-design", qual: "diary-studies", supplements: ["in-depth-interviews", "product-analytics"] }),
       W(["greenfield"], { quant: "survey-design", qual: "diary-studies", supplements: ["in-depth-interviews", "journey-mapping"], as: GS, cautions: GC })
     ]]
   ]);
   tech("tech-c-idea", { focus: "both", approach: E }, CS, [
-    ["whether the problem is real and the idea answers it", "survey-design", "contextual-inquiry", ["concept-validation", "product-analytics"], null, null, X("contextual-inquiry", "in-depth-interviews", "concept-validation"), PA_CAUTION],
+    ["whether the problem is real and the idea answers it", "survey-design", "contextual-inquiry", ["concept-validation", "product-analytics"], null, null, X("contextual-inquiry", "in-depth-interviews", "concept-validation"), null, [
+      W(["greenfield"], { supplements: ["concept-validation", "in-depth-interviews"], cautions: GE })
+    ]],
     ["whether they say they want it and whether they'd go for it", "experimental-design", "concept-validation", ["survey-design", "in-depth-interviews"], null, FAKE_DOOR, X("in-depth-interviews", "concept-validation", "contextual-inquiry")]
   ]);
   tech("tech-c-rough", { focus: "both", approach: E }, CS, [
@@ -341,17 +364,17 @@ window.TOPO = window.TOPO || {};
     ],
     haveNotes: [
       { first: true, has: "prior", text: "We already have research, so I'd read it first and only ask what it doesn't answer." },
-      { method: "product-analytics", lacks: "live", unlessCautioned: true,
+      { method: "product-analytics", lacks: "live",
         text: "Product analytics reads live user data, and we don't have any. I'd check what's being tracked before I count on it." },
       { method: "persona-creation", lacks: "prior",
         text: "Without research behind it, a persona is a guess. I'd build it from what this study finds, not before." }
     ],
-    haveHides: [{ method: "product-analytics", have: "live" }],
     analysis: {
       full: { methods: ["thematic-coding", "descriptive-statistics", "inferential-statistics"],
         uses: { "thematic-coding": "for what people say and do", "descriptive-statistics": "for the numbers from {quant}",
           "inferential-statistics": "to see which differences are real, if enough people took part" },
-        note: "I don't ask about this one. Once I describe the numbers, testing them usually follows, as long as enough people took part. I'd only test the numbers, never a handful of interviews or sessions." },
+        note: "I don't ask about this one. Once I describe the numbers, testing them usually follows.",
+        caution: "I'd only test the numbers if enough people took part, and never a handful of interviews or sessions." },
       describe: { methods: ["thematic-coding", "descriptive-statistics"],
         uses: { "thematic-coding": "for what people say and do",
           "descriptive-statistics": "for the numbers from {quant}. I'd only test them if enough people took part" },
