@@ -77,7 +77,7 @@ TOPO.gimmicks.passions = {
     var wp = (ctx && ctx.waypoint) || {}, gcases = (ctx && ctx.cases) || [];
     el.classList.add('g-passions');
     el.innerHTML =
-      '<nav class="p-nav" aria-label="Passions sections"><a href="#passions-game-design" data-p="game-design">' + esc(G.title) + '</a>' +
+      '<nav class="p-nav" aria-label="Personal Projects sections"><a href="#passions-game-design" data-p="game-design">' + esc(G.title) + '</a>' +
       '<span class="sep" aria-hidden="true">\u00b7</span><a href="#passions-homelab" data-p="homelab">' + esc(H.title) + '</a>' +
       '<button type="button" class="p-motion" id="passions-motion">Pause motion</button></nav>' +
 
@@ -269,7 +269,7 @@ TOPO.gimmicks.passions = {
       caseHost.hidden = false;
       if(arc){ arc.showCase(id); return; }
       arc = TOPO.gimmicks.arcade.mount(caseHost, {
-        waypoint: wp, cases: gcases, initialCase: id, reducedMotion: !!(ctx && ctx.reducedMotion), backLabel: 'Back to Passions',
+        waypoint: wp, cases: gcases, initialCase: id, reducedMotion: !!(ctx && ctx.reducedMotion), backLabel: 'Back to Personal Projects',
         openCase: ctx.openCase, listCases: ctx.listCases, close: ctx.close
       });
     }

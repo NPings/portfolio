@@ -211,14 +211,14 @@ window.TOPO = window.TOPO || {};
   var GE = { "survey-design": "There's no live user data yet, so I can't look for the problem in real usage. A survey tells me how often people say it happens, which isn't always how often it does." };
 
   tech("tech-a-gen", { focus: A, approach: G }, null, [
-    ["what people need and why", "survey-design", "in-depth-interviews", ["generative-workshops", "persona-creation"], null, null, null, null, [
+    ["what people need and why, in depth", "survey-design", "in-depth-interviews", ["generative-workshops", "persona-creation"], null, null, null, null, [
       W(["explore"], { supplements: ["generative-workshops", "maxdiff"] }),
       W(["greenfield"], { as: GS, cautions: GC }),
       W(["explore", "greenfield"], { supplements: ["generative-workshops", "maxdiff"], cautions: GX })
     ]],
     // Row 2 needs no explore + greenfield variant: explore wins the tie with MaxDiff, whose list comes from the conversations first,
     // and the greenfield caution is keyed to a survey that isn't picked.
-    ["what matters most to them", "maxdiff", "focus-groups", ["kano-model", "turf-analysis"], null, null, null, null, [
+    ["what matters most to them, ranked", "maxdiff", "focus-groups", ["kano-model", "turf-analysis"], null, null, null, null, [
       W(["explore"], { supplements: ["in-depth-interviews", "generative-workshops"] }),
       W(["greenfield"], { quant: "survey-design", qual: "focus-groups", supplements: ["in-depth-interviews", "generative-workshops"],
         as: { "survey-design": { say: "an open-ended survey", name: "Self-report survey (open-ended)" } },

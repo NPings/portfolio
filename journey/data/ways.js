@@ -2,7 +2,7 @@
    given company. Do not add projects, clients or metrics here (card t_ae3201e1).
    Exception: the "Running a participant panel" section IS Nick's own experience (source: his site annotation, and the
    research workflow case in data/cases.js). It must carry no numbers.
-   The other two sections ("Ways of working", "Framing and prioritizing") are frameworks he knows, not claims that he
+   The other two sections ("How product teams work", "Framing and prioritizing") are frameworks he knows, not claims that he
    ran each one at a company.
    Shape: sections[] of { id (also the bar text), title, intro, groups[] of { label?, items } }. */
 window.TOPO = window.TOPO || {};
@@ -21,7 +21,7 @@ TOPO.ways = {
         helps: "Helps you plan how much research the budget can cover." }
     ] }
   ] },
-  { id: "ways-of-working", title: "Ways of working", intro: "Frameworks I know and draw on when they fit. They help connect research to how work gets decided and prioritized.", groups: [
+  { id: "how-product-teams-work", title: "How product teams work", intro: "Frameworks I know and draw on when they fit. They help connect research to how work gets decided and prioritized.", groups: [
     { items: [
       { id: "product-operating-model", name: "Product Operating Model (POM)",
         what: "How a product org actually runs: who does what, where people and budget go, and how research, design and engineering connect along the way.",

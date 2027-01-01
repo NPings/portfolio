@@ -93,8 +93,8 @@
       P.trail = [.075 * W, .77 * H];
       var d = { 'intro': [.165, .585, 'r'], 'user-research': [.26, .37, 'r'], 'agentic-ops': [.50, .60, 'r'], 'methods': [.76, .32, 'r'], 'passions': [.90, .58, 'l'],
                 'resume': [.37, .87, 'r'], 'contact': [.62, .86, 'r'] };
-      // narrow desktop: ease the middle stop left so its card clears the Passions card (0.46 at 761px -> 0.50 from 1000px)
-      d['agentic-ops'][0] = .46 + .04 * Math.min(1, Math.max(0, (W - 760) / 240));
+      // narrow desktop: ease the middle stop left so its card clears the Personal Projects card (0.44 at 761px -> 0.50 from 1000px)
+      d['agentic-ops'][0] = .44 + .06 * Math.min(1, Math.max(0, (W - 760) / 240));
       for (var k in d) P[k] = [d[k][0] * W, d[k][1] * H, d[k][2]];
     } else {
       var t = [.18 * W, 190];
