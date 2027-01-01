@@ -1,14 +1,25 @@
-/* Research Methods interview: "Tell me what's going on." The questions I'd ask a stakeholder, and from the answers, what I'd run.
+/* Research Methods interview: "Tell me what's going on." One statement with blanks, always visible, that builds up as the blanks are
+   filled in ("If we want to understand [...], because [...], ... then we should probably run: ..."). Under it, the recommendation
+   updates live: the design, and once the answers are complete, the methods.
    A second view lists every method (the inventory), built from TOPO.methodGroups and TOPO.methods. It is the whole Research Methods page.
    Every method name, in the result and in the inventory, is a button that opens that method's detail inline, in a slot right beside it
    (opts.detail builds the card). Several slots can be open at once.
-   Everything about the questions comes from TOPO.methodsTree (data/methods-tree.js); nothing about them is hard-coded here.
+   The blanks and the decision rules come from TOPO.methodsTree (data/methods-tree.js); nothing about them is hard-coded here.
+   Each blank is a button; it opens its options in a panel directly under its line. The tree's nodes are the rule engine: a walk from
+   tree.start asks each node's blank for its answer and stops at the first node without one. A walk that ends on a null `next` is
+   complete, and the recommendation is complete when the walk is complete and the `have` blank has a value. That strict walk (and
+   nothing else) decides completeness and the picks.
+   The blanks themselves (which show, their options, whether technique is ready) use a lenient walk. It passes through an unanswered node
+   whose options all lead to the same place (equal `next`), because its answer can't change what comes after it. The node still counts as
+   missing. Only a node whose answer changes the path (a blocker) stops the lenient walk.
+   A lenient walk with the focus side assumed to be "a" finds which conditional blanks (stage, output, time) apply and what they offer;
+   technique options use the lenient walk with the real side.
    TOPO.methodsInterview.mount(host, { reducedMotion, detail(id, domId, bare) -> html, hasCase(id) -> bool })
    `bare` is true in the inventory, where the row already shows the method's name, so the card leaves out its group, name and tags.
    returns { unmount, closeAll }.
-   Data fields it reads, on top of the basics (all documented in data/methods-tree.js): node.area, node.why, node.role, node.hint,
-   option.note, option.frame, option.reword, option.timePhrases, option.strand (a later one wins), option.qualFirst (lists the qualitative lead first)
-   and option.as (per option method wording).
+   Data fields it reads, on top of the basics (all documented in data/methods-tree.js): tree.blanks, node.blank, option.label, option.note,
+   option.timePhrases, option.strand (a later one wins), option.qualFirst (lists the qualitative lead first)
+   and option.as (per option method wording), tree.haveNotes and tree.haveHides.
    Also option.ctx (an earlier answer that later picks depend on), option.variants (the first one whose contexts all hold
    replaces the option's picks; resolve() builds that effective option), option.cautions
    ("Before I'd run it", only for methods among the picks), option.effect (gloss under Design), option.analysis and tree.analysis
@@ -26,7 +37,9 @@ TOPO.methodsInterview = {
       return { unmount: function () {}, closeAll: function () {} };
     }
     var nodes = tree.nodes, methods = TOPO.methods || [];
-    var answers = [];       // [{ n: nodeId, o: optionId }]
+    var blanks = tree.blanks || [], HAVE = 'have';
+    var vals = {};          // blank id -> [option ids] (multi blank) or { v: option id, n: node id } (single)
+    var openB = null;       // id of the blank whose panel is open
     var view = 'quiz';      // 'quiz' | 'inventory'
     var warned = {};
 
@@ -89,20 +102,88 @@ TOPO.methodsInterview = {
       return o;
     }
 
-    // Walk the answers from the start node. Stale or unknown answers are dropped. cur === null means a result.
-    function walk() {
-      var cur = tree.start, ok = [], side = null;
-      for (var i = 0; i < answers.length; i++) {
-        var n = node(cur), o = n && answers[i].n === cur ? optOf(n, answers[i].o) : null;
-        if (!o) break;
-        ok.push({ n: cur, o: o.id, node: n, opt: o });
-        if (o.side) side = o.side;
-        cur = nextFor(o, side);
-        if (cur === undefined) { warn('no next for side "' + side + '" at "' + ok[ok.length - 1].n + '", skipped'); cur = null; break; }
-        if (cur != null && !node(cur)) { cur = null; break; }
+    // ---- blanks and the walk ----
+    function blankById(id) {
+      for (var i = 0; i < blanks.length; i++) if (blanks[i].id === id) return blanks[i];
+      return null;
+    }
+    function sideOpt(n, side) {
+      var os = (n && n.options) || [];
+      for (var i = 0; i < os.length; i++) if (os[i].side === side) return os[i];
+      return null;
+    }
+    function textOf(o) { return o.label != null ? o.label : o.about; }
+    function hasOpt(os, id) {
+      for (var i = 0; i < os.length; i++) if (os[i].id === id) return os[i];
+      return null;
+    }
+    // The option of node n that blank b's answer stands for, or null. A single blank's value is the option id, kept only for the node it
+    // was picked at when the blank is perNode (a mismatch is dropped when drop is set). A multi blank turns its picked values into an option id by its rules.
+    function answerOpt(b, n, drop) {
+      var st = vals[b.id], ids, i, r;
+      if (!st) return null;
+      if (b.multi) {
+        ids = st.filter(function (id) { return !b.options || hasOpt(b.options, id); });
+        if (!ids.length) return null;
+        for (i = 0; i < (b.rules || []).length; i++) {
+          r = b.rules[i];
+          if (!r.all || r.all.every(function (id) { return ids.indexOf(id) >= 0; })) return optOf(n, r.opt);
+        }
+        return null;
       }
-      answers = answers.slice(0, ok.length);
-      return { cur: cur, path: ok };
+      if (b.perNode && st.n !== n.id) { if (drop) delete vals[b.id]; return null; }
+      return optOf(n, st.v);
+    }
+    // Do two `next` values lead to the same place? The same string, both null, or maps with equal entries.
+    function sameNext(a, b) {
+      var ka, kb, i;
+      a = a == null ? null : a; b = b == null ? null : b;
+      if (a !== null && b !== null && typeof a === 'object' && typeof b === 'object') {
+        ka = Object.keys(a); kb = Object.keys(b);
+        if (ka.length !== kb.length) return false;
+        for (i = 0; i < ka.length; i++) if (!Object.prototype.hasOwnProperty.call(b, ka[i]) || a[ka[i]] !== b[ka[i]]) return false;
+        return true;
+      }
+      return a === b;
+    }
+    // Do all options of node n lead to the same place? Then its answer can't change what comes after it. Two kinds never qualify: a node
+    // whose options pick the side (that changes where later `next` maps go), and one whose options choose the methods (quant/qual),
+    // because what follows it (time) is read from that choice.
+    function uniformNode(n) {
+      var os = (n && n.options) || [], i;
+      if (!os.length) return false;
+      for (i = 0; i < os.length; i++) if (os[i].side || os[i].quant || os[i].qual) return false;
+      for (i = 1; i < os.length; i++) if (!sameNext(os[0].next, os[i].next)) return false;
+      return true;
+    }
+    // Walk from the start node, asking each node's blank for its answer. path: the answered options, visited: every node reached (the one
+    // it stopped at too), missing: the blanks that had no answer, needs: the blanks the walk cannot do without (the one it stopped at, and
+    // any whose side was assumed). With prov, an unanswered node that has a side "a" option is passed through with that side assumed, only
+    // to learn the shape of the path. With lenient, an unanswered node whose options all lead to the same place is passed through too
+    // (it stays in missing, and never in path), unless the path is already unsure of its side (bold ignores that, to list what a blank really needs). A node reached under an assumed side is not trusted to drop answers.
+    function walk(prov, lenient, bold) {
+      var cur = tree.start, path = [], visited = [], missing = [], needs = [], side = null, assumed = false, unsure = false, stop = false, guard = 0;
+      while (cur != null) {
+        var n = node(cur), b = n ? blankById(n.blank) : null, o, fake = false, thru = false, nx;
+        if (!n) break;
+        if (++guard > 100) { warn('tree walk did not end, stopped'); stop = true; break; }
+        visited.push(n);
+        if (!b) { warn('node "' + n.id + '" has no known blank, stopped'); stop = true; break; }
+        o = answerOpt(b, n, !unsure);
+        if (!o && prov && side == null) { o = sideOpt(n, 'a'); fake = !!o; }
+        if (!o || fake) missing.push(b.id);
+        if (!o && lenient && (!unsure || bold) && uniformNode(n)) { o = n.options[0]; thru = true; }
+        else if (!o) { needs.push(b.id); stop = true; break; }
+        else if (fake) needs.push(b.id);
+        if (fake) { side = 'a'; assumed = true; }
+        else if (thru) { /* passed through: not answered, so not in the path and no side taken */ }
+        else { path.push({ n: n.id, o: o.id, node: n, opt: o }); if (o.side) side = o.side; }
+        if (assumed && o.next != null && typeof o.next === 'object') unsure = true;
+        nx = nextFor(o, side);
+        if (nx === undefined) { warn('no next for side "' + side + '" at "' + n.id + '", skipped'); break; }
+        cur = nx;
+      }
+      return { path: path, visited: visited, missing: missing, needs: needs, complete: !stop, side: side };
     }
 
     // ---- sentence ----
@@ -119,7 +200,6 @@ TOPO.methodsInterview = {
       return bad ? null : out;
     }
     function strandHTML(tpl, vals) { return fillHTML(tpl, ['design', 'quant', 'qual'], vals); }
-    function frameHTML(tpl, aboutText) { return fillHTML(tpl, ['about'], { about: aboutText }); }
     function timePhrase(id) {
       var t = null;
       Object.keys(nodes).forEach(function (k) {
@@ -150,25 +230,20 @@ TOPO.methodsInterview = {
     function resultHTML(path) {
       var r = collect(path), parts = [], i;
       var designSay = r.design ? sayOf(r.design.design) : null;
-      var vals = { design: designSay, quant: r.tech ? sayFor(r.tech.quant, r.tech) : null, qual: r.tech ? sayFor(r.tech.qual, r.tech) : null };
-      var study = r.techNode && r.techNode.study ? strong(r.techNode.study) : null;
-      var about = r.tech && r.tech.about ? strong(r.tech.about) : null;
-      var framed = about && r.design && r.design.frame ? frameHTML(r.design.frame, r.tech.about) : null;
-      var strand = r.strand ? strandHTML(r.strand, vals) : null;
+      var qv = { design: designSay, quant: r.tech ? sayFor(r.tech.quant, r.tech) : null, qual: r.tech ? sayFor(r.tech.qual, r.tech) : null };
+      var strand = r.strand ? strandHTML(r.strand, qv) : null;
       if (!strand && designSay) strand = strong(designSay);
-      var s1 = 'For a study' + (study ? ' of ' + study : '') + (about ? ', ' + (framed || 'where I need to know ' + about) : '');
-      s1 += strand ? ', <span class="mi-nb">I\'d</span> run ' + strand : '';
+      var s1 = strand || '';
       var sup = ((r.tech && r.tech.supplements) || []).map(function (id) { return sayFor(id, r.tech); }).filter(Boolean).map(strong);
       if (sup.length) s1 += ', and supplement with ' + sup.join(' and ');
-      s1 += '.';
-      parts.push(s1);
+      if (s1) parts.push(s1 + '.');
       var tid = r.tech && (r.tech.time || (r.techNode && r.techNode.time)) || (r.timeOpt && r.timeOpt.method);
       var tps = r.design && r.design.timePhrases;
       var tp = tid ? (tps && tps[tid] ? tps[tid] : timePhrase(tid)) : null;
       if (tp) parts.push('<span class="mi-nb">I\'d</span> ' + strong(tp) + '.');
       var an = analysisOf(r);
       var anHTML = an ? fillHTML(an.say, ['themes', 'describe', 'test', 'quant'],
-        { themes: sayOf('thematic-coding'), describe: sayOf('descriptive-statistics'), test: sayOf('inferential-statistics'), quant: vals.quant }) : null;
+        { themes: sayOf('thematic-coding'), describe: sayOf('descriptive-statistics'), test: sayOf('inferential-statistics'), quant: qv.quant }) : null;
       if (anHTML) parts.push(anHTML.replace('I&#39;d', '<span class="mi-nb">I\'d</span>') + '.');
       var picks = r.picks;
       if (r.design) picks.design.push(r.design.design);
@@ -198,37 +273,6 @@ TOPO.methodsInterview = {
       return '<div class="mi-pg"><p class="mi-pl">' + esc(label) + '</p>' + (gloss ? '<p class="mi-gloss">' + gloss + '</p>' : '') + '<ul class="mi-picks">' + items.join('') + '</ul>' + slotHTML(slotId) + '</div>';
     }
 
-    // ---- shared bits ----
-    function controls(path, cur) {
-      var trail = path.length ? '<ol class="mi-trail" aria-label="Your answers">' + path.map(function (p, i) {
-        return '<li><button type="button" class="mi-chip" data-act="trail" data-i="' + i + '"><span class="mi-sr">Change answer: </span>' + esc(p.opt.label) + '</button></li>';
-      }).join('') + '</ol>' : '';
-      var btns = path.length ? '<div class="mi-btns"><button type="button" class="mi-ghost" data-act="back">Back</button>' +
-        '<button type="button" class="mi-ghost" data-act="reset">Start over</button></div>' : '';
-      return trail + btns;
-    }
-
-    // The chosen design option may reword the question for a node with a `role`.
-    function questionText(n, path) {
-      var i, rw;
-      for (i = 0; i < path.length; i++) {
-        rw = path[i].opt.reword;
-        if (n.role && rw && typeof rw[n.role] === 'string' && rw[n.role]) return rw[n.role];
-      }
-      return n.q;
-    }
-    function questionHTML(w) {
-      var n = w.node, num = w.path.length + 1;
-      var os = (n.options || []).map(function (o) {
-        return '<li><button type="button" class="mi-ans" data-act="answer" data-opt="' + esc(n.id) + ':' + esc(o.id) + '">' +
-          '<span class="mi-alabel">' + esc(o.label) + '</span>' + (o.note ? '<span class="mi-anote">' + esc(o.note) + '</span>' : '') + '</button></li>';
-      }).join('');
-      return '<div class="mi-card" data-node="' + esc(n.id) + '">' +
-        '<p class="mi-meta">Question ' + num + (n.area ? ' \u00B7 ' + esc(n.area) : '') + '</p>' +
-        '<h4 class="mi-h" tabindex="-1">' + esc(questionText(n, w.path)) + '</h4>' + (n.why ? '<p class="mi-gloss">' + esc(n.why) + '</p>' : '') + (n.hint ? '<p class="mi-hint">' + esc(n.hint) + '</p>' : '') +
-        '<ul class="mi-answers">' + os + '</ul></div>' + controls(w.path, w.cur);
-    }
-
     var PAIR_NOTE = 'I always show a pair here. In practice I\'d run just one method when the second isn\'t earning its keep.';
     // The last line of the result: what kind of methods these are, in the user's own terms.
     function lastLine(res) {
@@ -252,8 +296,9 @@ TOPO.methodsInterview = {
       });
       return '<p class="mi-note">' + s + '</p>';
     }
-    function resultView(w) {
-      var res = resultHTML(w.path), pk = res.picks;
+    // The recommendation groups for a complete result. haveIds: the options picked in the have blank.
+    function resultView(res, haveIds) {
+      var pk = res.picks;
       var line = lastLine(res) + '<p class="mi-note">' + esc(PAIR_NOTE) + '</p>';
       var suppGloss = 'A second look that backs up the leads or fills in what they miss.', sd = {};
       pk.supp.forEach(function (id) {
@@ -262,10 +307,25 @@ TOPO.methodsInterview = {
       });
       var inPicks = {}, seenC = {}, cl = [];
       ['design', 'lead', 'supp', 'time', 'analysis'].forEach(function (k) { pk[k].forEach(function (id) { if (id) inPicks[id] = 1; }); });
-      res.cautions.forEach(function (c) {
-        if (!inPicks[c.m] || seenC[c.t]) return;
-        seenC[c.t] = 1; cl.push('<li>' + esc(c.t) + '</li>');
+      function addC(t) {
+        if (seenC[t]) return;
+        seenC[t] = 1; cl.push('<li>' + esc(t) + '</li>');
+      }
+      // Notes from what existing data we have: a `first` one goes ahead of the cautions, the rest after them.
+      var notes = (tree.haveNotes || []).filter(function (nt) {
+        if (nt.has && haveIds.indexOf(nt.has) < 0) return false;
+        if (nt.lacks && haveIds.indexOf(nt.lacks) >= 0) return false;
+        if (nt.method && !inPicks[nt.method]) return false;
+        if (nt.unlessCautioned && nt.method && res.tech && res.tech.cautions && res.tech.cautions[nt.method]) return false;
+        return true;
       });
+      notes.forEach(function (nt) { if (nt.first) addC(nt.text); });
+      res.cautions.forEach(function (c) {
+        if (!inPicks[c.m]) return;
+        if ((tree.haveHides || []).some(function (h) { return h.method === c.m && haveIds.indexOf(h.have) >= 0; })) return;
+        addC(c.t);
+      });
+      notes.forEach(function (nt) { if (!nt.first) addC(nt.text); });
       var cautions = cl.length ? '<div class="mi-pg mi-cautions"><p class="mi-pl">Before I\'d run it</p><ul class="mi-clist">' + cl.join('') + '</ul></div>' : '';
       var leadGloss = res.qualFirst
         ? 'Where I start, and the main evidence: one method where I watch or talk to people, one for the numbers.'
@@ -275,13 +335,11 @@ TOPO.methodsInterview = {
         if (m && m.mixed && m.name) leadGloss += ' ' + m.name + ' gives numbers too, but here it\'s the one where I watch people.';
       });
       var o = res.tech;
-      return '<div class="mi-card mi-result">' +
-        '<h4 class="mi-h mi-kick" tabindex="-1">What I\'d run</h4>' +
-        '<p class="mi-sentence">' + res.sentence + '</p>' +
+      return '<div class="mi-result">' +
         '<p class="mi-note">Open any of these to see what it is. A dot means there\'s a case study to go with it.</p>' +
         pickGroup('design', 'Design', pk.design, (o && o.effect) || (res.designOpt && res.designOpt.effect) ? esc((o && o.effect) || res.designOpt.effect) : '') + pickGroup('lead', 'Lead methods', pk.lead, esc(leadGloss), o) +
         pickGroup('supp', 'Supplement with', pk.supp, esc(suppGloss), o) + cautions +
-        pickGroup('time', 'Time', pk.time) + pickGroup('analysis', 'Analysis', pk.analysis, res.analysis && res.analysis.note ? esc(res.analysis.note) : '') + line + '</div>' + controls(w.path, null);
+        pickGroup('time', 'Time', pk.time) + pickGroup('analysis', 'Analysis', pk.analysis, res.analysis && res.analysis.note ? esc(res.analysis.note) : '') + line + '</div>';
     }
 
     // ---- inventory: every method, one row each, grouped and sorted by name ----
@@ -300,28 +358,170 @@ TOPO.methodsInterview = {
         '<p class="mi-note">Open one to see what it is, when it\'s appropriate, and what the output looks like. A dot means there\'s a case study to go with it.</p>' + out + '</div>';
     }
 
+    // ---- the statement: blanks, their panels, and the recommendation under them ----
+    // For one blank: the node it answers (found by walking), the options it offers, and which of them are picked.
+    // Both walks are lenient. Blanks that depend on the side use the real walk w; the others use p, which assumes side "a" until the focus is picked.
+    function blankInfo(b, w, p) {
+      var src = b.realSide ? w : p, n = null, i, os, st = vals[b.id], sel = [];
+      for (i = 0; i < src.visited.length; i++) if (src.visited[i].blank === b.id) { n = src.visited[i]; break; }
+      os = b.options || (n ? n.options || [] : null);
+      if (os && st) {
+        if (b.multi) sel = os.filter(function (o) { return st.indexOf(o.id) >= 0; }).map(function (o) { return o.id; });
+        else if ((!b.perNode || (n && st.n === n.id)) && hasOpt(os, st.v)) sel = [st.v];
+      }
+      return { b: b, n: n, options: os, sel: sel, show: !b.conditional || !!n };
+    }
+    function compute() {
+      var w = walk(false), l = walk(false, true), p = walk(true, true), q = walk(true, true, true), byId = {}, list = [];
+      blanks.forEach(function (b) {
+        var inf = blankInfo(b, l, p);
+        byId[b.id] = inf;
+        if (inf.show) list.push(inf);
+      });
+      return { w: w, l: l, p: p, q: q, byId: byId, list: list };
+    }
+    function valueText(inf) {
+      return inf.options.filter(function (o) { return inf.sel.indexOf(o.id) >= 0; }).map(textOf).join(inf.b.joiner || ' and ');
+    }
+    // The first blank, in statement order, that a blank which isn't ready is really waiting for: only those that block the lenient walk
+    // (or whose side was assumed), never one the walk passes through.
+    function firstMissing(b, st) {
+      var i;
+      for (i = 0; i < blanks.length; i++) if (blanks[i].id !== b.id && st.q.needs.indexOf(blanks[i].id) >= 0) return blanks[i];
+      return null;
+    }
+    function optionHTML(b, o, on) {
+      return '<li><button type="button" class="mi-opt' + (b.multi ? ' is-multi' : '') + (on ? ' is-on' : '') + '" data-act="opt" data-b="' + esc(b.id) + '" data-v="' + esc(o.id) +
+        '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="mi-mark" aria-hidden="true"></span><span class="mi-otext">' +
+        '<span class="mi-alabel">' + esc(textOf(o)) + '</span>' + (o.note ? '<span class="mi-anote">' + esc(o.note) + '</span>' : '') + '</span></button></li>';
+    }
+    function panelInner(inf, st) {
+      var b = inf.b, m;
+      if (!inf.options) {
+        m = firstMissing(b, st);
+        return m ? '<p class="mi-hint">Fill in \u201C' + esc(m.ask) + '\u201D first.</p>' : '';
+      }
+      return '<p class="mi-hint">' + esc(b.hint) + '</p><ul class="mi-opts">' +
+        inf.options.map(function (o) { return optionHTML(b, o, inf.sel.indexOf(o.id) >= 0); }).join('') + '</ul>' +
+        (b.multi ? '<button type="button" class="mi-ghost mi-done" data-act="done" data-b="' + esc(b.id) + '">Done</button>' : '');
+    }
+    // One clause: the lead text, the blank (a button) wrapped with its comma so the comma stays right after the button, and under them the blank's panel (in flow, only filled while open).
+    function clauseHTML(inf, isNext, st) {
+      var b = inf.b, id = esc(b.id), open = openB === b.id, text = inf.sel.length ? valueText(inf) : null;
+      var name = b.lead + ' ' + (text || 'blank: ' + b.ask);
+      return '<div class="mi-cl" data-cl="' + id + '"><p class="mi-line"><span class="mi-lt">' + esc(b.lead) + '</span> ' +
+        '<span class="mi-bw"><button type="button" class="mi-blank ' + (text ? 'is-on' : 'is-empty') + (isNext ? ' is-next' : '') + (open ? ' is-open' : '') + '" id="mi-b-' + id +
+        '" data-act="blank" data-b="' + id + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="mi-panel-' + id + '" aria-label="' + esc(name) + '">' +
+        '<span class="mi-bt">' + esc(text || b.ask) + '</span><span class="mi-caret" aria-hidden="true"></span></button><span class="mi-cm">,</span></span></p>' +
+        '<div class="mi-panel" id="mi-panel-' + id + '" role="group" aria-labelledby="mi-b-' + id + '"' + (open ? '' : ' hidden') + '>' + (open ? panelInner(inf, st) : '') + '</div></div>';
+    }
+    // The last clause and the recommendation: nothing known, the design only, or (complete) the methods as well.
+    function recHTML(st) {
+      var d = null, i, hv = st.byId[HAVE], haveIds = hv ? hv.sel : [], say, res;
+      var head = '<p class="mi-then">then we should probably run:</p>';
+      for (i = 0; i < st.p.path.length; i++) if (st.p.path[i].opt.design) d = st.p.path[i].opt;
+      if (!d) return head + '<p class="mi-sentence">Fill in the blanks and I\'ll tell you.</p>';
+      if (!st.w.complete || !haveIds.length) {
+        say = sayOf(d.design);
+        return head + '<p class="mi-sentence">' + (say ? strong(say) + '. ' : '') + 'Fill in the rest and I can name the methods.</p>';
+      }
+      res = resultHTML(st.w.path);
+      return head + '<p class="mi-sentence">' + res.sentence + '</p>' + resultView(res, haveIds);
+    }
+
     // ---- shell ----
     host.innerHTML = '<div class="mi">' +
-      '<p class="mi-lead">Tell me what\'s going on. These are the questions I\'d ask a stakeholder, and your answers tell me what I\'d run.</p>' +
+      '<p class="mi-lead">Tell me what\'s going on. Fill in the blanks, and I\'ll tell you what I\'d run.</p>' +
       '<div class="mi-top"><button type="button" class="mi-toggle" data-act="toggle"></button></div>' +
+      '<p class="mi-sr" role="status"></p>' +
       '<div class="mi-body"></div></div>';
-    var root = host.querySelector('.mi'), body = host.querySelector('.mi-body'), toggle = host.querySelector('.mi-toggle');
+    var root = host.querySelector('.mi'), body = host.querySelector('.mi-body'), toggle = host.querySelector('.mi-toggle'), statusEl = host.querySelector('.mi-sr');
     var opened = [];        // method buttons opened, most recent last
+    var clausesEl = null, recEl = null, footEl = null;   // the statement card's parts, while the interview view is showing
+    var clauseEls = [];     // [{ id, html, el }] the clauses on screen
+    var lastRec = null, lastStatus = null, footOn = false;
     if (opts.reducedMotion) root.classList.add('is-rm');
 
     function reducedMotion() {
       if (opts.reducedMotion) return true;
       try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
     }
+    function focusEl(el) {
+      if (!el) return;
+      try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+    }
+    function focusBlank(id) { focusEl(host.querySelector('.mi-blank[data-b="' + id + '"]')); }
+    // Show the clauses, replacing only the ones that changed, and put focus back if the focused control was replaced.
+    function reconcile(items) {
+      var ae = document.activeElement, key = null, i, x, tmp, el;
+      if (ae && clausesEl.contains(ae)) key = { act: ae.getAttribute('data-act'), b: ae.getAttribute('data-b'), v: ae.getAttribute('data-v') };
+      for (i = 0; i < items.length; i++) {
+        x = clauseEls[i];
+        if (x && x.id === items[i].id && x.html === items[i].html) continue;
+        tmp = document.createElement('div'); tmp.innerHTML = items[i].html; el = tmp.firstChild;
+        if (x) clausesEl.replaceChild(el, x.el); else clausesEl.appendChild(el);
+        clauseEls[i] = { id: items[i].id, html: items[i].html, el: el };
+      }
+      while (clauseEls.length > items.length) clausesEl.removeChild(clauseEls.pop().el);
+      if (key && !clausesEl.contains(document.activeElement)) {
+        focusEl(clausesEl.querySelector('[data-act="' + key.act + '"][data-b="' + key.b + '"]' + (key.v ? '[data-v="' + key.v + '"]' : '')) ||
+          clausesEl.querySelector('.mi-blank[data-b="' + key.b + '"]'));
+      }
+    }
+    // Bring the statement up to date with the answers. The recommendation is replaced only when it changed, so open method details stay open.
+    function update() {
+      if (view !== 'quiz' || !clausesEl) return;
+      var st = compute(), nextSet = false, html, s, k, any = false;
+      if (openB && !(st.byId[openB] && st.byId[openB].show)) openB = null;
+      reconcile(st.list.map(function (inf) {
+        var isNext = !nextSet && !inf.sel.length;
+        if (isNext) nextSet = true;
+        return { id: inf.b.id, html: clauseHTML(inf, isNext, st) };
+      }));
+      html = recHTML(st);
+      if (html !== lastRec) { recEl.innerHTML = html; lastRec = html; opened = []; }
+      s = recEl.querySelector('.mi-sentence').textContent;
+      if (lastStatus !== null && s !== lastStatus) statusEl.textContent = s;
+      lastStatus = s;
+      for (k in vals) if (Object.prototype.hasOwnProperty.call(vals, k)) any = true;
+      if (any !== footOn) {
+        footEl.innerHTML = any ? '<div class="mi-btns"><button type="button" class="mi-ghost" data-act="reset">Start over</button></div>' : '';
+        footOn = any;
+      }
+    }
+    // Pick (or toggle) an option of a blank. A single closes its panel and returns focus to the blank; a multi stays open.
+    function pick(bid, vid) {
+      var b = blankById(bid), st = compute(), inf = b ? st.byId[bid] : null, o, cur, i;
+      if (!inf || !inf.show || !inf.options) return;
+      o = hasOpt(inf.options, vid);
+      if (!o) return;
+      if (b.multi) {
+        cur = inf.sel.slice(); i = cur.indexOf(vid);
+        if (i >= 0) cur.splice(i, 1);
+        else if (o.exclusive) cur = [vid];
+        else {
+          cur = cur.filter(function (id) { var x = hasOpt(inf.options, id); return !(x && x.exclusive); });
+          cur.push(vid);
+        }
+        if (cur.length) vals[bid] = cur; else delete vals[bid];
+        update();
+      } else {
+        if (inf.sel[0] !== vid) vals[bid] = { v: vid, n: inf.n ? inf.n.id : null };
+        openB = null; update(); focusBlank(bid);
+      }
+    }
+    function buildQuiz() {
+      body.innerHTML = '<div class="mi-card mi-statement"><div class="mi-clauses"></div><div class="mi-rec"></div></div><div class="mi-foot"></div>';
+      clausesEl = body.querySelector('.mi-clauses'); recEl = body.querySelector('.mi-rec'); footEl = body.querySelector('.mi-foot');
+      clauseEls = []; lastRec = null; footOn = false;
+    }
     function render(moveFocus) {
-      var w = walk();
       opened = [];
       toggle.textContent = view === 'inventory' ? 'Back to the interview' : 'Browse every method';
-      if (view === 'inventory') body.innerHTML = inventoryHTML();
-      else if (w.cur == null) body.innerHTML = resultView(w);
-      else { w.node = node(w.cur); body.innerHTML = w.node ? questionHTML(w) : ''; }
+      if (view === 'inventory') { clausesEl = null; body.innerHTML = inventoryHTML(); }
+      else { buildQuiz(); update(); }
       if (!moveFocus) return;
-      var h = body.querySelector('.mi-h');
+      var h = view === 'inventory' ? body.querySelector('.mi-h') : null;
       if (h) {
         try { h.focus({ preventScroll: true }); } catch (e) { h.focus(); }
       }
@@ -369,13 +569,20 @@ TOPO.methodsInterview = {
       slot.innerHTML = html; slot.hidden = false;
       btn.setAttribute('aria-expanded', 'true'); btn.classList.add('is-open');
       opened.push(btn);
-      // Scroll the slot, not the card: the card is still mid-animation, so its own box is off by a few pixels.
+      // Scroll the slot, not its card, so the whole detail comes into view.
       if (slot.scrollIntoView) {
         try { slot.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' }); } catch (e) { slot.scrollIntoView(false); }
       }
     }
     function onKey(e) {
-      if (e.key !== 'Escape' || !host.querySelector('.mi-m.is-open')) return;
+      if (e.key !== 'Escape') return;
+      if (view === 'quiz' && openB) {
+        var ob = openB;
+        e.stopPropagation(); e.preventDefault();
+        openB = null; update(); focusBlank(ob);
+        return;
+      }
+      if (!host.querySelector('.mi-m.is-open')) return;
       var last = null, i;
       for (i = opened.length - 1; i >= 0; i--) if (host.contains(opened[i])) { last = opened[i]; break; }
       e.stopPropagation(); e.preventDefault();
@@ -387,19 +594,18 @@ TOPO.methodsInterview = {
       var t = e.target.closest && e.target.closest('[data-act]');
       if (!t || !host.contains(t)) return;
       var act = t.getAttribute('data-act');
-      if (act === 'answer') {
-        var v = String(t.getAttribute('data-opt') || ''), k = v.indexOf(':');
-        var w = walk();
-        if (k < 0 || w.cur == null || v.slice(0, k) !== w.cur) return;
-        answers.push({ n: v.slice(0, k), o: v.slice(k + 1) });
-        render(true);
-      } else if (act === 'trail') {
-        var i = parseInt(t.getAttribute('data-i'), 10);
-        if (isNaN(i)) return;
-        answers = answers.slice(0, i); render(true);
-      } else if (act === 'back') { answers.pop(); render(true); }
-      else if (act === 'reset') { answers = []; render(true); }
-      else if (act === 'toggle') { view = view === 'inventory' ? 'quiz' : 'inventory'; render(true); }
+      if (act === 'blank') {
+        var bid = t.getAttribute('data-b');
+        openB = openB === bid ? null : bid;
+        update();
+      } else if (act === 'opt') { pick(t.getAttribute('data-b'), t.getAttribute('data-v')); }
+      else if (act === 'done') { var db = t.getAttribute('data-b'); openB = null; update(); focusBlank(db); }
+      else if (act === 'reset') {
+        vals = {}; openB = null; update();
+        var fb = clausesEl && clausesEl.querySelector('.mi-blank');
+        if (fb) fb.focus();
+      }
+      else if (act === 'toggle') { view = view === 'inventory' ? 'quiz' : 'inventory'; openB = null; render(true); }
       else if (act === 'method') { openMethod(t); }
       else if (act === 'close') {
         var slot = t.closest('.mi-slot');

@@ -14,28 +14,46 @@
 .g-methods .mi .mi-h:focus{outline:none}
 .g-methods .mi .mi-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 
-/* pull-out question card */
+/* the statement card */
 .g-methods .mi .mi-card{position:relative;padding:18px 20px 16px;background:#F8FAF4;border:1px solid #16241C;border-radius:6px;box-shadow:4px 4px 0 #7E9C60;animation:mi-pull .28s cubic-bezier(.3,1.3,.5,1) both;min-width:0}
 @keyframes mi-pull{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
-.g-methods .mi .mi-meta{margin:0 0 6px;font:500 11px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#3B5245}
 .g-methods .mi .mi-h{margin:0;font-family:"Fraunces",Georgia,serif;font-weight:600;font-variation-settings:"opsz" 48;font-size:22px;line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}
-.g-methods .mi .mi-hint{margin:6px 0 0;font-size:17px;color:#3B5245}
-.g-methods .mi .mi-answers,.g-methods .mi .mi-picks,.g-methods .mi .mi-trail{list-style:none;margin:0;padding:0}
-.g-methods .mi .mi-answers{margin-top:14px;display:flex;flex-direction:column;gap:8px}
-.g-methods .mi .mi-ans{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:44px;padding:8px 14px 8px 12px;background:#F8FAF4;color:#16241C;border:1.5px solid #C8D3BE;border-left:4px solid #7E9C60;border-radius:3px 999px 999px 3px;font:500 12.5px/1.35 "IBM Plex Mono",monospace;letter-spacing:.02em;text-align:left;cursor:pointer;box-shadow:0 1px 0 rgba(22,36,28,.12);transition:border-color .2s,background .2s}
-.g-methods .mi .mi-ans:hover{border-color:#2F5B44;border-left-color:#2F5B44}
+.g-methods .mi .mi-picks,.g-methods .mi .mi-opts{list-style:none;margin:0;padding:0}
+
+/* clauses: each is its own line, with the blank inline in it */
+.g-methods .mi .mi-cl{min-width:0}
+.g-methods .mi .mi-line,.g-methods .mi .mi-then{margin:0;font-family:"Fraunces",Georgia,serif;font-weight:400;font-variation-settings:"opsz" 48;font-size:22px;line-height:1.75;overflow-wrap:anywhere}
+.g-methods .mi .mi-blank{display:inline-flex;align-items:center;max-width:100%;min-width:0;min-height:36px;margin:2px 0;padding:2px 10px;border-radius:4px;text-align:left;cursor:pointer;vertical-align:middle;transition:background .2s,border-color .2s}
+.g-methods .mi .mi-blank.is-empty{background:transparent;color:#3B5245;border:1.5px dashed #7E9C60;font:500 13px/1.35 "IBM Plex Mono",monospace;letter-spacing:.02em}
+.g-methods .mi .mi-blank.is-on{background:#EAEEE4;color:#2F5B44;border:0;border-bottom:2px solid #2F5B44;border-radius:4px 4px 0 0;font:700 1em/1.35 "Fraunces",Georgia,serif;font-variation-settings:"opsz" 48}
+.g-methods .mi .mi-blank:hover{border-color:#2F5B44}
+.g-methods .mi .mi-blank.is-next{border-color:#2F5B44;box-shadow:0 0 0 3px #C8D3BE}
+.g-methods .mi .mi-bw{display:inline-flex;align-items:flex-end;max-width:100%;vertical-align:middle}
+.g-methods .mi .mi-bw .mi-blank{flex:0 1 auto}
+.g-methods .mi .mi-cm{flex:none;line-height:1.35;padding-bottom:4px}
+.g-methods .mi .mi-bt{min-width:0;overflow-wrap:anywhere}
+.g-methods .mi .mi-caret{flex:none;width:0;height:0;margin-left:8px;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid currentColor;transition:transform .2s}
+.g-methods .mi .mi-blank.is-open .mi-caret{transform:rotate(180deg)}
+
+/* a blank's options, open in flow right under its clause */
+.g-methods .mi .mi-panel{margin:6px 0 10px;padding:12px;background:#EAEEE4;border:1px solid #C8D3BE;border-radius:6px;min-width:0}
+.g-methods .mi .mi-hint{margin:0 0 10px;font-size:17px;line-height:1.4;color:#3B5245}
+.g-methods .mi .mi-opts{display:flex;flex-direction:column;gap:8px}
+.g-methods .mi .mi-opt{display:flex;align-items:flex-start;gap:10px;width:100%;min-height:44px;padding:8px 14px 8px 12px;background:#F8FAF4;color:#16241C;border:1.5px solid #C8D3BE;border-left:4px solid #7E9C60;border-radius:3px 18px 18px 3px;font:500 12.5px/1.35 "IBM Plex Mono",monospace;letter-spacing:.02em;text-align:left;cursor:pointer;box-shadow:0 1px 0 rgba(22,36,28,.12);transition:border-color .2s,background .2s}
+.g-methods .mi .mi-opt:hover,.g-methods .mi .mi-opt.is-on{border-color:#2F5B44;border-left-color:#2F5B44}
+.g-methods .mi .mi-opt.is-on{background:#fff}
+.g-methods .mi .mi-mark{flex:none;position:relative;width:16px;height:16px;margin-top:1px;border:1.5px solid #2F5B44;border-radius:50%;background:#F8FAF4}
+.g-methods .mi .mi-opt.is-multi .mi-mark{border-radius:3px}
+.g-methods .mi .mi-opt.is-on .mi-mark{background:#2F5B44}
+.g-methods .mi .mi-opt.is-on .mi-mark::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #F8FAF4;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.g-methods .mi .mi-otext{display:flex;flex-direction:column;gap:2px;min-width:0}
 .g-methods .mi .mi-alabel,.g-methods .mi .mi-anote{min-width:0;max-width:100%;overflow-wrap:anywhere}
 .g-methods .mi .mi-anote{font-weight:400;font-size:11.5px;color:#3B5245}
+.g-methods .mi .mi-done{margin-top:10px}
 
-/* answer trail */
-.g-methods .mi .mi-trail{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px}
-.g-methods .mi .mi-trail li{min-width:0;max-width:100%}
-.g-methods .mi .mi-chip{display:inline-flex;align-items:center;max-width:100%;min-height:44px;padding:4px 12px;background:#EAEEE4;color:#3B5245;border:1px solid #C8D3BE;border-radius:999px;font:400 11.5px/1.3 "IBM Plex Mono",monospace;text-align:left;cursor:pointer;overflow-wrap:anywhere}
-.g-methods .mi .mi-chip:hover{border-color:#2F5B44}
-
-/* result */
-.g-methods .mi .mi-kick{font:500 11.5px "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:#3B5245}
-.g-methods .mi .mi-sentence{margin:10px 0 0;font-family:"Fraunces",Georgia,serif;font-size:22px;line-height:1.4;font-weight:400;overflow-wrap:anywhere}
+/* the recommendation: the last clause continues into it, set off by a thin rule */
+.g-methods .mi .mi-rec{margin-top:14px;padding-top:12px;border-top:1px solid #C8D3BE}
+.g-methods .mi .mi-sentence{margin:4px 0 0;font-family:"Fraunces",Georgia,serif;font-size:22px;line-height:1.4;font-weight:400;overflow-wrap:anywhere}
 .g-methods .mi .mi-sentence strong{font-weight:700;color:#2F5B44}
 .g-methods .mi .mi-pg{margin-top:14px}
 .g-methods .mi .mi-pl{margin:0 0 6px;font:500 11px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#3B5245}
@@ -70,12 +88,12 @@
 .g-methods .mi .mi-ir>.mi-slot{margin:4px 0 14px}
 
 .g-methods .mi.is-rm .mi-card{animation:none}
-.g-methods .mi.is-rm .mi-ans{transition:none}
-@media (pointer:coarse),(max-width:760px){.g-methods .mi .mi-m{min-height:44px}}
-@media (prefers-reduced-motion:reduce){.g-methods .mi .mi-card{animation:none}.g-methods .mi .mi-ans{transition:none}}
+.g-methods .mi.is-rm .mi-opt,.g-methods .mi.is-rm .mi-blank,.g-methods .mi.is-rm .mi-caret{transition:none}
+@media (pointer:coarse),(max-width:760px){.g-methods .mi .mi-m,.g-methods .mi .mi-blank{min-height:44px}}
+@media (prefers-reduced-motion:reduce){.g-methods .mi .mi-card{animation:none}.g-methods .mi .mi-opt,.g-methods .mi .mi-blank,.g-methods .mi .mi-caret{transition:none}}
 @media (max-width:760px){
   .g-methods .mi .mi-card{padding:16px 14px 14px;box-shadow:3px 3px 0 #7E9C60}
-  .g-methods .mi .mi-h{font-size:20px}
+  .g-methods .mi .mi-h,.g-methods .mi .mi-line,.g-methods .mi .mi-then{font-size:20px}
   .g-methods .mi .mi-gloss,.g-methods .mi .mi-clist li{font-size:16px}
   .g-methods .mi .mi-sentence{font-size:20px}
 }
