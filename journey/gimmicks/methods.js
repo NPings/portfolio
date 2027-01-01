@@ -35,12 +35,21 @@ TOPO.gimmicks.methods = {
     }
     function find(id) { for (var i = 0; i < methods.length; i++) if (methods[i].id === id) return methods[i]; return null; }
 
-    function tagRow(label, vals) {
-      if (!Array.isArray(vals) || !vals.length) return '';
-      return '<div class="m-tagrow"><dt class="m-tagk">' + esc(label) + '</dt><dd class="m-tagv"><span class="m-pill">' + esc(vals.join(' and ')) + '</span></dd></div>';
+    // Under the pill: each value with its definition from TOPO.methodTerms, for example "Generative: looking for an idea."
+    function defs(vals) {
+      var terms = TOPO.methodTerms || {};
+      var out = vals.filter(function (v) { return terms[v]; }).map(function (v) { return v.charAt(0).toUpperCase() + v.slice(1) + ': ' + terms[v] + '.'; });
+      return out.length ? '<span class="m-tagdef">' + esc(out.join(' ')) + '</span>' : '';
+    }
+    function tagRow(label, vals, emptyLabel) {
+      var pill;
+      if (Array.isArray(vals) && vals.length) pill = '<span class="m-pill">' + esc(vals.join(' and ')) + '</span>' + defs(vals);
+      else if (Array.isArray(vals) && emptyLabel) pill = '<span class="m-pill">' + esc(emptyLabel) + '</span>';
+      else return '';
+      return '<div class="m-tagrow"><dt class="m-tagk">' + esc(label) + '</dt><dd class="m-tagv">' + pill + '</dd></div>';
     }
     function tags(m) {
-      var rows = tagRow('Generative or evaluative', m.approach) + tagRow('Attitudinal or behavioral', m.focus);
+      var rows = tagRow('Generative or evaluative', m.approach) + tagRow('Attitudinal or behavioral', m.focus, m.focusLabel);
       if (!rows && !m.tagNote) return '';
       return (rows ? '<dl class="m-tags">' + rows + '</dl>' : '') + (m.tagNote ? '<p class="m-tagnote">' + esc(m.tagNote) + '</p>' : '');
     }

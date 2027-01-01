@@ -6,7 +6,11 @@
    returns { unmount, closeAll }.
    Data fields it reads, on top of the basics (all documented in data/methods-tree.js): tree.glossary, node.role, node.branch, node.hint,
    option.note, option.frame, option.reword, option.timePhrases, option.strand (a later one wins), option.qualFirst (lists the qualitative lead first) and option.as (per option method wording).
-   Method field `mixed` (data/methods.js) adds a line to the lead methods gloss. */
+   Also option.ctx and tree.contexts (an earlier answer that later picks depend on), option.variants (the first one whose contexts all hold
+   replaces the option's picks; resolve() builds that effective option, and the result and the tree both use it), option.cautions
+   ("Before I'd run it", only for methods among the picks), option.effect (gloss under Design) and depth option.lean.
+   Method field `mixed` (data/methods.js) adds a line to the lead methods gloss; `adds` feeds the supplement gloss;
+   an empty `focus` means no participants (shown in the last line). TOPO.methodTerms gives the definitions in the last line. */
 window.TOPO = window.TOPO || {};
 TOPO.methodsInterview = {
   mount: function (host, opts) {
@@ -51,6 +55,31 @@ TOPO.methodsInterview = {
     }
     function nextOf(o) { return o && o.next != null ? o.next : null; }
 
+    // ---- variants: an earlier answer (a context) changes the picks of a technique option ----
+    // The contexts of a path: every `ctx` of its chosen options, as a map.
+    function ctxsOf(path) {
+      var c = {};
+      path.forEach(function (p) { if (p.opt.ctx) c[p.opt.ctx] = 1; });
+      return c;
+    }
+    // A copy of option o with variant v applied. quant, qual and supplements fall back to the option's; as and cautions do not.
+    function applyVariant(o, v) {
+      var r = {}, k;
+      for (k in o) if (k !== 'variants') r[k] = o[k];
+      ['quant', 'qual', 'supplements'].forEach(function (f) { if (v[f] != null) r[f] = v[f]; });
+      r.as = v.as; r.cautions = v.cautions; r.effect = v.effect;
+      return r;
+    }
+    // The effective option: the first variant whose `when` are all in ctxs wins. Without a match, the option itself.
+    function resolve(o, ctxs) {
+      var vs = (o && o.variants) || [], i;
+      for (i = 0; i < vs.length; i++) {
+        var w = vs[i].when || [];
+        if (w.every(function (c) { return ctxs && ctxs[c]; })) return applyVariant(o, vs[i]);
+      }
+      return o;
+    }
+
     // Walk the answers from the start node. Stale or unknown answers are dropped. cur === null means a result.
     function walk() {
       var cur = tree.start, ok = [];
@@ -88,13 +117,14 @@ TOPO.methodsInterview = {
       return t;
     }
     function collect(path) {
-      var r = { supp: [], picks: { design: [], lead: [], supp: [], time: [], depth: [] } };
+      var r = { supp: [], cautions: [], ctx: ctxsOf(path), picks: { design: [], lead: [], supp: [], time: [], depth: [] } };
       path.forEach(function (p) {
-        var o = p.opt, n = p.node;
+        var o = p.opt, n = p.node, isTech = !!(o.quant || o.qual), eff = isTech ? resolve(o, r.ctx) : o;
+        if (eff.cautions) Object.keys(eff.cautions).forEach(function (k) { r.cautions.push({ m: k, t: eff.cautions[k] }); });
         if (o.design) { r.design = o; }
         if (o.strand) r.strand = o.strand;
         if (o.qualFirst) r.qualFirst = true;
-        if (o.quant || o.qual) { r.tech = o; r.techNode = n; }
+        if (isTech) { r.tech = eff; r.techNode = n; }
         if (o.method) r.timeOpt = o;
         if (o.methods) r.depth = o;
       });
@@ -121,14 +151,16 @@ TOPO.methodsInterview = {
       var dm = r.depth && r.depth.methods && r.depth.methods[0] ? sayOf(r.depth.methods[0]) : null;
       var s2 = [];
       if (tp) s2.push('<span class="mi-nb">I\'d</span> ' + strong(tp));
-      if (dm) s2.push((tp ? 'and lean' : '<span class="mi-nb">I\'d</span> lean') + ' on ' + strong(dm) + ' in the analysis');
+      var lean = dm && r.depth.lean ? fillHTML(r.depth.lean, ['depth', 'quant'], { depth: dm, quant: vals.quant }) : null;
+      if (dm) s2.push((tp ? 'and lean' : '<span class="mi-nb">I\'d</span> lean') + ' on ' + (lean || strong(dm) + ' in the analysis'));
       if (s2.length) parts.push(s2.join(' ') + '.');
       var picks = r.picks;
       if (r.design) picks.design.push(r.design.design);
       if (r.tech) { if (r.qualFirst) picks.lead.push(r.tech.qual, r.tech.quant); else picks.lead.push(r.tech.quant, r.tech.qual); picks.supp = (r.tech.supplements || []).slice(); }
       if (tid) picks.time.push(tid);
       if (r.depth) picks.depth = (r.depth.methods || []).slice();
-      return { sentence: parts.join(' '), picks: picks, techNode: r.techNode, tech: r.tech, qualFirst: !!r.qualFirst };
+      return { sentence: parts.join(' '), picks: picks, techNode: r.techNode, tech: r.tech, qualFirst: !!r.qualFirst,
+        ctx: r.ctx, cautions: r.cautions, designOpt: r.design };
     }
     // One button per method; it opens that method's detail in the slot with id slotId. Unknown ids are skipped.
     function methodBtn(id, slotId, o) {
@@ -185,11 +217,44 @@ TOPO.methodsInterview = {
         '<ul class="mi-answers">' + os + '</ul></div>' + controls(w.path, w.cur);
     }
 
+    var PAIR_NOTE = 'I always show a pair here. In practice I\'d run just one method when the second isn\'t earning its keep.';
+    // The last line of the result: what kind of methods these are, in the user's own terms.
+    function lastLine(res) {
+      var cell = res.techNode && res.techNode.cell;
+      if (!cell || !cell.focus || !cell.approach) return '';
+      var T = TOPO.methodTerms || {}, pk = res.picks, s;
+      function t(v) { return esc(v) + (T[v] ? ' (' + esc(T[v]) + ')' : ''); }
+      if (res.ctx && res.ctx.explain) {
+        s = cell.focus === 'both'
+          ? 'Your number covers both ' + t('attitudinal') + ' and ' + t('behavioral') + ', and so do the methods that explain it.'
+          : 'Your number is ' + t(cell.focus) + '. The methods that explain it can cross over, because what people think and what they do explain each other.';
+      } else if (cell.focus === 'both' || cell.approach === 'both') {
+        s = 'Your answers pointed me to methods that cover both ' + t('attitudinal') + ' and ' + t('behavioral') + ', and are ' + t(cell.approach) + '.';
+      } else {
+        s = 'Your answers pointed me to methods that are ' + t(cell.focus) + ' and ' + t(cell.approach) + '.';
+      }
+      var seen = {};
+      pk.lead.concat(pk.supp).forEach(function (id) {
+        var m = id && !seen[id] ? method(id) : null; seen[id] = 1;
+        if (m && m.name && Array.isArray(m.focus) && !m.focus.length) s += ' ' + esc(m.name) + ' is the exception: an expert review, with no participants.';
+      });
+      return '<p class="mi-note">' + s + '</p>';
+    }
     function resultView(w) {
       var res = resultHTML(w.path), pk = res.picks;
-      var cell = res.techNode && res.techNode.cell;
-      var line = cell && cell.focus && cell.approach ? '<p class="mi-note">Your answers pointed me to ' + (cell.focus === 'both'
-        ? esc(cell.approach) + ' methods that cover both attitudinal and behavioral.' : esc(cell.focus) + ', ' + esc(cell.approach) + ' methods.') + '</p>' : '';
+      var line = lastLine(res) + '<p class="mi-note">' + esc(PAIR_NOTE) + '</p>';
+      var suppGloss = 'A second look that backs up the leads or fills in what they miss.', sd = {};
+      pk.supp.forEach(function (id) {
+        var m = id && !sd[id] ? method(id) : null; sd[id] = 1;
+        if (m && m.adds && m.name) suppGloss += ' ' + m.name + ' ' + m.adds + '.';
+      });
+      var inPicks = {}, seenC = {}, cl = [];
+      ['design', 'lead', 'supp', 'time', 'depth'].forEach(function (k) { pk[k].forEach(function (id) { if (id) inPicks[id] = 1; }); });
+      res.cautions.forEach(function (c) {
+        if (!inPicks[c.m] || seenC[c.t]) return;
+        seenC[c.t] = 1; cl.push('<li>' + esc(c.t) + '</li>');
+      });
+      var cautions = cl.length ? '<div class="mi-pg mi-cautions"><p class="mi-pl">Before I\'d run it</p><ul class="mi-clist">' + cl.join('') + '</ul></div>' : '';
       var leadGloss = res.qualFirst
         ? 'Where I start, and the main evidence: one method where I watch or talk to people, one for the numbers.'
         : 'Where I start, and the main evidence: one method for the numbers, one where I watch or talk to people.';
@@ -202,8 +267,8 @@ TOPO.methodsInterview = {
         '<h4 class="mi-h mi-kick" tabindex="-1">What I\'d run</h4>' +
         '<p class="mi-sentence">' + res.sentence + '</p>' +
         '<p class="mi-note">Open any of these to see what it is. A dot means there\'s a case study to go with it.</p>' +
-        pickGroup('design', 'Design', pk.design) + pickGroup('lead', 'Lead methods', pk.lead, esc(leadGloss), o) +
-        pickGroup('supp', 'Supplement with', pk.supp, esc('A second look that backs up the leads or fills in what they miss.'), o) +
+        pickGroup('design', 'Design', pk.design, (o && o.effect) || (res.designOpt && res.designOpt.effect) ? esc((o && o.effect) || res.designOpt.effect) : '') + pickGroup('lead', 'Lead methods', pk.lead, esc(leadGloss), o) +
+        pickGroup('supp', 'Supplement with', pk.supp, esc(suppGloss), o) + cautions +
         pickGroup('time', 'Time', pk.time) + pickGroup('depth', 'Analysis', pk.depth) + line + '</div>' + controls(w.path, null);
     }
 
@@ -244,13 +309,26 @@ TOPO.methodsInterview = {
       var x = [];
       if (o.design) x.push(xrow('Design', [o.design], slotId));
       if (o.quant || o.qual) {
-        x.push(xrow('Lead', [o.quant, o.qual], slotId, o));
-        x.push(xrow('Supplement', o.supplements, slotId, o));
-      }
+        x.push(techRows(o, slotId));
+        (o.variants || []).forEach(function (v) {
+          var cs = tree.contexts || {};
+          x.push('<p class="mi-pre mi-vlabel">If ' + (v.when || []).map(function (c) { return esc(cs[c] || c); }).join(' and ') + '</p>');
+          x.push(techRows(applyVariant(o, v), slotId));
+          if (v.effect) x.push('<span class="mi-x">' + esc(v.effect) + '</span>');
+        });
+      } else if (o.cautions) x.push(cautionsX(o.cautions));
       if (o.method) x.push(xrow('Sets', [o.method], slotId));
       if (o.methods) x.push(xrow('Sets', o.methods, slotId));
       if (o.note) x.push('<span class="mi-x">' + esc(o.note) + '</span>');
+      if (o.effect) x.push('<span class="mi-x">' + esc(o.effect) + '</span>');
       return x.join('');
+    }
+    function cautionsX(c) {
+      return c ? Object.keys(c).map(function (k) { return '<span class="mi-x">' + esc(c[k]) + '</span>'; }).join('') : '';
+    }
+    // Lead and Supplement rows, then the cautions, for one effective technique option.
+    function techRows(e, slotId) {
+      return xrow('Lead', [e.quant, e.qual], slotId, e) + xrow('Supplement', e.supplements, slotId, e) + cautionsX(e.cautions);
     }
     // Methods no option in the tree points to, grouped by TOPO.methodGroups. Computed from the data.
     function restHTML() {
@@ -261,6 +339,7 @@ TOPO.methodsInterview = {
         (n.options || []).forEach(function (o) {
           use(o.design); use(o.quant); use(o.qual); use(o.method); use(o.time);
           (o.supplements || []).forEach(use); (o.methods || []).forEach(use);
+          (o.variants || []).forEach(function (v) { use(v.quant); use(v.qual); (v.supplements || []).forEach(use); });
         });
       });
       var out = '';
@@ -280,10 +359,11 @@ TOPO.methodsInterview = {
     function areaLabel(n) { return (n.area || '') + (n.branch ? ' \u00B7 ' + n.branch : ''); }
     function termsHTML() {
       var g = tree.glossary || {}, rows = [];
-      ['Fidelity', 'Technique'].forEach(function (k) {
+      Object.keys(g).forEach(function (k) {
         if (typeof g[k] === 'string' && g[k]) rows.push([k, g[k]]);
       });
-      rows.push(['Lead', 'Where I start, and the main evidence.'], ['Supplement', 'A second look that backs up the leads or fills in what they miss.']);
+      rows.push(['Lead', 'Where I start, and the main evidence.'], ['Supplement', 'A second look that backs up the leads or fills in what they miss.'],
+        ['More than one fits', 'Where a method list depends on an earlier answer, the first one that fits wins.']);
       return '<dl class="mi-terms">' + rows.map(function (t) {
         return '<dt>' + esc(t[0]) + '</dt><dd>' + esc(t[1]) + '</dd>';
       }).join('') + '</dl>';
@@ -326,6 +406,7 @@ TOPO.methodsInterview = {
       var rest = g.shared.map(function (id) { return fork(id); }).join('');
       return '<div class="mi-treewrap"><h4 class="mi-h" tabindex="-1">The full decision tree</h4>' +
         '<p class="mi-note">Every question and every answer. Open a method to see what it is. A dot means there\'s a case study to go with it.</p>' + termsHTML() +
+        '<p class="mi-note">' + esc(PAIR_NOTE) + '</p>' +
         '<div class="mi-btns"><button type="button" class="mi-ghost" data-act="collapse">' + (collapsed ? 'Expand all' : 'Collapse all') + '</button></div>' +
         '<div class="mi-tree">' + main + (rest ? '<div class="mi-shared">' + rest + '</div>' : '') + restHTML() + '</div></div>';
     }

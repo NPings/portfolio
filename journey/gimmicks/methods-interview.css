@@ -51,6 +51,8 @@
 .g-methods .mi .mi-result .mi-m{min-height:44px}
 .g-methods .mi .mi-gloss{margin:4px 0 8px;font-size:17px;line-height:1.4;font-style:normal;color:#3B5245}
 .g-methods .mi .mi-note{margin:16px 0 0;font-size:17px;line-height:1.4;color:#3B5245;font-style:italic}
+.g-methods .mi .mi-clist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;min-width:0}
+.g-methods .mi .mi-clist li{margin:0;padding:2px 0 2px 12px;border-left:3px solid #B87333;font-size:17px;line-height:1.4;color:#16241C;overflow-wrap:anywhere;min-width:0}
 
 /* full tree */
 .g-methods .mi .mi-treewrap{min-width:0}
@@ -86,6 +88,9 @@
 .g-methods .mi .mi-o.is-chosen>.mi-obody .mi-m:focus-visible{outline-color:#F8FAF4}
 .g-methods .mi .mi-o.is-chosen>.mi-obody{background:#2F5B44;color:#F8FAF4}
 .g-methods .mi .mi-o.is-chosen>.mi-obody .mi-x{color:#DDE7D4}
+.g-methods .mi .mi-vlabel{margin:8px 0 0;padding-top:6px;border-top:1px dashed #7E9C60;font-weight:600;color:#2F5B44}
+.g-methods .mi .mi-o.is-chosen>.mi-obody .mi-pre{color:#DDE7D4}
+.g-methods .mi .mi-o.is-chosen>.mi-obody .mi-vlabel{color:#F8FAF4;border-top-color:#DDE7D4}
 .g-methods .mi .mi-o>.mi-slot{margin:8px 0 4px}
 .g-methods .mi .mi-o>.mi-fork,.g-methods .mi .mi-o>.mi-then-q,.g-methods .mi .mi-o>.mi-pre{margin-top:8px}
 .g-methods .mi .mi-then,.g-methods .mi .mi-shared{margin-top:12px;padding-top:6px;border-top:1px dashed #7E9C60;min-width:0}
@@ -104,7 +109,7 @@
 @media (max-width:760px){
   .g-methods .mi .mi-card{padding:16px 14px 14px;box-shadow:3px 3px 0 #7E9C60}
   .g-methods .mi .mi-h{font-size:20px}
-  .g-methods .mi .mi-gloss{font-size:16px}
+  .g-methods .mi .mi-gloss,.g-methods .mi .mi-clist li{font-size:16px}
   .g-methods .mi .mi-terms{grid-template-columns:minmax(0,1fr);gap:0}
   .g-methods .mi .mi-terms dd{margin-bottom:8px}
   .g-methods .mi .mi-sentence{font-size:20px}

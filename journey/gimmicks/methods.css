@@ -36,5 +36,6 @@
 .g-methods .m-tagrow{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-top:6px}
 .g-methods .m-tagk{margin:0;font:500 10.5px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#3B5245}
 .g-methods .m-tagv{margin:0;min-width:0}
+.g-methods .m-tagdef{display:block;margin-top:3px;font-size:15.5px;line-height:1.4;color:#3B5245;overflow-wrap:anywhere}
 .g-methods .m-pill{display:inline-block;max-width:100%;padding:2px 9px;background:#EAEEE4;border:1px solid #C8D3BE;border-radius:999px;font:500 11.5px/1.4 "IBM Plex Mono",monospace;color:#2F5B44;overflow-wrap:anywhere}
 .g-methods .m-tagnote{margin:6px 0 0;font-size:15.5px;line-height:1.4;font-style:italic;color:#3B5245}
