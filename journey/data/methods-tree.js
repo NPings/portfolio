@@ -1,7 +1,7 @@
 /* Research Methods interview data: the decision rules behind the fill-in-the-blank statement. The interview
    (gimmicks/methods-interview.js) draws the statement from TOPO.methodsTree.blanks and feeds the blanks' answers to the nodes below;
    nothing about the blanks or the rules is hard-coded there.
-   Method ids point into TOPO.methods (data/methods.js); the recommendation uses each method's `say`.
+   Method ids point into TOPO.methods (data/methods.js); the recommendation uses each method's `say` (for the analysis lines) and its name.
    Blank: { id, lead, ask, hint, multi?, joiner?, options?, rules?, conditional?, perNode?, realSide? }, in statement order.
    `lead` is the text before the blank, `ask` the placeholder in an empty blank, `hint` the line in its open panel.
    A multi blank lets the visitor pick several options; the values read in option order, joined with `joiner` (default " and ").
@@ -25,12 +25,15 @@
    Option `side` ("a" attitudinal, "b" behavioral, "c" both): the side that answer picks. It is set on the focus options.
    `next` may also be a map from side to node id, like { a: "start-a", b: "start-b", c: "start-c" }. The entry for the `side` of the
    answer already given on this path is used. A map with no entry for that side is treated like an unknown node.
-   Design options carry `design` (a method id) and `strand` (a sentence template with {design}, {quant}, {qual}).
+   Design options carry `design` (a method id), `head` (the design's name as the headline of the result, and the text of its
+   method button) and `why` (one line under the headline), and usually `steps`: the rows of the readout, in order, each
+   { label, use, note? }. `use` is ["quant"], ["qual"] or ["quant", "qual"]: which of the lead methods the row shows. `note` is a short
+   phrase after the buttons. `steps` on a later option wins over the one on the design option (the embedded design gets its steps
+   from the output answer).
    They may also carry `timePhrases` (method id -> phrase that replaces the default time phrase).
-   A `strand` on a later option wins over the one on the design option.
    A design option may carry `effect`: a sentence on whether the design changes the methods or only the order and weight.
-   It shows under "Design" in the result.
-   Any option may carry `as`: method id -> { say, name }, how that method reads for that option only (sentence and buttons).
+   It shows under "Why I'd pick these" in the result, after "The design.".
+   Any option may carry `as`: method id -> { say, name }, how that method reads for that option only (`say` mid-sentence, `name` on buttons).
    Any option may carry `ctx`: a string. The contexts of a path are the `ctx` of all its chosen options ("explain", "explore", "greenfield").
    Any option may carry `cautions`: method id -> one sentence. It shows in the result ("Before I'd run it") only when that method
    is among the picks. Two cautions for the same method both show.
@@ -46,16 +49,16 @@
    A technique option may carry `variants`: an ordered array of { when: [ctx, ...], quant?, qual?, supplements?, as?, cautions?, effect? }.
    The FIRST variant whose `when` are all among the path's contexts wins. Its fields replace the option's own. `quant`, `qual` and
    `supplements` fall back to the option's; `as` and `cautions` do not (a matching variant without them has none).
-   A variant may carry `effect`: a sentence shown under "Design" in the result INSTEAD of the design option's effect (no fallback
+   A variant may carry `effect`: a sentence shown under "The design." in the result INSTEAD of the design option's effect (no fallback
    from the variant; a variant without one leaves the design option's effect showing). Used where the design doesn't change the methods (SAME).
    resolve(option, ctxs) in the interview returns that effective option. Label, about, time and next always stay the option's.
    So a variant can cross the cell: an `explain` variant may pick a method from the other side, and a variant can swap the numbers method.
    (The tech() helper below reads the `explain` variant from a compact last-row element.)
    `qualFirst` lists the qualitative lead first in the result.
    Time options carry `method` and `phrase`.
-   TOPO.methodsTree.analysis: key ("full" or "describe") -> { methods, say, note }. `methods` are method ids, `say` is the sentence template
-   with {themes}, {describe}, {test} (each method's `say`) and {quant} (the lead numbers method, with its `as` wording), `note` is the gloss
-   under "Analysis" in the result. A path uses `full` unless one of its chosen options carries `analysis: "describe"`. */
+   TOPO.methodsTree.analysis: key ("full" or "describe") -> { methods, uses, note }. `methods` are method ids, `uses` maps each of them to
+   the line shown after its button, where {quant} is the lead numbers method (its `say`, with the `as` wording), `note` is the gloss
+   under "The analysis." in the result. A path uses `full` unless one of its chosen options carries `analysis: "describe"`. */
 window.TOPO = window.TOPO || {};
 (function () {
   var nodes = {};
@@ -82,21 +85,28 @@ window.TOPO = window.TOPO || {};
   }
   var SHAPE = {
     "why-number": { design: "explanatory-sequential", ctx: "explain",
-      strand: "{design}, starting with the number from {quant}, then {qual} with people from that same group to explain it",
+      head: "Explanatory sequential design", why: "We have a number. Now we need to know why.",
+      steps: [{ label: "Start with", use: ["quant"] },
+        { label: "Then", use: ["qual"], note: "with people from that same group, to explain it" }],
       effect: "A number can show that something's off, but not why. So everything after the number is there to explain it, not to count again. That changes which methods I'd pick." },
     "what-to-measure": { design: "exploratory-sequential", ctx: "explore",
-      strand: "{design}, with {qual} first, then {quant} built from what I learn to test it at scale",
+      head: "Exploratory sequential design", why: "We don't know what to ask yet, so I talk to people and watch first.",
+      steps: [{ label: "Start with", use: ["qual"] },
+        { label: "Then", use: ["quant"], note: "built from what I learn, to test it at scale" }],
       qualFirst: true,
-      effect: "We don't know what to ask yet, so I talk to people and watch first. The lead numbers method has to be one I can build from what I learn. That changes which methods I'd pick." },
+      effect: "The lead numbers method has to be one I can build from what I learn. That changes which methods I'd pick." },
     "two-reads": { design: "convergent-design",
-      strand: "{design}, with {quant} and {qual} side by side",
-      effect: "I'd collect numbers and conversations at the same time, then see if they agree. " + sameMethods("A convergent design", "an embedded or multiphase design") },
+      head: "Convergent design", why: "I'd collect numbers and conversations at the same time, then see if they agree.",
+      steps: [{ label: "Side by side", use: ["quant", "qual"] }],
+      effect: sameMethods("A convergent design", "an embedded or multiphase design") },
     "side-question": { design: "embedded-design",
-      effect: "One main study carries the decision, and a smaller one fills in what it can't. " + sameMethods("An embedded design", "a convergent or multiphase design") },
+      head: "Embedded design", why: "One main study carries the decision, and a smaller one fills in what it can't.",
+      effect: sameMethods("An embedded design", "a convergent or multiphase design") },
     "program": { design: "multiphase-design",
-      strand: "{design}, with {qual} and {quant} as connected studies toward one goal",
-      effect: "Each study builds on the last one. " + sameMethods("A multiphase design", "a convergent or embedded design"),
-      timePhrases: { "cross-sectional-studies": "keep each study to its own cross-sectional snapshot" } }
+      head: "Multiphase design", why: "Each study builds on the last one.",
+      steps: [{ label: "Connected studies", use: ["quant", "qual"], note: "toward one goal" }],
+      effect: sameMethods("A multiphase design", "a convergent or embedded design"),
+      timePhrases: { "cross-sectional-studies": "keep each study to its own snapshot" } }
   };
   // src: the SHAPE entry the option takes its design data from (defaults to its own id).
   function shapeOpt(id, label, note, next, src) {
@@ -127,9 +137,9 @@ window.TOPO = window.TOPO || {};
   function coreNode(id, next) {
     add({ id: id, blank: "output", options: [
       { id: "mostly-numbers", label: "mostly numbers", note: "How many and how often, with a few conversations to explain them", next: next,
-        strand: "{design}, with {qual} nested inside {quant}" },
+        steps: [{ label: "Main study", use: ["quant"] }, { label: "Nested inside it", use: ["qual"] }] },
       { id: "mostly-stories", label: "mostly stories", note: "What happened and why, with something we can count", next: next,
-        strand: "{design}, with {quant} nested inside {qual}", qualFirst: true, analysis: "describe" }
+        steps: [{ label: "Main study", use: ["qual"] }, { label: "Nested inside it", use: ["quant"] }], qualFirst: true, analysis: "describe" }
     ] });
   }
   coreNode("core-eval", toSide("fidelity"));
@@ -295,8 +305,8 @@ window.TOPO = window.TOPO || {};
   ]);
 
   add({ id: "time", blank: "time", options: [
-    { id: "snapshot", label: "where things stand now", method: "cross-sectional-studies", phrase: "keep it to one cross-sectional snapshot", next: null },
-    { id: "over-time", label: "how things change over time", method: "longitudinal-studies", phrase: "repeat it with the same people as a longitudinal study", next: null }
+    { id: "snapshot", label: "where things stand now", method: "cross-sectional-studies", phrase: "keep it to one snapshot", next: null },
+    { id: "over-time", label: "how things change over time", method: "longitudinal-studies", phrase: "repeat it with the same people", next: null }
   ] });
 
   TOPO.methodsTree = { start: "focus", nodes: nodes,
@@ -339,10 +349,12 @@ window.TOPO = window.TOPO || {};
     haveHides: [{ method: "product-analytics", have: "live" }],
     analysis: {
       full: { methods: ["thematic-coding", "descriptive-statistics", "inferential-statistics"],
-        say: "For the analysis, I'd use {themes} for what people say and do, {describe} for the numbers from {quant}, and {test} to see which differences are real",
+        uses: { "thematic-coding": "for what people say and do", "descriptive-statistics": "for the numbers from {quant}",
+          "inferential-statistics": "to see which differences are real, if enough people took part" },
         note: "I don't ask about this one. Once I describe the numbers, testing them usually follows, as long as enough people took part. I'd only test the numbers, never a handful of interviews or sessions." },
       describe: { methods: ["thematic-coding", "descriptive-statistics"],
-        say: "For the analysis, I'd use {themes} for what people say and do, and {describe} for the numbers from {quant}",
+        uses: { "thematic-coding": "for what people say and do",
+          "descriptive-statistics": "for the numbers from {quant}. I'd only test them if enough people took part" },
         note: "I don't ask about this one. The numbers are the small side of this study, so I'd describe them and only test them if enough people took part." }
     } };
 })();

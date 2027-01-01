@@ -4,7 +4,6 @@
 .g-methods .mi .mi-lead{margin:0 0 10px;font-size:19px;line-height:1.45;color:#3B5245;font-style:italic}
 .g-methods .mi .mi-top{margin:0 0 12px}
 .g-methods .mi .mi-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.g-methods .mi .mi-nb{white-space:nowrap}
 
 /* buttons */
 .g-methods .mi .mi-toggle,.g-methods .mi .mi-ghost{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;background:transparent;color:#2F5B44;border:1.5px dashed #7E9C60;border-radius:999px;font:500 12px/1.3 "IBM Plex Mono",monospace;letter-spacing:.04em;cursor:pointer;text-align:left;max-width:100%}
@@ -54,11 +53,11 @@
 /* the recommendation: the last clause continues into it, set off by a thin rule */
 .g-methods .mi .mi-rec{margin-top:14px;padding-top:12px;border-top:1px solid #C8D3BE}
 .g-methods .mi .mi-sentence{margin:4px 0 0;font-family:"Fraunces",Georgia,serif;font-size:22px;line-height:1.4;font-weight:400;overflow-wrap:anywhere}
-.g-methods .mi .mi-sentence strong{font-weight:700;color:#2F5B44}
-.g-methods .mi .mi-pg{margin-top:14px}
 .g-methods .mi .mi-pl{margin:0 0 6px;font:500 11px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#3B5245}
-.g-methods .mi .mi-picks{display:flex;flex-wrap:wrap;gap:6px}
-.g-methods .mi .mi-picks li{min-width:0;max-width:100%}
+.g-methods .mi .mi-picks{display:flex;flex-wrap:wrap;gap:6px 8px;min-width:0}
+.g-methods .mi .mi-picks.is-stack{flex-direction:column;flex-wrap:nowrap;gap:10px}
+.g-methods .mi .mi-picks.is-stack li,.g-methods .mi .mi-picks li:has(.mi-use){width:100%;flex:0 0 auto}
+.g-methods .mi .mi-picks li{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;min-width:0;max-width:100%}
 .g-methods .mi .mi-m{display:inline-flex;align-items:center;justify-content:flex-start;max-width:100%;min-width:0;min-height:32px;padding:4px 11px;background:#F8FAF4;color:#16241C;border:1px solid #C8D3BE;border-radius:999px;font:500 12px/1.3 "IBM Plex Mono",monospace;letter-spacing:.02em;text-align:left;overflow-wrap:anywhere;cursor:pointer}
 .g-methods .mi .mi-m:hover{border-color:#2F5B44}
 .g-methods .mi .mi-m.is-open{background:#2F5B44;color:#F8FAF4;border-color:#2F5B44}
@@ -67,10 +66,41 @@
 .g-methods .mi .mi-m.is-open .mi-dot{background:#F0B67F}
 .g-methods .mi .mi-slot{margin:8px 0 4px;min-width:0;scroll-margin:12px}
 .g-methods .mi .mi-result .mi-m{min-height:44px}
-.g-methods .mi .mi-gloss{margin:4px 0 8px;font-size:17px;line-height:1.4;font-style:normal;color:#3B5245}
+.g-methods .mi .mi-use{flex:1 0 100%;min-width:0;font-size:17px;line-height:1.35;color:#3B5245;overflow-wrap:anywhere}
+
+/* the headline: the design's method button, set as a heading, not a pill */
+.g-methods .mi .mi-head{margin:0;font-family:"Fraunces",Georgia,serif;font-weight:700;font-variation-settings:"opsz" 48;font-size:30px;line-height:1.15;letter-spacing:-.01em;text-align:left;overflow-wrap:anywhere}
+.g-methods .mi .mi-head .mi-m.mi-headbtn{display:inline-flex;align-items:center;justify-content:flex-start;max-width:100%;min-height:44px;padding:2px 0;background:transparent;color:#2F5B44;border:0;border-bottom:1.5px dashed #7E9C60;border-radius:0;font:700 1em/1.15 "Fraunces",Georgia,serif;font-variation-settings:"opsz" 48;letter-spacing:-.01em;text-align:left}
+.g-methods .mi .mi-head .mi-m.mi-headbtn:hover{background:transparent;border-bottom-style:solid;border-bottom-color:#2F5B44}
+.g-methods .mi .mi-head .mi-m.mi-headbtn::after{content:"+";content:"+" / "";flex:none;padding-left:10px;font:500 16px "IBM Plex Mono",monospace;color:#2F5B44}
+.g-methods .mi .mi-head .mi-m.mi-headbtn.is-open{background:transparent;color:#2F5B44;border-bottom:3px solid #2F5B44}
+.g-methods .mi .mi-head .mi-m.mi-headbtn.is-open::after{content:"\2212";content:"\2212" / ""}
+.g-methods .mi .mi-head .mi-m.mi-headbtn.is-open .mi-dot{background:#B87333}
+.g-methods .mi .mi-why{margin:6px 0 0;font-size:19px;line-height:1.3;color:#16241C}
+
+/* the plan: a row per step, label on the left */
+.g-methods .mi .mi-rec{container-type:inline-size}
+.g-methods .mi .mi-plan{margin:14px 0 0;padding:0;min-width:0}
+.g-methods .mi .mi-row{display:grid;grid-template-columns:136px minmax(0,1fr);column-gap:16px;margin:0;padding:10px 0;border-bottom:1px solid #C8D3BE;min-width:0}
+.g-methods .mi .mi-row:first-child{border-top:1px solid #C8D3BE}
+.g-methods .mi .mi-row dt{margin:0;padding-top:14px;min-width:0;overflow-wrap:anywhere}
+.g-methods .mi .mi-row dd{margin:0;min-width:0}
+.g-methods .mi .mi-row .mi-slot{width:100%}
 .g-methods .mi .mi-note{margin:16px 0 0;font-size:17px;line-height:1.4;color:#3B5245;font-style:italic}
 .g-methods .mi .mi-clist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;min-width:0}
-.g-methods .mi .mi-clist li{margin:0;padding:2px 0 2px 12px;border-left:3px solid #B87333;font-size:17px;line-height:1.4;color:#16241C;overflow-wrap:anywhere;min-width:0}
+.g-methods .mi .mi-cautions{margin-top:18px;padding:12px 16px;background:#F6EFE4;border-left:4px solid #B87333;border-radius:4px;min-width:0}
+.g-methods .mi .mi-cautions .mi-pl{margin-bottom:8px}
+.g-methods .mi .mi-clist li{margin:0;padding:2px 0;font-size:17px;line-height:1.4;color:#16241C;overflow-wrap:anywhere;min-width:0}
+
+/* "Why I'd pick these": closed until asked for */
+.g-methods .mi .mi-more{margin-top:14px;min-width:0}
+.g-methods .mi .mi-more summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 0;color:#2F5B44;font:500 12px/1.3 "IBM Plex Mono",monospace;letter-spacing:.04em;cursor:pointer}
+.g-methods .mi .mi-more summary::-webkit-details-marker{display:none}
+.g-methods .mi .mi-more summary::before{content:"+";content:"+" / "";flex:none;font:500 16px "IBM Plex Mono",monospace;color:#2F5B44}
+.g-methods .mi .mi-more[open] summary::before{content:"\2212";content:"\2212" / ""}
+.g-methods .mi .mi-more summary:focus-visible{outline:2px solid #2F5B44;outline-offset:3px}
+.g-methods .mi .mi-more p{margin:8px 0 0;font-size:17px;line-height:1.45;color:#3B5245;overflow-wrap:anywhere}
+.g-methods .mi .mi-more p strong{color:#16241C}
 
 /* inventory: every method, one column of rows */
 .g-methods .mi .mi-inv{min-width:0}
@@ -94,6 +124,12 @@
 @media (max-width:760px){
   .g-methods .mi .mi-card{padding:16px 14px 14px;box-shadow:3px 3px 0 #7E9C60}
   .g-methods .mi .mi-h,.g-methods .mi .mi-line,.g-methods .mi .mi-then{font-size:20px}
-  .g-methods .mi .mi-gloss,.g-methods .mi .mi-clist li{font-size:16px}
+  .g-methods .mi .mi-clist li,.g-methods .mi .mi-more p,.g-methods .mi .mi-use{font-size:16px}
   .g-methods .mi .mi-sentence{font-size:20px}
+  .g-methods .mi .mi-head{font-size:26px}
+  .g-methods .mi .mi-why{font-size:18px}
+}
+@container (max-width:460px){
+  .g-methods .mi .mi-row{grid-template-columns:minmax(0,1fr);row-gap:4px;padding:8px 0}
+  .g-methods .mi .mi-row dt{padding-top:0}
 }

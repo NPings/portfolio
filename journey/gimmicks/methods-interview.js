@@ -1,6 +1,11 @@
 /* Research Methods interview: "Tell me what's going on." One statement with blanks, always visible, that builds up as the blanks are
    filled in ("If we want to understand [...], because [...], ... then we should probably run: ..."). Under it, the recommendation
    updates live: the design, and once the answers are complete, the methods.
+   The recommendation is one readout, not a paragraph: the design as a headline (h4.mi-head, whose button opens the design's method),
+   one line of why, then a plan (dl.mi-plan) with a row per step (Start with / Then, or the like), Supplement with, Timing and Analysis.
+   Each row has its method buttons, a short note after them, and its own slot. Below the plan come a line on how to read it,
+   "Before I'd run it" (a tinted block), and a closed <details> "Why I'd pick these" that holds the long explanations.
+   With the design known but the answers incomplete, only the headline, the why and a line asking for the rest show.
    A second view lists every method (the inventory), built from TOPO.methodGroups and TOPO.methods. It is the whole Research Methods page.
    Every method name, in the result and in the inventory, is a button that opens that method's detail inline, in a slot right beside it
    (opts.detail builds the card). Several slots can be open at once.
@@ -18,14 +23,18 @@
    `bare` is true in the inventory, where the row already shows the method's name, so the card leaves out its group, name and tags.
    returns { unmount, closeAll }.
    Data fields it reads, on top of the basics (all documented in data/methods-tree.js): tree.blanks, node.blank, option.label, option.note,
-   option.timePhrases, option.strand (a later one wins), option.qualFirst (lists the qualitative lead first)
+   option.timePhrases, option.head and option.why (the headline and its line), option.steps (the plan's rows for the lead methods;
+   a later one wins), option.qualFirst (lists the qualitative lead first)
    and option.as (per option method wording), tree.haveNotes and tree.haveHides.
    Also option.ctx (an earlier answer that later picks depend on), option.variants (the first one whose contexts all hold
    replaces the option's picks; resolve() builds that effective option), option.cautions
-   ("Before I'd run it", only for methods among the picks), option.effect (gloss under Design), option.analysis and tree.analysis
-   (the inferred analysis sentence and the "Analysis" picks).
+   ("Before I'd run it", only for methods among the picks), option.effect (gloss under "The design." in "Why I'd pick these"), option.analysis and tree.analysis
+   (the inferred "Analysis" picks, each with its line, `uses`).
    Method field `mixed` (data/methods.js) adds a line to the lead methods gloss; `adds` feeds the supplement gloss;
-   an empty `focus` means no participants (shown in the last line). TOPO.methodTerms gives the definitions in the last line. */
+   an empty `focus` means no participants (shown in the last line of "Why I'd pick these").
+   The screen reader status is a plain string built next to the markup (not read back from the page), e.g. "Explanatory sequential
+   design. Start with: Product analytics. Then: Usability testing. Supplement with: A, B. Timing: C. Analysis: D, E, F."
+   It is announced only when it changes. TOPO.methodTerms gives the definitions in the last line. */
 window.TOPO = window.TOPO || {};
 TOPO.methodsInterview = {
   mount: function (host, opts) {
@@ -186,20 +195,7 @@ TOPO.methodsInterview = {
       return { path: path, visited: visited, missing: missing, needs: needs, complete: !stop, side: side };
     }
 
-    // ---- sentence ----
-    function strong(s) { return '<strong>' + esc(s) + '</strong>'; }
-    // Fill a template. Known {slots} come from vals and print in bold. Any other brace, or a missing value, returns null.
-    function fillHTML(tpl, keys, vals) {
-      var bad = false;
-      var out = String(tpl).split(new RegExp('(\\{(?:' + keys.join('|') + ')\\})')).map(function (part) {
-        var m = new RegExp('^\\{(' + keys.join('|') + ')\\}$').exec(part);
-        if (!m) { if (/[{}]/.test(part)) bad = true; return esc(part); }
-        if (vals[m[1]] == null || vals[m[1]] === '') { bad = true; return ''; }
-        return strong(vals[m[1]]);
-      }).join('');
-      return bad ? null : out;
-    }
-    function strandHTML(tpl, vals) { return fillHTML(tpl, ['design', 'quant', 'qual'], vals); }
+    // ---- the recommendation ----
     function timePhrase(id) {
       var t = null;
       Object.keys(nodes).forEach(function (k) {
@@ -213,7 +209,7 @@ TOPO.methodsInterview = {
         var o = p.opt, n = p.node, isTech = !!(o.quant || o.qual), eff = isTech ? resolve(o, r.ctx) : o;
         if (eff.cautions) Object.keys(eff.cautions).forEach(function (k) { r.cautions.push({ m: k, t: eff.cautions[k] }); });
         if (o.design) { r.design = o; }
-        if (o.strand) r.strand = o.strand;
+        if (o.steps) r.steps = o.steps;
         if (o.qualFirst) r.qualFirst = true;
         if (isTech) { r.tech = eff; r.techNode = n; }
         if (o.method) r.timeOpt = o;
@@ -228,49 +224,46 @@ TOPO.methodsInterview = {
       return d || null;
     }
     function resultHTML(path) {
-      var r = collect(path), parts = [], i;
-      var designSay = r.design ? sayOf(r.design.design) : null;
-      var qv = { design: designSay, quant: r.tech ? sayFor(r.tech.quant, r.tech) : null, qual: r.tech ? sayFor(r.tech.qual, r.tech) : null };
-      var strand = r.strand ? strandHTML(r.strand, qv) : null;
-      if (!strand && designSay) strand = strong(designSay);
-      var s1 = strand || '';
-      var sup = ((r.tech && r.tech.supplements) || []).map(function (id) { return sayFor(id, r.tech); }).filter(Boolean).map(strong);
-      if (sup.length) s1 += ', and supplement with ' + sup.join(' and ');
-      if (s1) parts.push(s1 + '.');
+      var r = collect(path);
+      var quantSay = r.tech ? sayFor(r.tech.quant, r.tech) : null;
       var tid = r.tech && (r.tech.time || (r.techNode && r.techNode.time)) || (r.timeOpt && r.timeOpt.method);
       var tps = r.design && r.design.timePhrases;
       var tp = tid ? (tps && tps[tid] ? tps[tid] : timePhrase(tid)) : null;
-      if (tp) parts.push('<span class="mi-nb">I\'d</span> ' + strong(tp) + '.');
-      var an = analysisOf(r);
-      var anHTML = an ? fillHTML(an.say, ['themes', 'describe', 'test', 'quant'],
-        { themes: sayOf('thematic-coding'), describe: sayOf('descriptive-statistics'), test: sayOf('inferential-statistics'), quant: qv.quant }) : null;
-      if (anHTML) parts.push(anHTML.replace('I&#39;d', '<span class="mi-nb">I\'d</span>') + '.');
+      var an = analysisOf(r), uses = {};
+      // The line after each analysis method. {quant} is the lead numbers method as it reads mid-sentence; without one, a line that needs it is left out.
+      if (an && an.uses) Object.keys(an.uses).forEach(function (id) {
+        var t = String(an.uses[id]);
+        if (t.indexOf('{quant}') >= 0) { if (!quantSay) return; t = t.split('{quant}').join(quantSay); }
+        uses[id] = t;
+      });
       var picks = r.picks;
       if (r.design) picks.design.push(r.design.design);
       if (r.tech) { if (r.qualFirst) picks.lead.push(r.tech.qual, r.tech.quant); else picks.lead.push(r.tech.quant, r.tech.qual); picks.supp = (r.tech.supplements || []).slice(); }
       if (tid) picks.time.push(tid);
       if (an) picks.analysis = (an.methods || []).slice();
-      return { sentence: parts.join(' '), picks: picks, techNode: r.techNode, tech: r.tech, qualFirst: !!r.qualFirst,
+      return { picks: picks, techNode: r.techNode, tech: r.tech, qualFirst: !!r.qualFirst, steps: r.steps, uses: uses, timeNote: tp,
         ctx: r.ctx, cautions: r.cautions, designOpt: r.design, analysis: an };
+    }
+    function nameFor(id, o) { var a = asOf(o, id); return a && a.name ? a.name : nameOf(id); }
+    // The button itself: nm is its text, cls an extra class (the headline's).
+    function btnHTML(id, slotId, nm, cls) {
+      var dot = typeof opts.hasCase === 'function' && opts.hasCase(id)
+        ? '<span class="mi-dot" aria-hidden="true"></span><span class="mi-sr">, has a case study</span>' : '';
+      return '<button type="button" class="mi-m' + (cls ? ' ' + cls : '') + '" data-act="method" data-m="' + esc(id) + '" aria-expanded="false" aria-controls="' + esc(slotId) + '">' +
+        '<span class="mi-mname">' + esc(nm) + '</span>' + dot + '</button>';
     }
     // One button per method; it opens that method's detail in the slot with id slotId. Unknown ids are skipped.
     function methodBtn(id, slotId, o) {
-      var a = asOf(o, id), nm = a && a.name ? a.name : nameOf(id); if (!nm) return '';
-      var dot = typeof opts.hasCase === 'function' && opts.hasCase(id)
-        ? '<span class="mi-dot" aria-hidden="true"></span><span class="mi-sr">, has a case study</span>' : '';
-      return '<button type="button" class="mi-m" data-act="method" data-m="' + esc(id) + '" aria-expanded="false" aria-controls="' + esc(slotId) + '">' +
-        '<span class="mi-mname">' + esc(nm) + '</span>' + dot + '</button>';
+      var nm = nameFor(id, o); if (!nm) return '';
+      return btnHTML(id, slotId, nm);
     }
     function slotHTML(slotId) { return '<div class="mi-slot" id="' + esc(slotId) + '" hidden></div>'; }
-    function pickGroup(key, label, ids, gloss, o) {
-      var seen = {}, items = [], slotId = 'mi-slot-r-' + key;
-      ids.forEach(function (id) {
-        if (!id || seen[id]) return; seen[id] = 1;
-        var b = methodBtn(id, slotId, o);
-        if (b) items.push('<li>' + b + '</li>');
-      });
-      if (!items.length) return '';
-      return '<div class="mi-pg"><p class="mi-pl">' + esc(label) + '</p>' + (gloss ? '<p class="mi-gloss">' + gloss + '</p>' : '') + '<ul class="mi-picks">' + items.join('') + '</ul>' + slotHTML(slotId) + '</div>';
+    var DESIGN_SLOT = 'mi-slot-r-design';
+    function headText(d) { return (d && (d.head || nameOf(d.design))) || ''; }
+    // The headline: the design's method button (text = its head), the one line of why, and the button's slot.
+    function headHTML(d) {
+      var t = headText(d), b = d && d.design && method(d.design) ? btnHTML(d.design, DESIGN_SLOT, t, 'mi-headbtn') : esc(t);
+      return '<h4 class="mi-head">' + b + '</h4>' + (d && d.why ? '<p class="mi-why">' + esc(d.why) + '</p>' : '') + slotHTML(DESIGN_SLOT);
     }
 
     var PAIR_NOTE = 'I always show a pair here. In practice I\'d run just one method when the second isn\'t earning its keep.';
@@ -294,12 +287,12 @@ TOPO.methodsInterview = {
         var m = id && !seen[id] ? method(id) : null; seen[id] = 1;
         if (m && m.name && Array.isArray(m.focus) && !m.focus.length) s += ' ' + esc(m.name) + ' is the exception: an expert review, with no participants.';
       });
-      return '<p class="mi-note">' + s + '</p>';
+      return s;
     }
     // The recommendation groups for a complete result. haveIds: the options picked in the have blank.
     function resultView(res, haveIds) {
       var pk = res.picks;
-      var line = lastLine(res) + '<p class="mi-note">' + esc(PAIR_NOTE) + '</p>';
+      var ll = lastLine(res);
       var suppGloss = 'A second look that backs up the leads or fills in what they miss.', sd = {};
       pk.supp.forEach(function (id) {
         var m = id && !sd[id] ? method(id) : null; sd[id] = 1;
@@ -326,7 +319,7 @@ TOPO.methodsInterview = {
         addC(c.t);
       });
       notes.forEach(function (nt) { if (!nt.first) addC(nt.text); });
-      var cautions = cl.length ? '<div class="mi-pg mi-cautions"><p class="mi-pl">Before I\'d run it</p><ul class="mi-clist">' + cl.join('') + '</ul></div>' : '';
+      var cautions = cl.length ? '<div class="mi-cautions"><p class="mi-pl">Before I\'d run it</p><ul class="mi-clist">' + cl.join('') + '</ul></div>' : '';
       var leadGloss = res.qualFirst
         ? 'Where I start, and the main evidence: one method where I watch or talk to people, one for the numbers.'
         : 'Where I start, and the main evidence: one method for the numbers, one where I watch or talk to people.';
@@ -334,12 +327,58 @@ TOPO.methodsInterview = {
         var m = id && (i === 0 || id !== pk.lead[0]) ? method(id) : null;
         if (m && m.mixed && m.name) leadGloss += ' ' + m.name + ' gives numbers too, but here it\'s the one where I watch people.';
       });
-      var o = res.tech;
-      return '<div class="mi-result">' +
-        '<p class="mi-note">Open any of these to see what it is. A dot means there\'s a case study to go with it.</p>' +
-        pickGroup('design', 'Design', pk.design, (o && o.effect) || (res.designOpt && res.designOpt.effect) ? esc((o && o.effect) || res.designOpt.effect) : '') + pickGroup('lead', 'Lead methods', pk.lead, esc(leadGloss), o) +
-        pickGroup('supp', 'Supplement with', pk.supp, esc(suppGloss), o) + cautions +
-        pickGroup('time', 'Time', pk.time) + pickGroup('analysis', 'Analysis', pk.analysis, res.analysis && res.analysis.note ? esc(res.analysis.note) : '') + line + '</div>';
+      var o = res.tech, d = res.designOpt, rows = '', shown = {}, stat = [], more = '', eff = (o && o.effect) || (d && d.effect), on = {};
+      if (headText(d)) stat.push(headText(d) + '.');
+      function rslot(key) { return 'mi-slot-r-' + key; }
+      function li(inner, note) { return '<li>' + inner + (note ? '<span class="mi-use">' + esc(note) + '</span>' : '') + '</li>'; }
+      // A row: its label, its items (<li>s), and its own slot. names feed the screen reader status. An empty row is left out.
+      function addRow(key, label, x, stack) {
+        if (!x.lis.length) return;
+        on[key] = 1;
+        rows += '<div class="mi-row"><dt class="mi-pl">' + esc(label) + '</dt><dd><ul class="mi-picks' + (stack && x.lis.length > 1 ? ' is-stack' : '') + '">' +
+          x.lis.join('') + '</ul>' + slotHTML(rslot(key)) + '</dd></div>';
+        stat.push(label + ': ' + x.names.join(', ') + '.');
+      }
+      // One item per method, each with its own note (noteOf) if any.
+      function singles(key, ids, oo, noteOf) {
+        var seen = {}, x = { lis: [], names: [] };
+        ids.forEach(function (id) {
+          if (!id || seen[id]) return; seen[id] = 1;
+          var b = methodBtn(id, rslot(key), oo);
+          if (!b) return;
+          x.lis.push(li(b, noteOf && noteOf(id))); x.names.push(nameFor(id, oo));
+        });
+        return x;
+      }
+      // The steps of the design: the lead methods of each, in the order the picks list them, in one item with the step's note after the buttons.
+      var steps = res.steps && res.steps.length ? res.steps : [{ label: 'Lead methods', use: ['quant', 'qual'] }];
+      steps.forEach(function (st, i) {
+        var ids = [], seen = {}, x = { lis: [], names: [] }, bs = [];
+        (st.use || []).forEach(function (u) {
+          var id = o && o[u];
+          if (id && !seen[id] && !shown[id] && pk.lead.indexOf(id) >= 0) { seen[id] = 1; ids.push(id); }
+        });
+        ids.sort(function (p, q) { return pk.lead.indexOf(p) - pk.lead.indexOf(q); });
+        ids.forEach(function (id) {
+          var b = methodBtn(id, rslot('step' + i), o);
+          if (b) { bs.push(b); x.names.push(nameFor(id, o)); shown[id] = 1; }
+        });
+        if (bs.length) x.lis.push(li(bs.join(''), st.note));
+        addRow('step' + i, st.label, x);
+      });
+      addRow('supp', 'Supplement with', singles('supp', pk.supp, o));
+      addRow('time', 'Timing', singles('time', pk.time, null, function () { return res.timeNote; }));
+      addRow('analysis', 'Analysis', singles('analysis', pk.analysis, null, function (id) { return res.uses[id]; }), true);
+      function para(lead, text) { return '<p><strong>' + esc(lead) + '</strong> ' + text + '</p>'; }
+      if (eff) more += para('The design.', esc(eff));
+      if (Object.keys(on).some(function (k) { return /^step/.test(k); })) more += para('The lead methods.', esc(leadGloss));
+      if (on.supp) more += para('The supplements.', esc(suppGloss));
+      if (on.analysis && res.analysis && res.analysis.note) more += para('The analysis.', esc(res.analysis.note));
+      if (ll) more += '<p>' + ll + '</p>';
+      more += '<p>' + esc(PAIR_NOTE) + '</p>';
+      return { status: stat.join(' '), html: '<div class="mi-result">' + headHTML(d) + '<dl class="mi-plan">' + rows + '</dl>' +
+        '<p class="mi-note">Open any of these to see what it is. A dot means there\'s a case study to go with it.</p>' + cautions +
+        '<details class="mi-more"><summary>Why I\'d pick these</summary>' + more + '</details></div>' };
     }
 
     // ---- inventory: every method, one row each, grouped and sorted by name ----
@@ -417,16 +456,16 @@ TOPO.methodsInterview = {
     }
     // The last clause and the recommendation: nothing known, the design only, or (complete) the methods as well.
     function recHTML(st) {
-      var d = null, i, hv = st.byId[HAVE], haveIds = hv ? hv.sel : [], say, res;
+      var d = null, i, hv = st.byId[HAVE], haveIds = hv ? hv.sel : [], res, rv, ask = 'Fill in the rest and I can name the methods.', none = 'Fill in the blanks and I\'ll tell you.';
       var head = '<p class="mi-then">then we should probably run:</p>';
       for (i = 0; i < st.p.path.length; i++) if (st.p.path[i].opt.design) d = st.p.path[i].opt;
-      if (!d) return head + '<p class="mi-sentence">Fill in the blanks and I\'ll tell you.</p>';
+      if (!d) return { html: head + '<p class="mi-sentence">' + esc(none) + '</p>', status: none };
       if (!st.w.complete || !haveIds.length) {
-        say = sayOf(d.design);
-        return head + '<p class="mi-sentence">' + (say ? strong(say) + '. ' : '') + 'Fill in the rest and I can name the methods.</p>';
+        return { html: head + headHTML(d) + '<p class="mi-sentence">' + esc(ask) + '</p>', status: (headText(d) ? headText(d) + '. ' : '') + ask };
       }
       res = resultHTML(st.w.path);
-      return head + '<p class="mi-sentence">' + res.sentence + '</p>' + resultView(res, haveIds);
+      rv = resultView(res, haveIds);
+      return { html: head + rv.html, status: rv.status };
     }
 
     // ---- shell ----
@@ -471,16 +510,16 @@ TOPO.methodsInterview = {
     // Bring the statement up to date with the answers. The recommendation is replaced only when it changed, so open method details stay open.
     function update() {
       if (view !== 'quiz' || !clausesEl) return;
-      var st = compute(), nextSet = false, html, s, k, any = false;
+      var st = compute(), nextSet = false, rec, html, s, k, any = false;
       if (openB && !(st.byId[openB] && st.byId[openB].show)) openB = null;
       reconcile(st.list.map(function (inf) {
         var isNext = !nextSet && !inf.sel.length;
         if (isNext) nextSet = true;
         return { id: inf.b.id, html: clauseHTML(inf, isNext, st) };
       }));
-      html = recHTML(st);
+      rec = recHTML(st); html = rec.html;
       if (html !== lastRec) { recEl.innerHTML = html; lastRec = html; opened = []; }
-      s = recEl.querySelector('.mi-sentence').textContent;
+      s = rec.status;
       if (lastStatus !== null && s !== lastStatus) statusEl.textContent = s;
       lastStatus = s;
       for (k in vals) if (Object.prototype.hasOwnProperty.call(vals, k)) any = true;
