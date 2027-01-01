@@ -3,8 +3,16 @@
    updates live: the design, and once the answers are complete, the methods.
    The recommendation is one readout, not a paragraph: the design as a headline (h4.mi-head, whose button opens the design's method),
    one line of why, then a key line (p.mi-key: a sample orange dot and "means there's a case study" when the headline or plan has a dot,
-   else just "Open any method to see what it is."), then a plan (dl.mi-plan) with a row per step (Start with / Then, or the like), Supplement with, Timing and Analysis.
-   Each row has its method buttons, a short note after them, and its own slot. Below the plan comes
+   else just "Open any method to see what it is."), then the plan, drawn as a research plan: a vertical stepper (ol.mi-plan, one li.mi-row per stop on the rail). Each numbered stop has a
+   round node (the step number, aria-hidden, with hidden text "Step N: " before the label) and a card with the label (.mi-pl), the method
+   buttons, a short note after them (.mi-use) and its own slot, which opens inside the card. A CSS rail with arrowheads joins the nodes.
+   The numbered steps are the design's fieldwork steps, then Analysis last. "Potentially supplement with" sits on the rail between them
+   but is optional, so it has no number (a small dashed node with a "+", a dashed card). Timing applies to the whole study, so it is
+   not a step: it comes after the list, off the rail, as a quiet strip (div.mi-row.mi-timing).
+   A step's `kind` (data/methods-tree.js) changes how it is drawn: "parallel" and "linked" draw one numbered step whose card holds two
+   equal boxes with a "+" or a two-way arrow between them (stacked when narrow; with a single method, a plain card), and "nested" draws
+   an inset box (with its own label, button and slot) inside the card of the step before it, not as a step of its own.
+   Below the plan comes
    "Before I'd run it" (a tinted block), and a closed <details> "Why I'd pick these" that holds the long explanations.
    With the design known but the answers incomplete, only the headline, the why (and the key line, if the headline itself has a dot)
    and a line asking for the rest show.
@@ -25,8 +33,8 @@
    TOPO.methodsInterview.mount(host, { reducedMotion, detail(id, domId, bare) -> html, hasCase(id) -> bool })
    `bare` is true in the inventory, where the row already shows the method's name, so the card leaves out its group, name and tags.
    returns { unmount, closeAll }.
-   Data fields it reads, on top of the basics (all documented in data/methods-tree.js): tree.blanks, node.blank, option.label, option.note,
-   option.timePhrases, option.head and option.why (the headline and its line), option.steps (the plan's rows for the lead methods;
+   Data fields it reads, on top of the basics (all documented in data/methods-tree.js): tree.blanks, node.blank, option.label,
+   option.timePhrases, option.head and option.why (the headline and its line), option.steps (the plan's steps for the lead methods, with their optional `kind`;
    a later one wins), option.qualFirst (lists the qualitative lead first)
    and option.as (per option method wording) and tree.haveNotes.
    Also option.ctx (an earlier answer that later picks depend on; the evaluative data-*-idea nodes set "greenfield" like start-*),
@@ -38,7 +46,8 @@
    Method field `mixed` (data/methods.js) adds a line to the lead methods gloss; `adds` feeds the supplement gloss;
    an empty `focus` means no participants (shown in the last line of "Why I'd pick these").
    The screen reader status is a plain string built next to the markup (not read back from the page), e.g. "Explanatory sequential
-   design. Start with: Product analytics. Then: Usability testing. Supplement with: A, B. Timing: C. Analysis: D, E, F."
+   design. Step 1, Start with: Product analytics. Step 2, Then: Usability testing. Potentially supplement with: A, B. Step 3, Analysis: D, E, F.
+   Timing: C." (a nested box adds "Nested inside it: Y." right after its main step).
    It is announced only when it changes. TOPO.methodTerms gives the definitions in the last line. */
 window.TOPO = window.TOPO || {};
 TOPO.methodsInterview = {
@@ -360,18 +369,10 @@ TOPO.methodsInterview = {
         var m = id && (i === 0 || id !== pk.lead[0]) ? method(id) : null;
         if (m && m.mixed && m.name) leadGloss += ' ' + m.name + ' gives numbers too, but here it\'s the one where I watch people.';
       });
-      var o = res.tech, d = res.designOpt, rows = '', shown = {}, stat = [], more = '', eff = (o && o.effect) || (d && d.effect), on = {};
+      var o = res.tech, d = res.designOpt, shown = {}, stat = [], more = '', eff = (o && o.effect) || (d && d.effect), on = {};
       if (headText(d)) stat.push(headText(d) + '.');
       function rslot(key) { return 'mi-slot-r-' + key; }
       function li(inner, note) { return '<li>' + inner + (note ? '<span class="mi-use">' + esc(note) + '</span>' : '') + '</li>'; }
-      // A row: its label, its items (<li>s), and its own slot. names feed the screen reader status. An empty row is left out.
-      function addRow(key, label, x, stack) {
-        if (!x.lis.length) return;
-        on[key] = 1;
-        rows += '<div class="mi-row"><dt class="mi-pl">' + esc(label) + '</dt><dd><ul class="mi-picks' + (stack && x.lis.length > 1 ? ' is-stack' : '') + '">' +
-          x.lis.join('') + '</ul>' + slotHTML(rslot(key)) + '</dd></div>';
-        stat.push(label + ': ' + x.names.join(', ') + '.');
-      }
       // One item per method, each with its own note (noteOf) if any.
       function singles(key, ids, oo, noteOf) {
         var seen = {}, x = { lis: [], names: [] };
@@ -383,10 +384,17 @@ TOPO.methodsInterview = {
         });
         return x;
       }
-      // The steps of the design: the lead methods of each, in the order the picks list them, in one item with the step's note after the buttons.
+      function labelHTML(label, n) { return '<p class="mi-pl">' + (n ? '<span class="mi-sr">Step ' + n + ': </span>' : '') + esc(label) + '</p>'; }
+      function picksHTML(x, stack) { return '<ul class="mi-picks' + (stack && x.lis.length > 1 ? ' is-stack' : '') + '">' + x.lis.join('') + '</ul>'; }
+      // One stop on the rail: its node and its card. cls is "" (numbered) or " is-opt" (the optional supplement stop).
+      function stopHTML(cls, nodeText, inner) {
+        return '<li class="mi-row' + cls + '"><span class="mi-node" aria-hidden="true">' + nodeText + '</span><div class="mi-pcard">' + inner + '</div></li>';
+      }
+      // The steps of the design: the lead methods of each, in the order the picks list them. A step with no buttons is left out.
       var steps = res.steps && res.steps.length ? res.steps : [{ label: 'Lead methods', use: ['quant', 'qual'] }];
+      var cores = [], stops = [], items = '', num = 0;
       steps.forEach(function (st, i) {
-        var ids = [], seen = {}, x = { lis: [], names: [] }, bs = [];
+        var ids = [], seen = {}, bs = [], names = [];
         (st.use || []).forEach(function (u) {
           var id = o && o[u];
           if (id && !seen[id] && !shown[id] && pk.lead.indexOf(id) >= 0) { seen[id] = 1; ids.push(id); }
@@ -394,14 +402,47 @@ TOPO.methodsInterview = {
         ids.sort(function (p, q) { return pk.lead.indexOf(p) - pk.lead.indexOf(q); });
         ids.forEach(function (id) {
           var b = methodBtn(id, rslot('step' + i), o);
-          if (b) { bs.push(b); x.names.push(nameFor(id, o)); shown[id] = 1; }
+          if (b) { bs.push(b); names.push(nameFor(id, o)); shown[id] = 1; }
         });
-        if (bs.length) x.lis.push(li(bs.join(''), st.note));
-        addRow('step' + i, st.label, x);
+        if (bs.length) cores.push({ key: 'step' + i, label: st.label, note: st.note, kind: st.kind, bs: bs, names: names });
       });
-      addRow('supp', 'Supplement with', singles('supp', pk.supp, o));
-      addRow('time', 'Timing', singles('time', pk.time, null, function () { return res.timeNote; }));
-      addRow('analysis', 'Analysis', singles('analysis', pk.analysis, null, function (id) { return res.uses[id]; }), true);
+      // A nested step goes inside the step before it. Without one before it, it is a step of its own.
+      cores.forEach(function (c) {
+        var prev = stops[stops.length - 1];
+        if (c.kind === 'nested' && prev && !prev.nest) prev.nest = c; else stops.push(c);
+      });
+      // The body of a step's card: a plain list, or two equal boxes for a parallel or linked step (with two methods).
+      function coreBody(c) {
+        var two = (c.kind === 'parallel' || c.kind === 'linked') && c.bs.length === 2;
+        if (!two) return '<ul class="mi-picks">' + li(c.bs.join(''), c.note) + '</ul>';
+        var join = c.kind === 'linked' ? '<span class="mi-jh">\u2194</span><span class="mi-jv">\u2195</span>' : '+';
+        return '<div class="mi-duo"><div class="mi-box">' + c.bs[0] + '</div><span class="mi-join" aria-hidden="true">' + join + '</span><div class="mi-box">' + c.bs[1] + '</div></div>' +
+          (c.note ? '<p class="mi-use">' + esc(c.note) + '</p>' : '');
+      }
+      stops.forEach(function (c) {
+        num++; on[c.key] = 1;
+        items += stopHTML('', num, labelHTML(c.label, num) + coreBody(c) + slotHTML(rslot(c.key)) + (c.nest
+          ? '<div class="mi-row mi-nest">' + labelHTML(c.nest.label) + coreBody(c.nest) + slotHTML(rslot(c.nest.key)) + '</div>' : ''));
+        stat.push('Step ' + num + ', ' + c.label + ': ' + c.names.join(', ') + '.');
+        if (c.nest) { on[c.nest.key] = 1; stat.push(c.nest.label + ': ' + c.nest.names.join(', ') + '.'); }
+      });
+      var sx = singles('supp', pk.supp, o), ax = singles('analysis', pk.analysis, null, function (id) { return res.uses[id]; }), tx = singles('time', pk.time, null, function () { return res.timeNote; });
+      if (sx.lis.length) {
+        on.supp = 1;
+        items += stopHTML(' is-opt', '+', labelHTML('Potentially supplement with') + picksHTML(sx) + slotHTML(rslot('supp')));
+        stat.push('Potentially supplement with: ' + sx.names.join(', ') + '.');
+      }
+      if (ax.lis.length) {
+        num++; on.analysis = 1;
+        items += stopHTML('', num, labelHTML('Analysis', num) + picksHTML(ax, true) + slotHTML(rslot('analysis')));
+        stat.push('Step ' + num + ', Analysis: ' + ax.names.join(', ') + '.');
+      }
+      // Timing applies to the whole study: after the list, off the rail.
+      var timing = '';
+      if (tx.lis.length) {
+        timing = '<div class="mi-row mi-timing">' + labelHTML('Timing') + picksHTML(tx) + slotHTML(rslot('time')) + '</div>';
+        stat.push('Timing: ' + tx.names.join(', ') + '.');
+      }
       function para(lead, text) { return '<p><strong>' + esc(lead) + '</strong> ' + text + '</p>'; }
       if (eff) more += para('The design.', esc(eff));
       if (Object.keys(on).some(function (k) { return /^step/.test(k); })) more += para('The lead methods.', esc(leadGloss));
@@ -410,7 +451,7 @@ TOPO.methodsInterview = {
       if (ll) more += '<p>' + ll + '</p>';
       more += '<p>' + esc(PAIR_NOTE) + '</p>';
       var hd = headHTML(d);
-      return { status: stat.join(' '), html: '<div class="mi-result">' + hd + keyHTML(hasDot(hd + rows)) + '<dl class="mi-plan">' + rows + '</dl>' + cautions +
+      return { status: stat.join(' '), html: '<div class="mi-result">' + hd + keyHTML(hasDot(hd + items + timing)) + '<ol class="mi-plan" role="list">' + items + '</ol>' + timing + cautions +
         '<details class="mi-more"><summary>Why I\'d pick these</summary>' + more + '</details></div>' };
     }
 
@@ -465,7 +506,7 @@ TOPO.methodsInterview = {
     function optionHTML(b, o, on) {
       return '<li><button type="button" class="mi-opt' + (b.multi ? ' is-multi' : '') + (on ? ' is-on' : '') + '" data-act="opt" data-b="' + esc(b.id) + '" data-v="' + esc(o.id) +
         '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="mi-mark" aria-hidden="true"></span><span class="mi-otext">' +
-        '<span class="mi-alabel">' + esc(textOf(o)) + '</span>' + (o.note ? '<span class="mi-anote">' + esc(o.note) + '</span>' : '') + '</span></button></li>';
+        '<span class="mi-alabel">' + esc(textOf(o)) + '</span>' + '</span></button></li>';
     }
     function panelInner(inf, st) {
       var b = inf.b, m;
@@ -473,7 +514,7 @@ TOPO.methodsInterview = {
         m = firstMissing(b, st);
         return m ? '<p class="mi-hint">Fill in \u201C' + esc(m.ask) + '\u201D first.</p>' : '';
       }
-      return '<p class="mi-hint">' + esc(b.hint) + '</p><ul class="mi-opts">' +
+      return (b.hint ? '<p class="mi-hint">' + esc(b.hint) + '</p>' : '') + '<ul class="mi-opts">' +
         inf.options.map(function (o) { return optionHTML(b, o, inf.sel.indexOf(o.id) >= 0); }).join('') + '</ul>' +
         (b.multi ? '<button type="button" class="mi-ghost mi-done" data-act="done" data-b="' + esc(b.id) + '">Done</button>' : '');
     }

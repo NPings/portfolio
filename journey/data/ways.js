@@ -1,13 +1,28 @@
 /* Ways of working: frameworks Nick knows and draws on when they fit. This is not a claim that he ran each one at a
    given company. Do not add projects, clients or metrics here (card t_ae3201e1).
-   Exception: the "Running a participant panel" group IS Nick's own experience (source: his site annotation, and the
-   research workflow case in data/cases.js). It must carry no numbers. */
+   Exception: the "Running a participant panel" section IS Nick's own experience (source: his site annotation, and the
+   research workflow case in data/cases.js). It must carry no numbers.
+   The other two sections ("Ways of working", "Framing and prioritizing") are frameworks he knows, not claims that he
+   ran each one at a company.
+   Shape: sections[] of { id (also the bar text), title, intro, groups[] of { label?, items } }. */
 window.TOPO = window.TOPO || {};
 TOPO.ways = {
-  title: "Ways of working",
-  intro: "Frameworks I know and draw on when they fit. They help connect research to how work gets decided and prioritized. The last section is panel work I've done myself.",
-  groups: [
-    { label: "How the work runs", items: [
+  sections: [
+  { id: "participant-panels", title: "Running a participant panel", intro: "Panel work I've done myself.", groups: [
+    { items: [
+      { id: "panel-recruiting", name: "Recruiting and scheduling",
+        what: "Finding the right people for a study, getting them booked, and keeping track of them. I've managed panels in User Interviews and Great Question.",
+        helps: "Helps you get a study moving without starting recruiting from scratch each time." },
+      { id: "panel-health", name: "Panel health",
+        what: "Retention exercises so people stay, and cycling so the same few don't get asked every time.",
+        helps: "Helps you trust who you're hearing from." },
+      { id: "panel-spend", name: "Panel spend",
+        what: "Owning the panel budget and forecasting what it will need.",
+        helps: "Helps you plan how much research the budget can cover." }
+    ] }
+  ] },
+  { id: "ways-of-working", title: "Ways of working", intro: "Frameworks I know and draw on when they fit. They help connect research to how work gets decided and prioritized.", groups: [
+    { items: [
       { id: "product-operating-model", name: "Product Operating Model (POM)",
         what: "How a product org actually runs: who does what, where people and budget go, and how research, design and engineering connect along the way.",
         helps: "Helps you figure out where research plugs in, and who needs a finding before a decision gets made." },
@@ -20,7 +35,9 @@ TOPO.ways = {
       { id: "double-diamond", name: "Double Diamond",
         what: "Discover, define, develop, deliver. You open up the problem and narrow it, then do the same with the solution. Most design processes map onto it.",
         helps: "Helps you figure out whether the team should be exploring right now or narrowing down." }
-    ] },
+    ] }
+  ] },
+  { id: "framing-and-prioritizing", title: "Framing and prioritizing", intro: "More frameworks I draw on when they fit.", groups: [
     { label: "Framing the problem", items: [
       { id: "jobs-to-be-done", name: "Jobs-to-be-Done (JTBD)",
         what: "Framing a problem by the job a customer is hiring a product to do, not by their demographics or by the solution itself.",
@@ -50,17 +67,7 @@ TOPO.ways = {
       { id: "ice", name: "ICE",
         what: "The simpler version: Impact, Confidence and Ease. Ease is effort flipped around, so less work scores higher. There's no reach.",
         helps: "Helps you get to a rough order quickly, when reach is about the same for everything or nobody knows it yet." }
-    ] },
-    { label: "Running a participant panel", items: [
-      { id: "panel-recruiting", name: "Recruiting and scheduling",
-        what: "Finding the right people for a study, getting them booked, and keeping track of them. I've managed panels in User Interviews and Great Question.",
-        helps: "Helps you get a study moving without starting recruiting from scratch each time." },
-      { id: "panel-health", name: "Panel health",
-        what: "Retention exercises so people stay, and cycling so the same few don't get asked every time.",
-        helps: "Helps you trust who you're hearing from." },
-      { id: "panel-spend", name: "Panel spend",
-        what: "Owning the panel budget and forecasting what it will need.",
-        helps: "Helps you plan how much research the budget can cover." }
     ] }
+  ] }
   ]
 };

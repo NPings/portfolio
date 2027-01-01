@@ -106,22 +106,26 @@
 
 /* ways of working panel */
 .g-terminal .ways{width:min(100%,40rem);box-sizing:border-box;position:relative;border:1px solid rgba(207,226,166,.35);
-  margin:40px auto 0;padding:clamp(22px,3vw,34px) clamp(14px,3vw,32px) clamp(14px,2vw,22px)}
+  margin:44px auto 0;padding:clamp(22px,3vw,34px) clamp(14px,3vw,32px) clamp(14px,2vw,22px)}
 .g-terminal .ways .ways-bar{position:absolute;top:0;left:clamp(10px,2vw,20px);translate:0 -50%;margin:0;padding:0 8px;
   background:var(--t-ink);font-size:13px;letter-spacing:.08em;line-height:1.2;color:var(--t-leaf)}
-.g-terminal .ways .ways-title{margin:0;font-family:inherit;font-weight:500;font-size:clamp(18px,2.4vw,23px);line-height:1.25;letter-spacing:-.01em;color:var(--t-card)}
+.g-terminal .ways .ways-title{margin:0;font-family:inherit;font-weight:500;font-size:clamp(20px,2.8vw,26px);line-height:1.25;letter-spacing:-.01em;color:var(--t-card)}
 .g-terminal .ways .ways-intro{margin:8px 0 0;font-size:15px;line-height:1.6;color:rgba(248,250,244,.82)}
-.g-terminal .ways .ways-group{margin:30px 0 0;padding-top:16px;border-top:1px solid rgba(207,226,166,.35)}
-.g-terminal .ways .ways-group h4{margin:0 0 16px;font-size:15px;font-weight:500;color:var(--t-leaf)}
-.g-terminal .ways .ways-group h4 span{color:var(--t-moss)}
+.g-terminal .ways .ways-group{margin:22px 0 0}
+/* labelled groups get a rule above; right after the intro the same spacing is kept without a second line */
+.g-terminal .ways .ways-group.has-label{margin-top:30px;padding-top:16px;border-top:1px solid rgba(207,226,166,.35)}
+.g-terminal .ways .ways-intro+.ways-group.has-label{border-top:0}
+.g-terminal .ways .ways-group>h4{margin:0 0 16px;font-family:inherit;font-size:18px;font-weight:500;line-height:1.3;color:var(--t-card)}
+.g-terminal .ways .ways-group>h4 span{color:var(--t-moss)}
 .g-terminal .ways ul{list-style:none;margin:0;padding:0}
-.g-terminal .ways .ways-item{margin:0 0 20px;padding:0;min-width:0;overflow-wrap:break-word}
-.g-terminal .ways .ways-item:last-child{margin-bottom:0}
-.g-terminal .ways h5{margin:0 0 4px;font-family:inherit;font-size:16px;font-weight:500;line-height:1.4;color:var(--t-card)}
+.g-terminal .ways .ways-item{margin:0;padding:0;min-width:0;overflow-wrap:break-word}
+.g-terminal .ways .ways-item+.ways-item{margin-top:18px;padding-top:18px;border-top:1px solid rgba(207,226,166,.16)}
+.g-terminal .ways .ways-name{margin:0 0 4px;font-family:inherit;font-size:16px;font-weight:500;line-height:1.4;color:var(--t-leaf)}
 .g-terminal .ways .ways-item p{margin:0 0 6px;font-size:15px;line-height:1.6}
 .g-terminal .ways .ways-item p:last-child{margin-bottom:0}
 .g-terminal .ways .w-what{color:rgba(248,250,244,.82)}
-.g-terminal .ways .w-helps{color:var(--t-leaf)}
+.g-terminal .ways .w-helps{color:rgba(248,250,244,.82);border-left:2px solid var(--t-moss);padding-left:1.4ch;margin-top:10px}
+@media (max-width:400px){.g-terminal .ways .ways-bar{font-size:11px;letter-spacing:.03em;max-width:calc(100% - 20px);box-sizing:border-box;overflow:hidden;white-space:nowrap}}
 .g-terminal .ways .ways-tree{margin:8px 0 12px;font-size:15px;line-height:1.5}
 .g-terminal .ways .ways-tree ul{margin:0}
 .g-terminal .ways .ways-tree li{position:relative;min-width:0;margin:0;padding:0 0 6px}

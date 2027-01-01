@@ -1,5 +1,5 @@
 /* Research Methods waypoint data. The list started as Nick's own methods board from the original site (index.html #methods,
-   31 methods in five groups), names and descriptions word for word, plus "Evaluating AI with users" from the
+   31 methods in five groups), names and descriptions word for word (one exception: the survey method is now named "Self-report survey", a name changed at Nick's request), plus "Evaluating AI with users" from the
    board on ai-evaluations.html (GitHub issue #2, card t_022bc17b).
    Nick approved the added methods and the two tags (card t_f716171f). The added methods have no case study and must not
    get one unless Nick supplies it.
@@ -125,7 +125,7 @@ TOPO.methods = [
     when: "When you have a menu structure and want to know if people can find things in it, before there's a design. Often comes right after a card sort.",
     output: "For each task, how many people found the right place, how directly they got there, and where they went wrong.",
     approach: ["evaluative"], focus: ["behavioral"], say: "tree testing" },
-  { id: "survey-design", adds: "asks more people the same questions", group: "quantitative", name: "Survey design",
+  { id: "survey-design", adds: "asks more people the same questions", group: "quantitative", name: "Self-report survey",
     what: "Structuring questions so the resulting data answers the question actually being asked.",
     when: "When you already know what to ask and need answers from a lot of people. If you don't know what to ask yet, talk to people first.",
     output: "Charts of how many people said what, split by the groups you care about, with a plain read of what it means.",

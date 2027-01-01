@@ -2,10 +2,10 @@
    (gimmicks/methods-interview.js) draws the statement from TOPO.methodsTree.blanks and feeds the blanks' answers to the nodes below;
    nothing about the blanks or the rules is hard-coded there.
    Method ids point into TOPO.methods (data/methods.js); the recommendation uses each method's `say` (for the analysis lines) and its name.
-   Blank: { id, lead, ask, hint, multi?, joiner?, options?, rules?, conditional?, perNode?, realSide? }, in statement order.
-   `lead` is the text before the blank, `ask` the placeholder in an empty blank, `hint` the line in its open panel.
+   Blank: { id, lead, ask, hint?, multi?, joiner?, options?, rules?, conditional?, perNode?, realSide? }, in statement order.
+   `lead` is the text before the blank, `ask` the placeholder in an empty blank, `hint` the optional line in its open panel (a blank without one shows none).
    A multi blank lets the visitor pick several options; the values read in option order, joined with `joiner` (default " and ").
-   A blank with `options` carries its own ({ id, label, note?, exclusive? }; picking an `exclusive` one clears the others and the
+   A blank with `options` carries its own ({ id, label, exclusive? }; picking an `exclusive` one clears the others and the
    other way round). Any other blank takes its options from the node it answers, as found by walking the tree.
    `rules` (multi blanks) turn the picked values into one option id of the node: the first rule whose `all` values are all picked wins,
    and a rule without `all` always matches.
@@ -17,8 +17,8 @@
    completeness and the picks. The blanks (which show, their options, whether technique is ready) use a lenient walk that also passes
    through an unanswered node whose options all have an equal `next` (same string, both null, or maps with equal entries), since its
    answer can't change what comes after it. Such a node still counts as missing, so the recommendation waits for it.
-   Option: { id, label?, note?, side?, next, ... }. `next` is a node id, or null for the end. `label` and `note` are the option's text in
-   its blank (a technique option's text is its `about`).
+   Option: { id, label?, side?, next, ... }. `next` is a node id, or null for the end. `label` is the option's text in
+   its blank (a technique option's text is its `about`). Options carry no other text: no subtext under the label.
    The nodes come in this order: focus (attitudinal or behavioral), approach (generative or evaluative), where we are starting from,
    main study (only for an embedded design), then starting point (generative), fidelity (evaluative) or nothing (something just went live),
    technique, and time. The generative `start-*` nodes and the evaluative `data-*-idea` nodes (after "just an idea") both ask the `have`
@@ -28,8 +28,12 @@
    answer already given on this path is used. A map with no entry for that side is treated like an unknown node.
    Design options carry `design` (a method id), `head` (the design's name as the headline of the result, and the text of its
    method button) and `why` (one line under the headline), and usually `steps`: the rows of the readout, in order, each
-   { label, use, note? }. `use` is ["quant"], ["qual"] or ["quant", "qual"]: which of the lead methods the row shows. `note` is a short
-   phrase after the buttons. `steps` on a later option wins over the one on the design option (the embedded design gets its steps
+   { label, use, note?, kind? }. `use` is ["quant"], ["qual"] or ["quant", "qual"]: which of the lead methods the row shows. `note` is a short
+   phrase after the buttons. `kind` (optional) says how the row is drawn in the research plan; without it the row is a normal
+   numbered step. "parallel" (convergent, "Side by side"): one step whose card holds its lead methods in two equal boxes with a "+"
+   between them. "linked" (multiphase, "Connected studies"): the same, with a two-way arrow between the boxes. "nested" (embedded,
+   "Nested inside it"): not its own step, but an inset box inside the card of the step before it. A parallel or linked step with
+   only one method is drawn as a plain card. `kind` only changes the drawing, never which methods are picked. `steps` on a later option wins over the one on the design option (the embedded design gets its steps
    from the output answer).
    They may also carry `timePhrases` (method id -> phrase that replaces the default time phrase).
    A design option may carry `effect`: a sentence on whether the design changes the methods or only the order and weight.
@@ -81,11 +85,11 @@ window.TOPO = window.TOPO || {};
   ] });
 
   add({ id: "approach", blank: "approach", options: [
-    { id: "generative", label: "what the problem is or what to do about it", note: "There's nothing to test yet", next: "shape-gen" },
-    { id: "evaluative", label: "how well our solution fits", note: "An idea, a prototype, or something live, including when it isn't doing as well as we hoped", next: "shape-eval" }
+    { id: "generative", label: "what the problem is or what to do about it", next: "shape-gen" },
+    { id: "evaluative", label: "how well our solution fits", next: "shape-eval" }
   ] });
 
-  // The design options, shared by the two situation nodes. Only label, note and next differ between them.
+  // The design options, shared by the two situation nodes. Only label and next differ between them.
   function sameMethods(own, others) {
     return own + " changes the order and the weight, not the methods. With the same answers, I'd pick the same ones for " + others + ".";
   }
@@ -103,49 +107,46 @@ window.TOPO = window.TOPO || {};
       effect: "The lead numbers method has to be one I can build from what I learn. That changes which methods I'd pick." },
     "two-reads": { design: "convergent-design",
       head: "Convergent design", why: "I'd collect numbers and conversations at the same time, then see if they agree.",
-      steps: [{ label: "Side by side", use: ["quant", "qual"] }],
+      steps: [{ label: "Side by side", use: ["quant", "qual"], kind: "parallel" }],
       effect: sameMethods("A convergent design", "an embedded or multiphase design") },
     "side-question": { design: "embedded-design",
       head: "Embedded design", why: "One main study carries the decision, and a smaller one fills in what it can't.",
       effect: sameMethods("An embedded design", "a convergent or multiphase design") },
     "program": { design: "multiphase-design",
       head: "Multiphase design", why: "Each study builds on the last one.",
-      steps: [{ label: "Connected studies", use: ["quant", "qual"], note: "toward one goal" }],
+      steps: [{ label: "Connected studies", use: ["quant", "qual"], note: "toward one goal", kind: "linked" }],
       effect: sameMethods("A multiphase design", "a convergent or embedded design"),
       timePhrases: { "cross-sectional-studies": "keep each study to its own snapshot" } }
   };
   // src: the SHAPE entry the option takes its design data from (defaults to its own id).
-  function shapeOpt(id, label, note, next, src) {
+  function shapeOpt(id, label, next, src) {
     var o = { id: id, label: label }, data = SHAPE[src || id], k;
-    if (note) o.note = note;
     for (k in data) o[k] = data[k];
     o.next = next;
     return o;
   }
   var PROGRAM = "we're at the start of something big with a lot to figure out";
-  var PROGRAM_NOTE = "Like a new product or a goal for the year, where each answer shapes the next question";
   var TWO_READS = "we're getting mixed signals and don't know what to believe";
-  var SIDE_QUESTION_NOTE = "We want to find them before our customers do";
   add({ id: "shape-eval", blank: "situation", options: [
-    shapeOpt("why-number", "something's off and we don't know why", "NPS is dropping, conversion is down, or cancellations are rising", toSide("fidelity")),
-    shapeOpt("side-question", "we have something to launch and don't know if it has problems", SIDE_QUESTION_NOTE, "core-eval"),
-    shapeOpt("just-out", "something just went live and we don't know how it's landing", "No alarms yet, but nobody can say if it's working", "core-live", "side-question"),
-    shapeOpt("program", PROGRAM, PROGRAM_NOTE, toSide("fidelity")),
-    shapeOpt("two-reads", TWO_READS, "Like the numbers looking fine while customers keep complaining", toSide("fidelity"))
+    shapeOpt("why-number", "something's off and we don't know why", toSide("fidelity")),
+    shapeOpt("side-question", "we have something to launch and don't know if it has problems", "core-eval"),
+    shapeOpt("just-out", "something just went live and we don't know how it's landing", "core-live", "side-question"),
+    shapeOpt("program", PROGRAM, toSide("fidelity")),
+    shapeOpt("two-reads", TWO_READS, toSide("fidelity"))
   ] });
   add({ id: "shape-gen", blank: "situation", options: [
-    shapeOpt("what-to-measure", "this is new to us and we don't know what to ask yet", "A new audience, a new market, or a problem nobody has looked into", toSide("start")),
-    shapeOpt("side-question", "we know the problem but not what to do about it", "We need enough to pick a direction", "core-gen"),
-    shapeOpt("program", PROGRAM, PROGRAM_NOTE, toSide("start")),
-    shapeOpt("two-reads", TWO_READS, "Like sales saying one thing and support saying another", toSide("start"))
+    shapeOpt("what-to-measure", "this is new to us and we don't know what to ask yet", toSide("start")),
+    shapeOpt("side-question", "we know the problem but not what to do about it", "core-gen"),
+    shapeOpt("program", PROGRAM, toSide("start")),
+    shapeOpt("two-reads", TWO_READS, toSide("start"))
   ] });
 
   function coreNode(id, next) {
     add({ id: id, blank: "output", options: [
-      { id: "mostly-numbers", label: "mostly numbers", note: "How many and how often, with a few conversations to explain them", next: next,
-        steps: [{ label: "Main study", use: ["quant"] }, { label: "Nested inside it", use: ["qual"] }] },
-      { id: "mostly-stories", label: "mostly stories", note: "What happened and why, with something we can count", next: next,
-        steps: [{ label: "Main study", use: ["qual"] }, { label: "Nested inside it", use: ["quant"] }], qualFirst: true, analysis: "describe" }
+      { id: "mostly-numbers", label: "mostly numbers", next: next,
+        steps: [{ label: "Main study", use: ["quant"] }, { label: "Nested inside it", use: ["qual"], kind: "nested" }] },
+      { id: "mostly-stories", label: "mostly stories", next: next,
+        steps: [{ label: "Main study", use: ["qual"] }, { label: "Nested inside it", use: ["quant"], kind: "nested" }], qualFirst: true, analysis: "describe" }
     ] });
   }
   coreNode("core-eval", toSide("fidelity"));
@@ -201,7 +202,7 @@ window.TOPO = window.TOPO || {};
   var A = "attitudinal", B = "behavioral", G = "generative", E = "evaluative", CS = "cross-sectional-studies", LS = "longitudinal-studies";
   var ET_CAUTION = { "eye-tracking": "Eye tracking often runs with a small group. That's fine for spotting patterns, but thin for testing whether a difference is real." };
   // A greenfield study has no usage to measure, so the survey can only ask about how people do it today.
-  var GS = { "survey-design": { say: "a survey about how they do it today", name: "Survey design (how they do it today)" } };
+  var GS = { "survey-design": { say: "a survey about how they do it today", name: "Self-report survey (how they do it today)" } };
   var GC = { "survey-design": "There's no live user data yet, and a survey can only ask about what I can already name. I'd keep it to how people do it today, and write the questions about needs after I've spent time with them." };
   // GC restated for explore + greenfield. There the survey comes second, so GC's "keep it to how people do it today" would
   // contradict the design. That is why GX is its own text and not inherited from GC.
@@ -220,7 +221,7 @@ window.TOPO = window.TOPO || {};
     ["what matters most to them", "maxdiff", "focus-groups", ["kano-model", "turf-analysis"], null, null, null, null, [
       W(["explore"], { supplements: ["in-depth-interviews", "generative-workshops"] }),
       W(["greenfield"], { quant: "survey-design", qual: "focus-groups", supplements: ["in-depth-interviews", "generative-workshops"],
-        as: { "survey-design": { say: "an open-ended survey", name: "Survey design (open-ended)" } },
+        as: { "survey-design": { say: "an open-ended survey", name: "Self-report survey (open-ended)" } },
         cautions: { "survey-design": "MaxDiff, Kano, and TURF all need a list to choose from, and there isn't one yet. An open-ended survey lets people name what matters, and that becomes the list." } })
     ]],
     ["how they'd organize it", "survey-design", "card-sorting", ["in-depth-interviews", "journey-mapping"], null, null, null, null, [
@@ -334,8 +335,7 @@ window.TOPO = window.TOPO || {};
 
   TOPO.methodsTree = { start: "focus", nodes: nodes,
     blanks: [
-      { id: "approach", lead: "If we want to understand", ask: "what we're after",
-        hint: "Looking for an idea and testing one take different kinds of research." },
+      { id: "approach", lead: "If we want to understand", ask: "what we're after" },
       { id: "situation", lead: "because", ask: "what's going on", perNode: true,
         hint: "I don't need a research plan from you, just the situation. It tells me what has to come first." },
       { id: "stage", lead: "and it's", ask: "how real it is", conditional: true,
@@ -343,9 +343,9 @@ window.TOPO = window.TOPO || {};
       { id: "have", lead: "and we have", ask: "what data we have", multi: true,
         hint: "Pick all that apply. Real usage tells me a lot before I ask anyone anything.",
         options: [
-          { id: "prior", label: "prior research results", note: "Past studies, surveys, or interviews" },
-          { id: "live", label: "live user data", note: "Usage from something people have in their hands today" },
-          { id: "none", label: "no existing data", note: "We're starting from nothing", exclusive: true }
+          { id: "prior", label: "prior research results" },
+          { id: "live", label: "live user data" },
+          { id: "none", label: "no existing data", exclusive: true }
         ],
         rules: [{ opt: "existing", all: ["live"] }, { opt: "greenfield" }] },
       { id: "focus", lead: "and we need to know", ask: "how they feel or what they do", multi: true,

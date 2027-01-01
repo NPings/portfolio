@@ -116,8 +116,20 @@
       var p = P[w.id]; if (!p) return;
       var camp = w.journey === false;
       var h = camp ? .2 + r() * .06 : ftToH(ftNum(w.elevation));
-      b.push({ x: p[0], y: p[1], sx: (camp ? 70 : 125 + r() * 30) * s * (mobile ? 1.15 : 1) * (W / 1440 > .8 || mobile ? 1 : .8),
-               sy: (camp ? 55 : 100 + r() * 25) * s * (mobile ? 1.15 : 1), h: h, a: r() * 3 });
+      var bu = { x: p[0], y: p[1], sx: (camp ? 70 : 125 + r() * 30) * s * (mobile ? 1.15 : 1) * (W / 1440 > .8 || mobile ? 1 : .8),
+               sy: (camp ? 55 : 100 + r() * 25) * s * (mobile ? 1.15 : 1), h: h, a: r() * 3 };
+      // desktop journey stops: keep each hill under 0.32 of the gap to the nearest other stop, so neighbours
+      // (04 and 05) don't merge into one summit. Height scales by sqrt so the ring spacing stays the same.
+      if (!mobile && !camp) {
+        var near = Infinity;
+        WPS.forEach(function (o) {
+          var q = P[o.id]; if (o === w || o.journey === false || !q) return;
+          near = Math.min(near, Math.hypot(q[0] - p[0], q[1] - p[1]));
+        });
+        var c = .32 * near, big = Math.max(bu.sx, bu.sy);
+        if (isFinite(c) && big > c) { var f = c / big; bu.sx *= f; bu.sy *= f; bu.h *= Math.pow(f, .5); }
+      }
+      b.push(bu);
     });
     // background hills
     var extra = mobile
@@ -125,7 +137,9 @@
       : [[.08, .22, 130, 110, .5], [.9, .72, 170, 120, .52], [.36, .62, 120, 80, .38], [.66, .08, 130, 80, .42],
          [.95, .12, 110, 90, .3], [.14, .55, 100, 120, .35], [.82, .93, 150, 70, .3], [.5, .26, 110, 70, .33]];
     extra.forEach(function (e) {
-      b.push({ x: mobile ? e[0] * W : e[0] * W, y: mobile ? e[1] : e[1] * H, sx: e[2], sy: e[3], h: e[4] * .55, a: r() * 3 });
+      // desktop: shrink background hills on smaller viewports so they don't swallow the stops
+      var ex = mobile ? 1 : Math.min(1, W / 1440), ey = mobile ? 1 : Math.min(1, W / 1440, H / 900);
+      b.push({ x: mobile ? e[0] * W : e[0] * W, y: mobile ? e[1] : e[1] * H, sx: e[2] * ex, sy: e[3] * ey, h: e[4] * .55, a: r() * 3 });
     });
     for (var i = 0; i < (mobile ? 16 : 22); i++)
       b.push({ x: r() * W, y: r() * H, sx: 30 + r() * 50, sy: 25 + r() * 45, h: .03 + r() * .07, a: r() * 3 });
@@ -241,7 +255,8 @@
 
     // contour lines only; elevation numbers are deliberately not printed (t_89472d41)
     var g = el('g', { 'class': 'contours' }, terrain), STEP = 50 / 1430;
-    for (var k = 1; k < 40; k++) {
+    // 60 levels so a tall summit always has lines to its top instead of a blank patch
+    for (var k = 1; k < 60; k++) {
       var T = k * STEP, ft = 600 + k * 50, ix = ft % 250 === 0;
       var ch = contour(F, T); if (!ch.length) continue;
       ch.forEach(function (c) {
