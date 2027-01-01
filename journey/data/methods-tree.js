@@ -1,7 +1,12 @@
 /* Research Methods decision tree. One data structure: the interview (gimmicks/methods-interview.js) renders both the
    quiz and the full tree view from it, and nothing about the tree is hard-coded there.
    Method ids point into TOPO.methods (data/methods.js); the sentence uses each method's `say`.
-   Node: { id, area, q, hint?, role?, branch?, options }. Option: { id, label, note?, next, ... }. `next` is a node id, or null for a result.
+   Node: { id, area, q, hint?, role?, branch?, options }. Option: { id, label, note?, side?, next, ... }. `next` is a node id, or null for a result.
+   The questions come in this order: focus (attitudinal or behavioral), approach (generative or evaluative), design shape, main study
+   (only for an embedded design), then starting point (generative) or fidelity (evaluative), technique, time and analysis depth.
+   Option `side` ("a" attitudinal, "b" behavioral, "c" both): the side that answer picks. It is set on the focus options.
+   `next` may also be a map from side to node id, like { a: "start-a", b: "start-b", c: "start-c" }. The entry for the `side` of the
+   answer already given on this path is used. A map with no entry for that side is treated like an unknown node.
    `role`: "fidelity" or "technique", the key a design option's `reword` uses to change the node's question.
    `branch`: short label (for example "what they think") that tells apart forks reached from several parents. Only the full tree shows it.
    TOPO.methodsTree also carries `glossary`: area name -> one-sentence meaning, shown under that area's questions and in the full tree
@@ -36,57 +41,79 @@ window.TOPO = window.TOPO || {};
   var nodes = {};
   function add(n) { nodes[n.id] = n; }
 
-  add({ id: "unknown", area: "Design shape", q: "What do you not know yet?", options: [
-    { id: "why-number", label: "Why a number looks the way it does", design: "explanatory-sequential", next: "focus-explain", ctx: "explain",
+  // Where a path goes after an answer depends on the side (a, b, c) chosen at the focus question.
+  function toSide(prefix) { return { a: prefix + "-a", b: prefix + "-b", c: prefix + "-c" }; }
+  var BRANCH = { a: "what they think", b: "what they do", c: "both" };
+
+  add({ id: "focus", area: "Attitudinal or behavioral", q: "Are you after what people think, or what they do?", options: [
+    { id: "attitudinal", label: "What they think and feel", side: "a", next: "approach" },
+    { id: "behavioral", label: "What they actually do", side: "b", next: "approach" },
+    { id: "both", label: "Both, and how they connect", note: "Some methods cover both, like contextual inquiry and diary studies", side: "c", next: "approach" }
+  ] });
+
+  add({ id: "approach", area: "Generative or evaluative", q: "Are you coming up with an idea, or checking one?", options: [
+    { id: "generative", label: "Coming up with one", note: "Or working out what to measure in the first place", next: "shape-gen" },
+    { id: "evaluative", label: "Checking one", note: "An idea, a prototype, something live, or a number I need to explain", next: "shape-eval" }
+  ] });
+
+  // The design options, shared by the two "Design shape" questions. Only label, note and next differ between them.
+  var SHAPE_EFFECT = "This one changes the order and the weight, not the methods. With the same answers, I'd pick the same ones for a convergent, embedded, or multiphase design.";
+  var SHAPE = {
+    "why-number": { design: "explanatory-sequential", ctx: "explain",
       strand: "{design}, starting with the number from {quant}, then {qual} with people from that same group to explain it",
       frame: "where I have a number on {about} and need to know why",
       effect: "Starting from a number changes the methods. Everything after the number is there to explain it, not to count again.",
       reword: { fidelity: "How real is the thing your number is about?", technique: "What is your number about?" } },
-    { id: "what-to-measure", label: "What I should even be measuring", design: "exploratory-sequential", next: "focus-explore", ctx: "explore",
+    "what-to-measure": { design: "exploratory-sequential", ctx: "explore",
       strand: "{design}, with {qual} first, then {quant} built from what I learn to test it at scale",
       frame: "where I don't know what to measure yet and need to learn {about}", qualFirst: true,
       effect: "Not knowing what to measure changes the methods. I talk to people and watch first, so the lead numbers method has to be one I can build from what I learn." },
-    { id: "two-reads", label: "Whether the numbers and the stories agree", note: "Collect both at the same time, then compare them", design: "convergent-design", next: "focus",
-      strand: "{design}, with {quant} and {qual} side by side",
-      effect: "This one changes the order and the weight, not the methods. With the same answers, I'd pick the same ones for a convergent, embedded, or multiphase design." },
-    { id: "side-question", label: "A side question inside a bigger study", design: "embedded-design", next: "core",
-      effect: "This one changes the order and the weight, not the methods. With the same answers, I'd pick the same ones for a convergent, embedded, or multiphase design." },
-    { id: "program", label: "How it plays out across a whole program", design: "multiphase-design", next: "focus",
-      strand: "{design}, with {qual} and {quant} as connected studies toward one goal",
-      effect: "This one changes the order and the weight, not the methods. With the same answers, I'd pick the same ones for a convergent, embedded, or multiphase design.",
+    "two-reads": { design: "convergent-design",
+      strand: "{design}, with {quant} and {qual} side by side", effect: SHAPE_EFFECT },
+    "side-question": { design: "embedded-design", effect: SHAPE_EFFECT },
+    "program": { design: "multiphase-design",
+      strand: "{design}, with {qual} and {quant} as connected studies toward one goal", effect: SHAPE_EFFECT,
       timePhrases: { "cross-sectional-studies": "keep each study to its own cross-sectional snapshot" } }
-  ] });
-
-  add({ id: "core", area: "Main study", q: "Which one is the bigger study?", options: [
-    { id: "mostly-numbers", label: "Mostly numbers", note: "The side question goes to conversations or observation", next: "focus",
-      strand: "{design}, with {qual} nested inside {quant}" },
-    { id: "mostly-stories", label: "Mostly conversations and observation", note: "The side question goes to something I can count", next: "focus",
-      strand: "{design}, with {quant} nested inside {qual}", qualFirst: true,
-      cautions: { "inferential-statistics": "The numbers are the small side of this study, so I'd check there are enough people before testing anything. If there aren't, I'd stick to descriptive statistics." } }
-  ] });
-
-  // The three focus questions differ only in wording and where they lead.
-  function focusNode(id, q, hint, nexts) {
-    var n = { id: id, area: "Attitudinal or behavioral", q: q, options: [
-      { id: "attitudinal", label: "What they think and feel", next: nexts[0] },
-      { id: "behavioral", label: "What they actually do", next: nexts[1] },
-      { id: "both", label: "Both, and how they connect", note: "Some methods cover both, like contextual inquiry and diary studies", next: nexts[2] }
-    ] };
-    if (hint) n.hint = hint;
-    add(n);
+  };
+  function shapeOpt(id, label, note, next) {
+    var o = { id: id, label: label }, src = SHAPE[id], k;
+    if (note) o.note = note;
+    for (k in src) o[k] = src[k];
+    o.next = next;
+    return o;
   }
-  focusNode("focus", "Are you after what people think, or what they do?", null, ["approach-a", "approach-b", "approach-c"]);
-  focusNode("focus-explain", "Is your number about what people think, or what they do?",
-    "You already have a number, so there's something to check. I skip the question about coming up with an idea.", ["fidelity-a", "fidelity-b", "fidelity-c"]);
-  focusNode("focus-explore", "Are you after what people think, or what they do?",
-    "If you don't know what to measure yet, you're still looking for the idea. I skip the question about checking one.", ["start-a", "start-b", "start-c"]);
-
-  var BRANCH = { a: "what they think", b: "what they do", c: "both" };
-  ["a", "b", "c"].forEach(function (s) {
-    add({ id: "approach-" + s, area: "Generative or evaluative", branch: BRANCH[s], q: "Are you coming up with an idea, or checking one?", options: [
-      { id: "generative", label: "Coming up with one", next: "start-" + s },
-      { id: "evaluative", label: "Checking one", next: "fidelity-" + s }
+  var TWO_READS = "None yet, but I know what I want to ask";
+  var TWO_READS_NOTE = "I'd collect numbers and conversations at the same time, then see if they agree";
+  var SIDE_QUESTION = "One big study, and a small extra question to add to it";
+  var SIDE_QUESTION_NOTE = "Like a big survey where I also sit down with a few people";
+  var PROGRAM = "A string of studies that all feed one goal";
+  var PROGRAM_NOTE = "Like a year of research, where each study builds on the last";
+  function shapeNode(id, branch, first, to, core) {
+    add({ id: id, area: "Design shape", branch: branch, q: "What research do you have so far?", options: [
+      first,
+      shapeOpt("two-reads", TWO_READS, TWO_READS_NOTE, to),
+      shapeOpt("side-question", SIDE_QUESTION, SIDE_QUESTION_NOTE, core),
+      shapeOpt("program", PROGRAM, PROGRAM_NOTE, to)
     ] });
+  }
+  shapeNode("shape-eval", "checking an idea",
+    shapeOpt("why-number", "A number, and I need to know why it looks that way", null, toSide("fidelity")), toSide("fidelity"), "core-eval");
+  shapeNode("shape-gen", "before an idea",
+    shapeOpt("what-to-measure", "None yet, and I don't know what to measure", "I'd talk to people first, then build the numbers from what I hear", toSide("start")), toSide("start"), "core-gen");
+
+  function coreNode(id, branch, prefix) {
+    add({ id: id, area: "Main study", branch: branch, q: "Which one is the bigger study?", options: [
+      { id: "mostly-numbers", label: "Mostly numbers", note: "The side question goes to conversations or observation", next: toSide(prefix),
+        strand: "{design}, with {qual} nested inside {quant}" },
+      { id: "mostly-stories", label: "Mostly conversations and observation", note: "The side question goes to something I can count", next: toSide(prefix),
+        strand: "{design}, with {quant} nested inside {qual}", qualFirst: true,
+        cautions: { "inferential-statistics": "The numbers are the small side of this study, so I'd check there are enough people before testing anything. If there aren't, I'd stick to descriptive statistics." } }
+    ] });
+  }
+  coreNode("core-eval", "checking an idea", "fidelity");
+  coreNode("core-gen", "before an idea", "start");
+
+  ["a", "b", "c"].forEach(function (s) {
     add({ id: "start-" + s, area: "Starting point", branch: BRANCH[s], q: "Is there a live product to learn from?", options: [
       { id: "existing", label: "Yes, people use one today", note: "There's usage I can already measure", next: "tech-" + s + "-gen" },
       { id: "greenfield", label: "No, I'm starting from nothing", note: "There's no usage to measure, so the numbers have to come from asking", ctx: "greenfield", next: "tech-" + s + "-gen" }
@@ -255,13 +282,13 @@ window.TOPO = window.TOPO || {};
     { id: "themes", label: "Make sense of what people said and did", methods: ["thematic-coding"], note: "Coding and clustering", next: null }
   ] });
 
-  TOPO.methodsTree = { start: "unknown", nodes: nodes,
+  TOPO.methodsTree = { start: "focus", nodes: nodes,
     contexts: { explain: "you start from a number", explore: "you don't know what to measure yet", greenfield: "nothing is live yet" },
     glossary: {
-    "Design shape": "Design shape means how the numbers and the conversations fit together. It always sets the order and the weight. It only changes the methods when one side depends on the other: when you start from a number, or don't know what to measure yet.",
-    "Main study": "Main study means the side that carries the most weight. The other one sits inside it and answers a smaller question.",
     "Attitudinal or behavioral": "Attitudinal means what people think and feel. Behavioral means what they actually do. The two don't always match.",
     "Generative or evaluative": "Generative means looking for an idea. Evaluative means checking one you already have.",
+    "Design shape": "Design shape means how the numbers and the conversations fit together. It always sets the order and the weight. It only changes the methods when one side depends on the other: when you start from a number, or don't know what to measure yet.",
+    "Main study": "Main study means the side that carries the most weight. The other one sits inside it and answers a smaller question.",
     "Starting point": "Starting point means what's there to learn from before any research. With a live product I can read real usage. Without one, I can't.",
     "Fidelity": "Fidelity means how finished the thing is, from a bare idea to a live product.",
     "Technique": "Technique means the actual methods. What you need to learn decides which ones I'd use.",

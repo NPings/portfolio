@@ -54,6 +54,22 @@ TOPO.methodsInterview = {
       return null;
     }
     function nextOf(o) { return o && o.next != null ? o.next : null; }
+    // `next` may be a map from side to node id. These give its single id, or every target of a map (unique, in key order).
+    function isMap(o) { var x = nextOf(o); return x != null && typeof x === 'object'; }
+    function singleOf(o) { var x = nextOf(o); return typeof x === 'string' ? x : null; }
+    function targetsOf(o) {
+      var x = nextOf(o), r = [];
+      if (x == null) return r;
+      if (typeof x !== 'object') return [x];
+      Object.keys(x).forEach(function (k) { if (x[k] != null && r.indexOf(x[k]) < 0) r.push(x[k]); });
+      return r;
+    }
+    // Where an answer leads, given the side chosen so far. A map without an entry for the side gives undefined.
+    function nextFor(o, side) {
+      var x = nextOf(o);
+      if (x != null && typeof x === 'object') return x[side] != null ? x[side] : undefined;
+      return x;
+    }
 
     // ---- variants: an earlier answer (a context) changes the picks of a technique option ----
     // The contexts of a path: every `ctx` of its chosen options, as a map.
@@ -82,12 +98,14 @@ TOPO.methodsInterview = {
 
     // Walk the answers from the start node. Stale or unknown answers are dropped. cur === null means a result.
     function walk() {
-      var cur = tree.start, ok = [];
+      var cur = tree.start, ok = [], side = null;
       for (var i = 0; i < answers.length; i++) {
         var n = node(cur), o = n && answers[i].n === cur ? optOf(n, answers[i].o) : null;
         if (!o) break;
         ok.push({ n: cur, o: o.id, node: n, opt: o });
-        cur = nextOf(o);
+        if (o.side) side = o.side;
+        cur = nextFor(o, side);
+        if (cur === undefined) { warn('no next for side "' + side + '" at "' + ok[ok.length - 1].n + '", skipped'); cur = null; break; }
         if (cur != null && !node(cur)) { cur = null; break; }
       }
       answers = answers.slice(0, ok.length);
@@ -280,9 +298,11 @@ TOPO.methodsInterview = {
         stack[id] = 1;
         var best = 0;
         (n.options || []).forEach(function (o) {
-          var nx = nextOf(o); if (nx == null || !nodes[nx]) return;
-          (parents[nx] = parents[nx] || {})[id] = 1;
-          best = Math.max(best, 1 + dfs(nx, stack));
+          targetsOf(o).forEach(function (nx) {
+            if (!nodes[nx]) return;
+            (parents[nx] = parents[nx] || {})[id] = 1;
+            best = Math.max(best, 1 + dfs(nx, stack));
+          });
         });
         stack[id] = 0;
         depth[id] = Math.max(depth[id] || 0, best);
@@ -374,15 +394,22 @@ TOPO.methodsInterview = {
       function fork(id) {
         var n = node(id); if (!n || drawn[id]) return '';
         drawn[id] = 1;
-        var os = n.options || [], nexts = os.map(nextOf);
+        var os = n.options || [], nexts = os.map(singleOf);
         var same = os.length > 0 && nexts.every(function (x) { return x != null && x === nexts[0]; });
         var isTech = !!n.cell;
         var hint = n.hint ? '<p class="mi-pre">' + esc(n.hint) + '</p>' : '';
         var preset = n.time ? '<p class="mi-pre">' + esc(presetNote(n.time)) + '</p>' : '';
         var lis = os.map(function (o) {
-          var on = chosen[id] === o.id, nx = nextOf(o), inner = '', slotId = 'mi-slot-' + id + '-' + o.id;
+          var on = chosen[id] === o.id, nx = singleOf(o), inner = '', slotId = 'mi-slot-' + id + '-' + o.id;
           if (o.time) inner += '<p class="mi-pre">' + esc(presetNote(o.time)) + '</p>';
-          if (nx != null && node(nx)) {
+          if (isMap(o)) {
+            var tns = targetsOf(o).map(node).filter(Boolean);
+            if (tns.length && tns.every(function (t) { return g.isShared(t.id); })) {
+              var labs = tns.map(function (t) { return t.branch; }).filter(Boolean);
+              var list = labs.length > 2 ? labs.slice(0, -1).join(', ') + ', or ' + labs[labs.length - 1] : labs.join(' or ');
+              inner += '<p class="mi-then-q">Then: ' + esc((tns[0].area || '') + (list ? ', for ' + list : '') + '. ' + tns[0].q) + '</p>';
+            } else tns.forEach(function (t) { inner += fork(t.id); });
+          } else if (nx != null && node(nx)) {
             if (g.isShared(nx)) {
               var tn = nodes[nx];
               inner += '<p class="mi-then-q">Then: ' + (tn.branch ? esc((tn.area || '') + ', ' + tn.branch + '. ' + tn.q) : esc(tn.q)) + '</p>';
