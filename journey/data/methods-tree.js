@@ -57,7 +57,9 @@ window.TOPO = window.TOPO || {};
   ] });
 
   // The design options, shared by the two "Design shape" questions. Only label, note and next differ between them.
-  var SHAPE_EFFECT = "This one changes the order and the weight, not the methods. With the same answers, I'd pick the same ones for a convergent, embedded, or multiphase design.";
+  function sameMethods(own, others) {
+    return own + " changes the order and the weight, not the methods. With the same answers, I'd pick the same ones for " + others + ".";
+  }
   var SHAPE = {
     "why-number": { design: "explanatory-sequential", ctx: "explain",
       strand: "{design}, starting with the number from {quant}, then {qual} with people from that same group to explain it",
@@ -69,10 +71,10 @@ window.TOPO = window.TOPO || {};
       frame: "where I don't know what to measure yet and need to learn {about}", qualFirst: true,
       effect: "Not knowing what to measure changes the methods. I talk to people and watch first, so the lead numbers method has to be one I can build from what I learn." },
     "two-reads": { design: "convergent-design",
-      strand: "{design}, with {quant} and {qual} side by side", effect: SHAPE_EFFECT },
-    "side-question": { design: "embedded-design", effect: SHAPE_EFFECT },
+      strand: "{design}, with {quant} and {qual} side by side", effect: sameMethods("A convergent design", "an embedded or multiphase design") },
+    "side-question": { design: "embedded-design", effect: sameMethods("An embedded design", "a convergent or multiphase design") },
     "program": { design: "multiphase-design",
-      strand: "{design}, with {qual} and {quant} as connected studies toward one goal", effect: SHAPE_EFFECT,
+      strand: "{design}, with {qual} and {quant} as connected studies toward one goal", effect: sameMethods("A multiphase design", "a convergent or embedded design"),
       timePhrases: { "cross-sectional-studies": "keep each study to its own cross-sectional snapshot" } }
   };
   function shapeOpt(id, label, note, next) {
@@ -150,7 +152,8 @@ window.TOPO = window.TOPO || {};
   }
   function X(qual, s1, s2, cautions) { return [qual, s1, s2, cautions]; }
   function W(when, fields) { fields.when = when; return fields; }
-  var SAME = "Nothing is live yet, so I'd pick the same methods for a convergent design. What changes is the survey: I write it after the conversations and observation, so it can ask about what I learned there.";
+  // Only for the explore + greenfield variants, so it names the exploratory sequential design and no other.
+  var SAME = "Nothing is live yet, so an exploratory sequential design doesn't change which methods I'd pick. It changes the order: conversations and observation come first, and I write the survey after, so it can ask about what I learned there.";
   var FAKE_DOOR = { "experimental-design": { say: "a fake-door test", name: "Experimental design (fake-door test)" } };
   var A = "attitudinal", B = "behavioral", G = "generative", E = "evaluative", CS = "cross-sectional-studies", LS = "longitudinal-studies";
   var PA_CAUTION = { "product-analytics": "Product analytics only works here if there's already a live product where the problem would show up. Without one, I'd ask about it in a survey." };
@@ -275,7 +278,7 @@ window.TOPO = window.TOPO || {};
   add({ id: "depth", area: "Analysis depth", q: "What does the analysis have to do?", options: [
     { id: "describe", label: "Show me the pattern", methods: ["descriptive-statistics"], note: "Counts, averages, and spread", next: null },
     { id: "infer", label: "Tell me if a difference is real", methods: ["inferential-statistics"],
-      note: "Is it real or just noise, and how big is it? t-tests, ANOVA, and chi-square compare groups. Correlation and regression show what moves together. Confidence intervals and effect size show how precise the answer is and how big the difference is. It needs enough people, so not a handful of interviews.",
+      note: "Is it real or just noise, and how big is it? A t-test compares the averages of two groups, and ANOVA does the same for three or more. Chi-square compares counts, like how many people in each group said yes. Correlation shows whether two things move together. Regression estimates how much one changes when the other does. A confidence interval is a range around the answer, and a narrow one means it's more precise. Effect size is how big the difference is. It needs enough people, so not a handful of interviews.",
       lean: "{depth} for the numbers from {quant}",
       cautions: { "inferential-statistics": "These tests need enough people to tell a real difference from noise. I'd run them on the numbers from the lead method, never on a handful of interviews or sessions." },
       next: null },
