@@ -6,11 +6,17 @@
    `cases` is optional: a method with no published case study is still listed, just without links.
    Links are titles only, in this order. No descriptive blurbs (GitHub issue #20, card t_bd86cbbd).
    Case refs are case ids from data/cases.js; the waypoint is looked up from the case itself.
-   Tag fields on every method:
+   Group field `note`: optional one-line intro shown under the tray plate.
+   Entry fields `sub` (optional sub-heading inside a tray), `helps` (optional "helps you" line on the card) and `tree`
+   (optional nested { label, text, children } shown on the card as a small diagram).
+   Tag fields on every research method (not on the ways-of-working entries):
    `approach`: array of "generative" and/or "evaluative".
    `focus`: array of "attitudinal" and/or "behavioral".
    `say`: how the name reads mid sentence in the methods interview (data/methods-tree.js). Only methods the tree names need it.
-   `tagNote`: optional one-liner shown under the tags on the card, for methods whose tags need a caveat. */
+   `tagNote`: optional one-liner shown under the tags on the card, for methods whose tags need a caveat.
+   The ways-of-working entries are frameworks Nick knows and draws on, not research methods. They carry no tags, no `say`
+   and no cases. They are not a claim he ran each one at a given company, and no projects, clients or metrics get
+   added to them (card t_ae3201e1). */
 window.TOPO = window.TOPO || {};
 TOPO.methodGroups = [
   { id: "generative", label: "Generative" },
@@ -19,7 +25,8 @@ TOPO.methodGroups = [
   { id: "ai-evaluation", label: "AI evaluation" },
   { id: "operations", label: "Operations" },
   { id: "analysis", label: "Analysis" },
-  { id: "mixed-methods", label: "Mixed-methods designs" }
+  { id: "mixed-methods", label: "Mixed-methods designs" },
+  { id: "ways-of-working", label: "Ways of working", note: "Frameworks I know and draw on when they fit. They help connect research to how work gets decided and prioritized." }
 ];
 TOPO.methods = [
   { id: "in-depth-interviews", group: "generative", name: "In-depth interviews",
@@ -204,5 +211,46 @@ TOPO.methods = [
     approach: ["generative", "evaluative"], focus: ["attitudinal", "behavioral"], say: "an embedded design", tagNote: "Takes its tags from the methods inside it." },
   { id: "multiphase-design", group: "mixed-methods", name: "Multiphase",
     what: "Several connected studies over time, all tied to one program goal.",
-    approach: ["generative", "evaluative"], focus: ["attitudinal", "behavioral"], say: "a multiphase design", tagNote: "Takes its tags from the methods inside it." }
+    approach: ["generative", "evaluative"], focus: ["attitudinal", "behavioral"], say: "a multiphase design", tagNote: "Takes its tags from the methods inside it." },
+  { id: "product-operating-model", group: "ways-of-working", sub: "How the work runs", name: "Product Operating Model (POM)",
+    what: "How a product org actually runs: who does what, where people and budget go, and how research, design and engineering connect along the way.",
+    helps: "Helps you figure out where research plugs in, and who needs a finding before a decision gets made." },
+  { id: "ai-pdlc", group: "ways-of-working", sub: "How the work runs", name: "AI-PDLC",
+    what: "A product development life cycle sped up with AI. Research, decisions and evidence keep feeding the build, instead of requirements being frozen up front.",
+    helps: "Helps you decide what evidence the build needs now, and what can still change." },
+  { id: "continuous-discovery", group: "ways-of-working", sub: "How the work runs", name: "Continuous discovery and dual-track agile",
+    what: "Research and delivery run as two connected tracks at the same time, instead of research first and a handoff after.",
+    helps: "Helps you decide what to learn next while the current work is being built." },
+  { id: "double-diamond", group: "ways-of-working", sub: "How the work runs", name: "Double Diamond",
+    what: "Discover, define, develop, deliver. You open up the problem and narrow it, then do the same with the solution. Most design processes map onto it.",
+    helps: "Helps you figure out whether the team should be exploring right now or narrowing down." },
+  { id: "jobs-to-be-done", group: "ways-of-working", sub: "Framing the problem", name: "Jobs-to-be-Done (JTBD)",
+    what: "Framing a problem by the job a customer is hiring a product to do, not by their demographics or by the solution itself.",
+    helps: "Helps you figure out what people are trying to get done, and what else they could use to do it." },
+  { id: "opportunity-solution-tree", group: "ways-of-working", sub: "Framing the problem", name: "Opportunity Solution Tree",
+    what: "Teresa Torres's way of mapping one desired outcome down to opportunities (the real unmet needs and problems), then to solutions, then to tests.",
+    helps: "Helps you decide which need to work on first, and check that every idea traces back to one. Findings stay tied to an outcome instead of floating on their own.",
+    tree: { label: "Outcome", text: "the result the team wants to change", children: [
+      { label: "Opportunity", text: "an unmet need or problem from the research", children: [
+        { label: "Solution", text: "one idea that could meet that need", children: [
+          { label: "Test", text: "a small check on whether the idea holds up" }
+        ] },
+        { label: "Solution", text: "another idea for the same need", children: [
+          { label: "Test", text: "its own small check" }
+        ] }
+      ] },
+      { label: "Opportunity", text: "a different need, weighed against the first" }
+    ] } },
+  { id: "how-might-we", group: "ways-of-working", sub: "Framing the problem", name: "How Might We (HMW) statements",
+    what: "Rewriting a problem as an open, optimistic question that starts with \"How might we\" to kick off ideas.",
+    helps: "Helps you get from a problem you've identified to solutions worth exploring. It's the step between an opportunity and its solutions on the tree, and between the two halves of the Double Diamond." },
+  { id: "rice", group: "ways-of-working", sub: "Deciding what comes first", name: "RICE",
+    what: "A score for each idea: Reach times Impact times Confidence, divided by Effort.",
+    helps: "Helps you decide what goes first when ideas reach very different numbers of people. Research is a good source for the confidence part." },
+  { id: "ice", group: "ways-of-working", sub: "Deciding what comes first", name: "ICE",
+    what: "The simpler version: Impact, Confidence and Ease. Ease is effort flipped around, so less work scores higher. There's no reach.",
+    helps: "Helps you get to a rough order quickly, when reach is about the same for everything or nobody knows it yet." },
+  { id: "okrs", group: "ways-of-working", sub: "Deciding what comes first", name: "OKRs",
+    what: "Objectives and Key Results. A goal, plus the measurable, time-bound results that show whether you got there.",
+    helps: "Helps you decide which findings matter most to the current goal, and how you'll know if acting on them worked." }
 ];

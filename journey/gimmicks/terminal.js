@@ -29,32 +29,6 @@ TOPO.gimmicks.terminal = {
         return '<a class="tui-opt" href="#" data-id="'+esc(c.id)+'"><span class="t-mark" aria-hidden="true"></span><span class="t-key" aria-hidden="true">['+(i+1)+']</span><span class="t-label">'+esc(c.title)+'</span><span class="t-arrow" aria-hidden="true">&rarr;</span><span class="t-desc">'+esc(c.subtitle||c.oneLiner)+'</span></a>';
       }).join('');
     }
-    function treeHTML(n){
-      if(!n || !n.label) return '';
-      var kids = Array.isArray(n.children) ? n.children.filter(Boolean) : [];
-      return '<li><span class="w-lab">'+esc(n.label)+(n.text?':':'')+'</span>'+(n.text?' <span class="w-txt">'+esc(n.text)+'</span>':'')+
-        (kids.length?'<ul>'+kids.map(treeHTML).join('')+'</ul>':'')+'</li>';
-    }
-    function waysHTML(){
-      var w = TOPO.ways;
-      if(!w || !Array.isArray(w.groups) || !w.groups.length) return '';
-      var h = '<section class="ways" aria-labelledby="ways-title" hidden>'+
-        '<p class="ways-bar" aria-hidden="true">[ ways-of-working ]</p>'+
-        (w.title?'<h3 class="ways-title" id="ways-title">'+esc(w.title)+'<span class="dot">.</span></h3>':'')+
-        (w.intro?'<p class="ways-intro">'+esc(w.intro)+'</p>':'');
-      w.groups.forEach(function(g){
-        if(!g || !Array.isArray(g.items) || !g.items.length) return;
-        h += '<div class="ways-group">'+(g.label?'<h4><span aria-hidden="true">## </span>'+esc(g.label)+'</h4>':'')+'<ul class="ways-list">';
-        g.items.forEach(function(it){
-          if(!it) return;
-          h += '<li class="ways-item">'+(it.name?'<h5>'+esc(it.name)+'</h5>':'')+(it.what?'<p class="w-what">'+esc(it.what)+'</p>':'');
-          if(it.tree && it.tree.label) h += '<ul class="ways-tree" aria-label="Shape of an Opportunity Solution Tree">'+treeHTML(it.tree)+'</ul>';
-          h += (it.helps?'<p class="w-helps">'+esc(it.helps)+'</p>':'')+'</li>';
-        });
-        h += '</ul></div>';
-      });
-      return h+'</section>';
-    }
     function renderList(opts){
       opts = opts || {};
       clear(); view = 'list'; sel = -1;
@@ -65,11 +39,11 @@ TOPO.gimmicks.terminal = {
         '<h2 class="tui-title" tabindex="-1">Research Ops and AI Enablement, loaded<span class="dot">.</span></h2>'+
         '<p class="tui-sub" aria-hidden="true">Select a case study:</p>'+
         '<div class="tui-menu" role="group">'+menuHTML()+'</div>'+
-        '<p class="tui-keys" aria-hidden="true"><span class="k-keys">&uarr;&darr; move &middot; enter or 1-'+n+' open</span><span class="k-touch">tap a case study to open it</span></p></div>'+waysHTML();
-      var boot = el.querySelector('.boot'), tui = el.querySelector('.tui'), ways = el.querySelector('.ways');
+        '<p class="tui-keys" aria-hidden="true"><span class="k-keys">&uarr;&darr; move &middot; enter or 1-'+n+' open</span><span class="k-touch">tap a case study to open it</span></p></div>';
+      var boot = el.querySelector('.boot'), tui = el.querySelector('.tui');
       function showTui(focus){
         boot.hidden = !!opts.hideBoot;
-        tui.hidden = false; booted = true; if(ways) ways.hidden = false;
+        tui.hidden = false; booted = true;
         if(focus){ var t = tui.querySelector('.tui-title'); try{t.focus({preventScroll:true});}catch(e){} }
       }
       if(opts.instant || ctx.reducedMotion){

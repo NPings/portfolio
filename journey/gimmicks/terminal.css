@@ -103,31 +103,3 @@
 .g-terminal .sq-arrow{position:absolute;left:3px;top:6px;z-index:1;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--t-ink);border:1px solid var(--t-leaf);color:var(--t-leaf);font-size:13px;line-height:1}
 .g-terminal .sq-next-text{display:block;padding:7px 12px;border:1px dashed var(--t-moss);background:rgba(207,226,166,.08);color:var(--t-leaf);font-size:14px;line-height:1.5}
 @media (max-width:520px){.g-terminal .sq{padding:14px 10px 6px}}
-
-/* ways of working panel */
-.g-terminal .ways{width:min(100%,40rem);box-sizing:border-box;position:relative;border:1px solid rgba(207,226,166,.35);
-  margin:40px auto 0;padding:clamp(22px,3vw,34px) clamp(14px,3vw,32px) clamp(14px,2vw,22px)}
-.g-terminal .ways .ways-bar{position:absolute;top:0;left:clamp(10px,2vw,20px);translate:0 -50%;margin:0;padding:0 8px;
-  background:var(--t-ink);font-size:13px;letter-spacing:.08em;line-height:1.2;color:var(--t-leaf)}
-.g-terminal .ways .ways-title{margin:0;font-family:inherit;font-weight:500;font-size:clamp(18px,2.4vw,23px);line-height:1.25;letter-spacing:-.01em;color:var(--t-card)}
-.g-terminal .ways .ways-intro{margin:8px 0 0;font-size:15px;line-height:1.6;color:rgba(248,250,244,.82)}
-.g-terminal .ways .ways-group{margin:30px 0 0;padding-top:16px;border-top:1px solid rgba(207,226,166,.35)}
-.g-terminal .ways .ways-group h4{margin:0 0 16px;font-size:15px;font-weight:500;color:var(--t-leaf)}
-.g-terminal .ways .ways-group h4 span{color:var(--t-moss)}
-.g-terminal .ways ul{list-style:none;margin:0;padding:0}
-.g-terminal .ways .ways-item{margin:0 0 20px;padding:0;min-width:0;overflow-wrap:break-word}
-.g-terminal .ways .ways-item:last-child{margin-bottom:0}
-.g-terminal .ways h5{margin:0 0 4px;font-family:inherit;font-size:16px;font-weight:500;line-height:1.4;color:var(--t-card)}
-.g-terminal .ways .ways-item p{margin:0 0 6px;font-size:15px;line-height:1.6}
-.g-terminal .ways .ways-item p:last-child{margin-bottom:0}
-.g-terminal .ways .w-what{color:rgba(248,250,244,.82)}
-.g-terminal .ways .w-helps{color:var(--t-leaf)}
-.g-terminal .ways .ways-tree{margin:8px 0 12px;font-size:15px;line-height:1.5}
-.g-terminal .ways .ways-tree ul{margin:0}
-.g-terminal .ways .ways-tree li{position:relative;min-width:0;margin:0;padding:0 0 6px}
-.g-terminal .ways .ways-tree ul>li{padding-left:18px}
-.g-terminal .ways .ways-tree ul>li::before{content:"";position:absolute;left:0;top:0;width:12px;height:.75em;border-left:1px solid var(--t-moss);border-bottom:1px solid var(--t-moss);box-sizing:border-box}
-.g-terminal .ways .ways-tree ul>li:not(:last-child)::after{content:"";position:absolute;left:0;top:.75em;bottom:0;border-left:1px solid var(--t-moss)}
-.g-terminal .ways .ways-tree ul>li:last-child{padding-bottom:0}
-.g-terminal .ways .w-lab{font-weight:500;color:var(--t-leaf)}
-.g-terminal .ways .w-txt{color:rgba(248,250,244,.82)}

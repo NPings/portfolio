@@ -42,7 +42,8 @@ TOPO.gimmicks.methods = {
       'ai-evaluation': '<path d="M14.5 4.5a4 4 0 0 0 4.9 4.9L10 18.8a2.1 2.1 0 1 1-3-3l9.4-9.4a4 4 0 0 1-1.9-1.9z"/>',
       operations:      '<path d="M12 3 21 8 12 13 3 8z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/>',
       analysis:        '<path d="M3 20h18"/><path d="M6 20v-7M11 20V6M16 20v-10M21 20v-4"/>',
-      'mixed-methods': '<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>'
+      'mixed-methods': '<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>',
+      'ways-of-working': '<path d="M12 3v18M8 21h8"/><path d="M12 4.5H18l2.5 2.5L18 9.5H12z"/><path d="M12 12H6L3.5 14.5 6 17h6z"/>'
     };
     function icon(g) {
       return '<svg class="m-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (ICONS[g] || '<circle cx="12" cy="12" r="7"/>') + '</svg>';
@@ -57,11 +58,26 @@ TOPO.gimmicks.methods = {
       if (!rows && !m.tagNote) return '';
       return (rows ? '<dl class="m-tags">' + rows + '</dl>' : '') + (m.tagNote ? '<p class="m-tagnote">' + esc(m.tagNote) + '</p>' : '');
     }
+    // Optional nested { label, text, children } diagram. Escapes everything, skips missing fields, never prints "undefined".
+    function treeItem(n) {
+      if (!n || typeof n !== 'object') return '';
+      var kids = Array.isArray(n.children) ? n.children.map(treeItem).join('') : '';
+      var lab = n.label != null && n.label !== '' ? '<span class="m-tlab">' + esc(n.label) + ':</span>' : '';
+      var txt = n.text != null && n.text !== '' ? '<span class="m-ttxt">' + esc(n.text) + '</span>' : '';
+      if (!lab && !txt && !kids) return '';
+      return '<li>' + lab + (lab && txt ? ' ' : '') + txt + (kids ? '<ul>' + kids + '</ul>' : '') + '</li>';
+    }
+    function treeHtml(t) {
+      var li = treeItem(t);
+      return li ? '<ul class="m-tree" aria-label="Shape of an Opportunity Solution Tree">' + li + '</ul>' : '';
+    }
     function card(m) {
       var f = m.found;
       return '<div class="m-card" id="m-card-' + esc(m.id) + '" role="region" aria-label="' + esc(m.name) + '">' +
         '<h5 class="m-name">' + esc(m.name) + '</h5>' +
         '<p class="m-what">' + esc(m.what) + '</p>' + tags(m) +
+        treeHtml(m.tree) +
+        (m.helps ? '<p class="m-helps">' + esc(m.helps) + '</p>' : '') +
         (f.length ? '<p class="m-cases-lead" id="m-lead-' + esc(m.id) + '">See case studies that included ' + esc(lowerFirst(m.name)) + ':</p>' +
           '<ol class="m-cases" aria-labelledby="m-lead-' + esc(m.id) + '">' + f.map(function (c) { return '<li><a href="' + link(c) + '">' + esc(c.title) + '</a></li>'; }).join('') + '</ol>' : '') +
         '<button type="button" class="m-back">Close</button>' +
@@ -72,6 +88,22 @@ TOPO.gimmicks.methods = {
         icon(m.group) + '<span class="m-tname">' + esc(m.name) + '</span>' +
         (m.found.length ? '<span class="m-dot" aria-hidden="true"></span><span class="m-sr">, has a case study</span>' : '') + '</button></li>';
     }
+    // One list for a tray; a tray whose entries have `sub` gets one heading + list per sub, in data order.
+    function toolLists(g, ms) {
+      var hasSub = ms.some(function (m) { return m.sub; });
+      if (!hasSub) return '<ul class="m-tools">' + ms.map(tool).join('') + '</ul>';
+      var order = [], by = {};
+      ms.forEach(function (m) {
+        var k = m.sub ? String(m.sub) : '';
+        if (!by[k]) { by[k] = []; order.push(k); }
+        by[k].push(m);
+      });
+      return order.map(function (k, i) {
+        var id = 'm-sub-' + esc(g.id) + '-' + i;
+        return (k ? '<h5 class="m-sub" id="' + id + '">' + esc(k) + '</h5>' : '') +
+          '<ul class="m-tools"' + (k ? ' aria-labelledby="' + id + '"' : '') + '>' + by[k].map(tool).join('') + '</ul>';
+      }).join('');
+    }
     function trays() {
       var n = 0;
       return groups.map(function (g) {
@@ -80,7 +112,8 @@ TOPO.gimmicks.methods = {
         n++;
         return '<section class="m-tray" data-g="' + esc(g.id) + '" aria-labelledby="m-plate-' + esc(g.id) + '">' +
           '<h4 class="m-plate" id="m-plate-' + esc(g.id) + '"><span class="m-no" aria-hidden="true">' + n + '</span>' + esc(g.label) + '</h4>' +
-          '<ul class="m-tools">' + ms.map(tool).join('') + '</ul>' +
+          (g.note ? '<p class="m-note">' + esc(g.note) + '</p>' : '') +
+          toolLists(g, ms) +
           '<div class="m-slot" id="m-slot-' + esc(g.id) + '" hidden></div>' +
           '</section>';
       }).join('');

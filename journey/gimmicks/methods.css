@@ -89,3 +89,17 @@
 .g-methods .m-tagv{margin:0;min-width:0}
 .g-methods .m-pill{display:inline-block;max-width:100%;padding:2px 9px;background:#EAEEE4;border:1px solid #C8D3BE;border-radius:999px;font:500 11.5px/1.4 "IBM Plex Mono",monospace;color:#2F5B44;overflow-wrap:anywhere}
 .g-methods .m-tagnote{margin:6px 0 0;font-size:15.5px;line-height:1.4;font-style:italic;color:#3B5245}
+
+/* ways of working tray: note, sub-headings, helps line, tree */
+.g-methods .m-note{margin:0 0 4px;font-size:17px;line-height:1.4;color:#3B5245;font-style:italic;min-width:0}
+.g-methods .m-sub{margin:14px 0 8px;font-family:"EB Garamond",Georgia,serif;font-size:15.5px;font-weight:600;color:#16241C;text-transform:none}
+.g-methods .m-helps{margin:10px 0 0;font-size:18.5px;line-height:1.45;color:#2F5B44}
+.g-methods .m-tree,.g-methods .m-tree ul{list-style:none;padding:0;margin:0}
+.g-methods .m-tree{margin:12px 0 0;font-size:17px;line-height:1.4;min-width:0}
+.g-methods .m-tree ul{padding-left:18px}
+.g-methods .m-tree li{position:relative;min-width:0;overflow-wrap:anywhere}
+.g-methods .m-tree li li{padding-top:6px}
+.g-methods .m-tree li li::before{content:"";position:absolute;left:-12px;top:0;width:12px;height:18px;border-left:1.5px solid #7E9C60;border-bottom:1.5px solid #7E9C60}
+.g-methods .m-tree li li:not(:last-child)::after{content:"";position:absolute;left:-12px;top:18px;bottom:0;border-left:1.5px solid #7E9C60}
+.g-methods .m-tlab{font-weight:600;color:#2F5B44}
+.g-methods .m-ttxt{color:#16241C}
